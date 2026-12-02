@@ -224,6 +224,10 @@ _Schema_: `coach`
 A Coaching Student who had regular or premier coaching for at least nine months and has had no active Membership for at least nine months. The Admin Dashboard lists them with the coach they last had and their previous Memberships, and can search that list by name or email, filter it by coach or any combination of membership types, and sort it by coach, membership type, or most recent membership. Filters choose which students appear; each student still shows every previous Membership.
 _Schema_: `coach`
 
+**Black Friday Student**:
+A Student on the Black Friday promo list, which included six free months of Conversation Group access. The Admin Dashboard lists them with their current lesson, and an admin ticks by hand whether they have started Conversation Groups and sets the date they started. The date only applies while the box is ticked. The list is loaded once by the backend and is unrelated to Memberships.
+_Schema_: `coach`
+
 ## Tools
 
 **Flashcard Finder**:
