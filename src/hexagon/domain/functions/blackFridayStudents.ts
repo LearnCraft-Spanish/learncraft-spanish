@@ -158,3 +158,37 @@ export function formatBlackFridayStudentCount(
   }
   return `${visible} of ${total} students`;
 }
+
+/** The student's current lesson, or a dash when none is set */
+export function blackFridayLessonDisplay(lessonName: string | null): string {
+  return lessonName ?? BLACK_FRIDAY_NOT_SET_DISPLAY;
+}
+
+/**
+ * "as of 1/4/2026", for the week the current lesson was set. Null when there
+ * is no lesson or no week, so nothing is shown next to a dash.
+ */
+export function blackFridayLessonAsOf(
+  lessonName: string | null,
+  weekStarts: string | null,
+): string | null {
+  if (lessonName === null || weekStarts === null) {
+    return null;
+  }
+  return `as of ${formatBlackFridayDate(weekStarts)}`;
+}
+
+/**
+ * What shows under a row when its save fails: the student, then the reason
+ * the error gives, or "Try again." when it gives none.
+ */
+export function blackFridaySaveFailureMessage(
+  studentLabel: string,
+  error: unknown,
+): string {
+  const reason =
+    error instanceof Error && error.message.trim() !== ''
+      ? error.message
+      : 'Try again.';
+  return `Could not save ${studentLabel}: ${reason}`;
+}

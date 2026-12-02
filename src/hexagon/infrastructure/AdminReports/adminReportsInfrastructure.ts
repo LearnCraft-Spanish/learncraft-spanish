@@ -19,7 +19,7 @@ import type {
   PrivateCallsByCoach,
   WeeklyTimeCommitmentByCoach,
 } from '@learncraft-spanish/shared';
-import { apiErrorMessage } from '@domain/functions/apiErrorMessage';
+import { apiErrorMessage } from '@infrastructure/http/apiErrorMessage';
 import { createHttpClient } from '@infrastructure/http/client';
 import {
   getActiveMembershipsReportEndpoint,
