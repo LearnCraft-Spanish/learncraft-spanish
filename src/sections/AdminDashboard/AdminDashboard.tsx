@@ -1,3 +1,4 @@
+import { BlackFridayStudentsReport } from '@interface/components/BlackFridayStudents';
 import { CoachCapacityReport } from '@interface/components/CoachCapacity';
 import { Loading } from '@interface/components/Loading';
 import {
@@ -38,6 +39,7 @@ export default function AdminDashboard() {
             <AssignmentsCompletedByWeek />
           </div>
           <LapsedLongTermCoachingStudentsReport />
+          <BlackFridayStudentsReport />
         </>
       )}
     </div>

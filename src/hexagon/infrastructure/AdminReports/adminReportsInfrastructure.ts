@@ -1,11 +1,13 @@
 import type {
   AdminReportsPort,
+  UpdateBlackFridayStudentCommand,
   UpdateCoachCapacitySettingsCommand,
 } from '@application/ports/AdminReports/adminReportsPort';
 import type { AuthPort } from '@application/ports/authPort';
 import type {
   ActiveMembershipsByCourse,
   AssignmentsCompletedByWeek,
+  BlackFridayStudent,
   CoachCapacityReportRow,
   CoachCapacitySettings,
   CoachSummary,
@@ -17,10 +19,12 @@ import type {
   PrivateCallsByCoach,
   WeeklyTimeCommitmentByCoach,
 } from '@learncraft-spanish/shared';
+import { apiErrorMessage } from '@domain/functions/apiErrorMessage';
 import { createHttpClient } from '@infrastructure/http/client';
 import {
   getActiveMembershipsReportEndpoint,
   getAssignmentsCompletedByWeekReportEndpoint,
+  getBlackFridayStudentsReportEndpoint,
   getCoachCapacityTodayReportEndpoint,
   getCoachCapacityTwoWeeksOutReportEndpoint,
   getDropoutsByLevelReportEndpoint,
@@ -36,6 +40,7 @@ import {
   getWeeklyCoachSummaryReportEndpoint,
   getWeeklyTimeCommitmentByCoachReportEndpoint,
   getWeeksDrilldownReportEndpoint,
+  updateBlackFridayStudentEndpoint,
   updateCoachCapacitySettingsEndpoint,
 } from '@learncraft-spanish/shared';
 
@@ -149,5 +154,27 @@ export function createAdminReportsInfrastructure(
         updateCoachCapacitySettingsEndpoint.requiredScopes,
         command,
       ),
+    getBlackFridayStudentsReport: () =>
+      httpClient.get<BlackFridayStudent[]>(
+        getBlackFridayStudentsReportEndpoint.path,
+        getBlackFridayStudentsReportEndpoint.requiredScopes,
+      ),
+    // Answers 404 when the student is not on the list. The API's own message
+    // is what the admin sees, so it replaces the HTTP client's generic one.
+    updateBlackFridayStudent: async (
+      command: UpdateBlackFridayStudentCommand,
+    ) => {
+      try {
+        return await httpClient.put<BlackFridayStudent>(
+          updateBlackFridayStudentEndpoint.path,
+          updateBlackFridayStudentEndpoint.requiredScopes,
+          command,
+        );
+      } catch (error) {
+        throw new Error(
+          apiErrorMessage(error, 'Could not save this Black Friday student'),
+        );
+      }
+    },
   };
 }
