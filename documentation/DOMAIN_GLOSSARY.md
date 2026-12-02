@@ -225,7 +225,7 @@ A Coaching Student who had regular or premier coaching for at least nine months 
 _Schema_: `coach`
 
 **Black Friday Student**:
-A Student on the Black Friday promo list, which included six free months of Conversation Group access. The Admin Dashboard lists them with their current lesson, and an admin ticks by hand whether they have started Conversation Groups and sets the date they started. The date only applies while the box is ticked. The list is loaded once by the backend and is unrelated to Memberships.
+A Coaching Student on the Black Friday promo list, which included six free months of Conversation Group access. The Admin Dashboard lists them with their current lesson, and an admin ticks by hand whether they have started Conversation Groups and sets the date they started. The date only applies while the box is ticked. The list is loaded once by the backend and is unrelated to Memberships.
 _Schema_: `coach`
 
 ## Tools
