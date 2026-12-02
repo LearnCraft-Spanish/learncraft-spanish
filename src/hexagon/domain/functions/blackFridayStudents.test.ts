@@ -1,4 +1,7 @@
 import {
+  blackFridayLessonAsOf,
+  blackFridayLessonDisplay,
+  blackFridaySaveFailureMessage,
   blackFridayStudentLabel,
   draftFromBlackFridayStudent,
   filterBlackFridayStudents,
@@ -242,5 +245,53 @@ describe('formatBlackFridayStudentCount', () => {
 
   it('shows how many of the total a filter leaves', () => {
     expect(formatBlackFridayStudentCount(3, 12)).toBe('3 of 12 students');
+  });
+});
+
+describe('blackFridayLessonDisplay', () => {
+  it('shows the lesson name', () => {
+    expect(blackFridayLessonDisplay('Lesson 12')).toBe('Lesson 12');
+  });
+
+  it('shows a dash when there is no lesson', () => {
+    expect(blackFridayLessonDisplay(null)).toBe('—');
+  });
+});
+
+describe('blackFridayLessonAsOf', () => {
+  it('shows the week the lesson was set, as month/day/year', () => {
+    expect(blackFridayLessonAsOf('Lesson 12', '2026-01-04')).toBe(
+      'as of 1/4/2026',
+    );
+  });
+
+  it('shows nothing when there is no lesson or no week', () => {
+    expect(blackFridayLessonAsOf(null, '2026-01-04')).toBeNull();
+    expect(blackFridayLessonAsOf('Lesson 12', null)).toBeNull();
+    expect(blackFridayLessonAsOf(null, null)).toBeNull();
+  });
+});
+
+describe('blackFridaySaveFailureMessage', () => {
+  it('names the student and gives the error message as the reason', () => {
+    expect(
+      blackFridaySaveFailureMessage(
+        'Ana Not Started',
+        new Error('Student is not on the Black Friday list'),
+      ),
+    ).toBe(
+      'Could not save Ana Not Started: Student is not on the Black Friday list',
+    );
+  });
+
+  it('asks to try again when the error gives no reason', () => {
+    const expected = 'Could not save Ana: Try again.';
+
+    const blank = Object.assign(new Error('placeholder'), { message: '' });
+    expect(blackFridaySaveFailureMessage('Ana', blank)).toBe(expected);
+    expect(blackFridaySaveFailureMessage('Ana', new Error('  '))).toBe(
+      expected,
+    );
+    expect(blackFridaySaveFailureMessage('Ana', 'not an error')).toBe(expected);
   });
 });

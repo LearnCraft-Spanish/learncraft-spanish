@@ -157,12 +157,14 @@ describe('blackFridayStudentsReport', () => {
     ).toBeInTheDocument();
   });
 
-  it('does not load the report for someone who is not an admin', async () => {
+  it('shows a non-admin no report and loads nothing', async () => {
     overrideMockAuthAdapter({ isAdmin: false });
     serveReport();
     render(<BlackFridayStudentsReport />, { wrapper: TestQueryClientProvider });
     fireEvent.click(screen.getByRole('heading', { name: TITLE }));
 
+    // The section opens, so wait for its filter toggle, then check that the
+    // report never loaded: no request, no table, no count, no loading or error.
     await waitFor(() =>
       expect(
         screen.getByRole('group', { name: 'Filter students' }),
@@ -171,6 +173,11 @@ describe('blackFridayStudentsReport', () => {
     expect(
       mockAdminReportsAdapter.getBlackFridayStudentsReport,
     ).not.toHaveBeenCalled();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByText(/students?$/)).not.toBeInTheDocument();
+    expect(screen.queryByText('No records found')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Loading/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   describe('filters', () => {
@@ -376,6 +383,42 @@ describe('blackFridayStudentsReport', () => {
         expect(screen.queryByText('Ana Not Started')).not.toBeInTheDocument(),
       );
       expect(screen.getByText('Cleo Not Started')).toBeInTheDocument();
+    });
+
+    it('locks the row and shows Saving... until the save finishes', async () => {
+      serveReport();
+      let finishSave!: () => void;
+      overrideMockAdminReportsAdapter({
+        updateBlackFridayStudent: (command) =>
+          new Promise((resolve) => {
+            finishSave = () =>
+              resolve(createMockBlackFridayStudent({ ...ana, ...command }));
+          }),
+      });
+      await openReport();
+      fireEvent.click(checkboxFor('Ana Not Started'));
+      const anaRow = within(rowFor('Ana Not Started'));
+
+      fireEvent.click(anaRow.getByRole('button', { name: 'Save' }));
+
+      expect(
+        await anaRow.findByRole('button', { name: 'Saving...' }),
+      ).toBeDisabled();
+      expect(anaRow.getByRole('button', { name: 'Discard' })).toBeDisabled();
+      expect(checkboxFor('Ana Not Started')).toBeDisabled();
+      expect(dateFor('Ana Not Started')).toBeDisabled();
+      expect(
+        within(rowFor('Cleo Not Started')).getByRole('checkbox'),
+      ).toBeEnabled();
+
+      finishSave();
+
+      await waitFor(() =>
+        expect(
+          anaRow.queryByRole('button', { name: 'Saving...' }),
+        ).not.toBeInTheDocument(),
+      );
+      expect(checkboxFor('Ana Not Started')).toBeEnabled();
     });
 
     it('shows the API error and keeps the edit when a save fails', async () => {

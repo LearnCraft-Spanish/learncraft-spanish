@@ -6,12 +6,13 @@ import type { BlackFridayStudent } from '@learncraft-spanish/shared';
 import { useBlackFridayStudentsReportQuery } from '@application/queries/AdminReportQueries/useBlackFridayStudentsReportQuery';
 import { useUpdateBlackFridayStudentMutation } from '@application/queries/AdminReportQueries/useUpdateBlackFridayStudentMutation';
 import {
-  BLACK_FRIDAY_NOT_SET_DISPLAY,
+  blackFridayLessonAsOf,
+  blackFridayLessonDisplay,
+  blackFridaySaveFailureMessage,
   blackFridayStudentLabel,
   DEFAULT_BLACK_FRIDAY_STUDENT_FILTER,
   draftFromBlackFridayStudent,
   filterBlackFridayStudents,
-  formatBlackFridayDate,
   formatBlackFridayStudentCount,
   isBlackFridayStudentDraftChanged,
   setBlackFridayStudentStartDate,
@@ -63,10 +64,6 @@ export interface UseBlackFridayStudentsReportResult {
 
 const NO_STUDENTS: BlackFridayStudent[] = [];
 
-function saveFailureMessage(name: string, reason: string): string {
-  return `Could not save ${name}: ${reason}`;
-}
-
 export function useBlackFridayStudentsReport(): UseBlackFridayStudentsReportResult {
   const { blackFridayStudentsReportQuery } =
     useBlackFridayStudentsReportQuery();
@@ -111,12 +108,11 @@ export function useBlackFridayStudentsReport(): UseBlackFridayStudentsReportResu
           studentId: student.studentId,
           name: blackFridayStudentLabel(student),
           email: student.email,
-          lessonName: student.currentLessonName ?? BLACK_FRIDAY_NOT_SET_DISPLAY,
-          lessonAsOf:
-            student.currentLessonName !== null &&
-            student.currentLessonWeekStarts !== null
-              ? `as of ${formatBlackFridayDate(student.currentLessonWeekStarts)}`
-              : null,
+          lessonName: blackFridayLessonDisplay(student.currentLessonName),
+          lessonAsOf: blackFridayLessonAsOf(
+            student.currentLessonName,
+            student.currentLessonWeekStarts,
+          ),
           started: draft.conversationGroupStarted,
           startDate: draft.conversationGroupStartDate,
           isStartDateEditable: draft.conversationGroupStarted,
@@ -194,14 +190,13 @@ export function useBlackFridayStudentsReport(): UseBlackFridayStudentsReportResu
         await updateStudent(toBlackFridayStudentUpdate(studentId, draft));
         clearEdits(studentId);
       } catch (error) {
-        const reason =
-          error instanceof Error && error.message !== ''
-            ? error.message
-            : 'Try again.';
         setSaveErrors((previous) =>
           new Map(previous).set(
             studentId,
-            saveFailureMessage(blackFridayStudentLabel(student), reason),
+            blackFridaySaveFailureMessage(
+              blackFridayStudentLabel(student),
+              error,
+            ),
           ),
         );
       } finally {
