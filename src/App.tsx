@@ -1,5 +1,6 @@
 import { useAuthAdapter } from '@application/adapters/authAdapter';
 import { useFlushFlashcardUpdatesOnLoad } from '@application/units/flushFlashcardUpdatesOnLoad';
+import { useFlushQuizSessionsOnLoad } from '@application/units/quizSession/useFlushQuizSessionsOnLoad';
 import { AppHeader } from '@interface/components/AppHeader';
 import { PrimaryNav } from '@interface/components/AppHeader/PrimaryNav';
 import { UiScope } from '@interface/components/general/UiScope/UiScope';
@@ -18,6 +19,7 @@ export const App: React.FC = () => {
   const { isAuthenticated, isLoading, login } = useAuthAdapter();
 
   useFlushFlashcardUpdatesOnLoad();
+  useFlushQuizSessionsOnLoad();
 
   const phase =
     isLoading && !isAuthenticated

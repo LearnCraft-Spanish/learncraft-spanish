@@ -1,5 +1,6 @@
 import type { UseSelectedCourseAndLessonsReturnType } from '@application/coordinators/hooks/types';
 import type { AudioQuizProps } from '@application/units/AudioQuiz/useAudioQuiz';
+import type { QuizSessionDescriptor } from '@domain/quizSession/quizSession';
 import type {
   CourseWithLessons,
   ExampleWithVocabulary,
@@ -20,6 +21,7 @@ import {
   availableQuizLengths,
   snapQuizLength,
 } from '@domain/functions/quizLength';
+import { describeLimitedAudioQuiz } from '@domain/quizSession/quizSessionDescriptor';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import silence1s from 'src/assets/audio/1s.mp3';
 
@@ -74,6 +76,10 @@ export function useLimitedAudioQuizV2(): UseLimitedAudioQuizV2Return {
   const [quizReady, setQuizReady] = useState(false);
 
   const staticExamples = useRef<ExampleWithVocabulary[]>([]);
+  // What the quiz is, snapshotted when it starts, for its Quiz Session.
+  const quizSessionRecording = useRef<QuizSessionDescriptor | undefined>(
+    undefined,
+  );
   const hasLoadedBefore = useRef(false);
   const lastQuizableCount = useRef(0);
 
@@ -133,8 +139,20 @@ export function useLimitedAudioQuizV2(): UseLimitedAudioQuizV2Return {
       0,
       quizLength,
     );
+    quizSessionRecording.current = describeLimitedAudioQuiz({
+      audioQuizType,
+      lessonRange: {
+        courseId: lessonRange.courseId,
+        fromLesson: lessonRange.fromLessonNumber,
+        toLesson: lessonRange.toLessonNumber,
+      },
+    });
     setQuizReady(true);
   }, [
+    audioQuizType,
+    lessonRange.courseId,
+    lessonRange.fromLessonNumber,
+    lessonRange.toLessonNumber,
     course,
     toLesson,
     recordLastStudiedLesson,
@@ -145,6 +163,7 @@ export function useLimitedAudioQuizV2(): UseLimitedAudioQuizV2Return {
 
   const cleanupQuiz = useCallback((): void => {
     staticExamples.current = [];
+    quizSessionRecording.current = undefined;
     setQuizReady(false);
   }, []);
 
@@ -177,6 +196,9 @@ export function useLimitedAudioQuizV2(): UseLimitedAudioQuizV2Return {
       ready: quizReady,
       cleanupFunction: cleanupQuiz,
       canCollect: false,
+      quizSessionRecording: quizReady
+        ? quizSessionRecording.current
+        : undefined,
     },
   };
 }
