@@ -13,15 +13,16 @@ export function useOfficialQuiz({
     courseCode,
     quizNumber,
   });
-  const quizTitle = useMemo(() => {
+  const officialQuiz = useMemo(() => {
     const quizGroup = quizGroups?.find((group) => group.urlSlug === courseCode);
-    return quizGroup?.quizzes.find((quiz) => quiz.quizNumber === quizNumber)
-      ?.quizTitle;
+    return quizGroup?.quizzes.find((quiz) => quiz.quizNumber === quizNumber);
   }, [courseCode, quizNumber, quizGroups]);
   return {
     quizExamples,
     isLoading,
     error,
-    quizTitle,
+    quizTitle: officialQuiz?.quizTitle,
+    // The official quiz's `quizzes.id`; unknown until the quiz groups load
+    officialQuizId: officialQuiz?.id,
   };
 }

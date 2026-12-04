@@ -1,10 +1,12 @@
 import type { VocabInfo } from '@application/units/useVocabInfo';
+import type { QuizSessionDescriptor } from '@domain/quizSession/quizSession';
 import type { Answer, FlashcardForDisplay, Question } from '@domain/quizzing';
 import type {
   ExampleWithVocabulary,
   Vocabulary,
 } from '@learncraft-spanish/shared';
 import { useAuthAdapter } from '@application/adapters/authAdapter';
+import { useQuizSessionRecorder } from '@application/units/quizSession/useQuizSessionRecorder';
 import { useStudentFlashcards } from '@application/units/useStudentFlashcards';
 import { useVocabInfo } from '@application/units/useVocabInfo';
 import { useCallback, useMemo, useState } from 'react';
@@ -16,6 +18,11 @@ export interface UseTextQuizProps {
   cleanupFunction: () => void;
   /** False hides the add/remove flashcard controls. Defaults to true. */
   canCollect?: boolean;
+  /**
+   * What this quiz is, for its Quiz Session. Set by each quiz entry point when
+   * the quiz starts; a quiz without it is not recorded.
+   */
+  quizSessionRecording?: QuizSessionDescriptor;
 }
 
 export interface AddPendingRemoveProps {
@@ -56,6 +63,7 @@ export function useTextQuiz({
   startWithSpanish = false,
   cleanupFunction,
   canCollect = true,
+  quizSessionRecording,
 }: UseTextQuizProps): TextQuizReturn {
   const { isStudent } = useAuthAdapter();
 
@@ -127,11 +135,6 @@ export function useTextQuiz({
     setGetHelpIsOpen(false);
   }, [previousExampleInternal, hideAnswer]);
 
-  const restartQuiz = useCallback(() => {
-    setCurrentExampleIndex(0);
-    setIsQuizComplete(false);
-  }, []);
-
   const currentExample: ExampleWithVocabulary | null = useMemo(() => {
     if (examples && examples.length > 0) {
       return examples[safeExampleIndex];
@@ -161,6 +164,21 @@ export function useTextQuiz({
 
   const exampleNumber = safeExampleIndex + 1;
   const quizLength = examples?.length || 0;
+
+  // One Quiz Session per sitting: recorded as the student moves through the
+  // quiz, sent when it completes, restarts or unmounts.
+  const { restartSession } = useQuizSessionRecorder({
+    recording: quizSessionRecording,
+    length: quizLength,
+    cardNumber: exampleNumber,
+    isComplete: isQuizComplete,
+  });
+
+  const restartQuiz = useCallback(() => {
+    restartSession();
+    setCurrentExampleIndex(0);
+    setIsQuizComplete(false);
+  }, [restartSession]);
 
   const upcomingQuestion = useMemo(() => {
     const next = examples?.[safeExampleIndex + 1];

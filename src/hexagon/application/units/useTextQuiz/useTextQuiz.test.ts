@@ -1,9 +1,17 @@
-import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
+import type {
+  ExampleWithVocabulary,
+  QuizSession,
+} from '@learncraft-spanish/shared';
 import { overrideMockAuthAdapter } from '@application/adapters/authAdapter.mock';
+import { mockLocalStorageAdapter } from '@application/adapters/localStorageAdapter.mock';
+import { mockUseQuizSessionsMutation } from '@application/queries/useQuizSessionsMutation.mock';
 import { overrideMockUseStudentFlashcards } from '@application/units/useStudentFlashcards.mock';
 import { useTextQuiz } from '@application/units/useTextQuiz/useTextQuiz';
-import { act, renderHook } from '@testing-library/react';
+import { describeCustomQuiz } from '@domain/quizSession/quizSessionDescriptor';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { createMockExampleWithVocabularyList } from '@testing/factories/exampleFactory';
+import { overrideAuthAndAppUser } from '@testing/utils/overrideAuthAndAppUser';
+import { getAuthUserFromEmail } from 'mocks/data/serverlike/userTable';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('useTextQuiz', () => {
@@ -510,6 +518,157 @@ describe('useTextQuiz', () => {
 
       expect(result.current.answerShowing).toBe(false);
       expect(result.current.getHelpIsOpen).toBe(false);
+    });
+  });
+  describe('quiz session recording', () => {
+    const recording = describeCustomQuiz({
+      audioQuizType: null,
+      lessonRange: { courseId: 2, fromLesson: 1, toLesson: 10 },
+      targetFilters: { skillTagKeys: [], filterPreset: 'None' },
+    });
+    const SESSIONS_KEY = 'lcs-quiz-sessions:6';
+    const saveQuizSessions = mockUseQuizSessionsMutation.saveQuizSessions;
+
+    function cachedSessions(): QuizSession[] {
+      return mockLocalStorageAdapter.getItem<QuizSession[]>(SESSIONS_KEY) ?? [];
+    }
+
+    function renderRecordedQuiz(quizSessionRecording = recording) {
+      return renderHook(() =>
+        useTextQuiz({
+          examples: mockExamples,
+          startWithSpanish: false,
+          cleanupFunction: mockCleanupFunction,
+          quizSessionRecording,
+        }),
+      );
+    }
+
+    beforeEach(() => {
+      overrideAuthAndAppUser(
+        {
+          authUser: getAuthUserFromEmail('student-lcsp@fake.not')!,
+          isAuthenticated: true,
+          isStudent: true,
+        },
+        { isOwnUser: true },
+      );
+    });
+
+    it('records a session for the quiz when it starts', () => {
+      renderRecordedQuiz();
+
+      expect(cachedSessions()).toEqual([
+        expect.objectContaining({
+          source: 'custom',
+          format: 'text',
+          length: 3,
+          furthestCardReached: 1,
+          completed: false,
+        }),
+      ]);
+    });
+
+    it('follows the student through the quiz and never lowers the furthest card', () => {
+      const { result } = renderRecordedQuiz();
+
+      act(() => result.current.nextExample());
+      act(() => result.current.nextExample());
+      act(() => result.current.previousExample());
+      act(() => result.current.previousExample());
+
+      expect(result.current.exampleNumber).toBe(1);
+      expect(cachedSessions()).toHaveLength(1);
+      expect(cachedSessions()[0].furthestCardReached).toBe(3);
+    });
+
+    it('completes the session and sends it at the end screen', async () => {
+      const { result } = renderRecordedQuiz();
+      const { id } = cachedSessions()[0];
+
+      act(() => result.current.nextExample());
+      act(() => result.current.nextExample());
+      act(() => result.current.nextExample());
+
+      expect(result.current.isQuizComplete).toBe(true);
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+      expect(saveQuizSessions).toHaveBeenCalledWith([
+        expect.objectContaining({
+          id,
+          completed: true,
+          furthestCardReached: 3,
+          length: 3,
+        }),
+      ]);
+    });
+
+    it('makes a new session when the quiz restarts', async () => {
+      const { result } = renderRecordedQuiz();
+      const { id: first } = cachedSessions()[0];
+      act(() => result.current.nextExample());
+      act(() => result.current.nextExample());
+      act(() => result.current.nextExample());
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+
+      act(() => result.current.restartQuiz());
+
+      expect(result.current.exampleNumber).toBe(1);
+      expect(result.current.isQuizComplete).toBe(false);
+      await waitFor(() => expect(cachedSessions()).toHaveLength(1));
+      expect(cachedSessions()[0].id).not.toBe(first);
+      expect(cachedSessions()[0]).toMatchObject({
+        furthestCardReached: 1,
+        completed: false,
+      });
+    });
+
+    it('sends the session when the quiz is left part way', async () => {
+      const { result, unmount } = renderRecordedQuiz();
+      act(() => result.current.nextExample());
+
+      unmount();
+
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+      expect(saveQuizSessions).toHaveBeenCalledWith([
+        expect.objectContaining({ furthestCardReached: 2, completed: false }),
+      ]);
+    });
+
+    it('records nothing for a quiz that is not recorded', () => {
+      renderHook(() =>
+        useTextQuiz({
+          examples: mockExamples,
+          startWithSpanish: false,
+          cleanupFunction: mockCleanupFunction,
+        }),
+      );
+
+      expect(cachedSessions()).toEqual([]);
+    });
+
+    it('records nothing for a Free User', () => {
+      overrideAuthAndAppUser(
+        { authUser: getAuthUserFromEmail('none-role@fake.not')! },
+        { isOwnUser: true },
+      );
+
+      renderRecordedQuiz();
+
+      expect(mockLocalStorageAdapter.setItem).not.toHaveBeenCalled();
+    });
+
+    it('records nothing for a coach or admin using the app as a student', () => {
+      overrideAuthAndAppUser(
+        {
+          authUser: getAuthUserFromEmail('admin-empty-role@fake.not')!,
+          isAdmin: true,
+        },
+        { isOwnUser: false },
+      );
+
+      renderRecordedQuiz();
+
+      expect(mockLocalStorageAdapter.setItem).not.toHaveBeenCalled();
     });
   });
 });

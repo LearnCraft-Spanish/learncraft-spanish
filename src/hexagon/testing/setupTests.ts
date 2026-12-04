@@ -30,6 +30,10 @@ import {
   resetMockCourseAdapter,
 } from '@application/adapters/courseAdapter.mock';
 import {
+  mockErrorReportingAdapter,
+  resetMockErrorReportingAdapter,
+} from '@application/adapters/errorReportingAdapter.mock';
+import {
   mockExampleAdapter,
   resetMockExampleAdapter,
 } from '@application/adapters/exampleAdapter.mock';
@@ -61,6 +65,10 @@ import {
   mockPrivateCallsAdapter,
   resetMockPrivateCallsAdapter,
 } from '@application/adapters/privateCallsAdapter.mock';
+import {
+  mockQuizSessionAdapter,
+  resetMockQuizSessionAdapter,
+} from '@application/adapters/quizSessionAdapter.mock';
 import {
   mockSkillTagsAdapter,
   resetMockSkillTagsAdapter,
@@ -105,7 +113,10 @@ import {
   mockUseUsingAsStudent,
   resetMockUseUsingAsStudent,
 } from '@application/coordinators/hooks/useUsingAsStudent.mock';
-
+import {
+  mockUseQuizSessionsMutation,
+  resetMockUseQuizSessionsMutation,
+} from '@application/queries/useQuizSessionsMutation.mock';
 import {
   mockUseSpellingsKnownForLesson,
   resetMockUseSpellingsKnownForLesson,
@@ -162,6 +173,14 @@ vi.mock('@application/adapters/officialQuizAdapter', () => ({
 
 vi.mock('@application/adapters/skillTagsAdapter', () => ({
   useSkillTagsAdapter: vi.fn(() => mockSkillTagsAdapter),
+}));
+
+vi.mock('@application/adapters/errorReportingAdapter', () => ({
+  useErrorReportingAdapter: vi.fn(() => mockErrorReportingAdapter),
+}));
+
+vi.mock('@application/adapters/quizSessionAdapter', () => ({
+  useQuizSessionAdapter: vi.fn(() => mockQuizSessionAdapter),
 }));
 
 vi.mock('@application/adapters/authAdapter', () => ({
@@ -236,6 +255,10 @@ vi.mock('@application/units/useStudentFlashcards', () => ({
   useStudentFlashcards: vi.fn(() => mockUseStudentFlashcards),
 }));
 
+vi.mock('@application/queries/useQuizSessionsMutation', () => ({
+  useQuizSessionsMutation: vi.fn(() => mockUseQuizSessionsMutation),
+}));
+
 vi.mock('@application/queries/useSpellingsKnownForLesson', () => ({
   useSpellingsKnownForLesson: vi.fn(() => mockUseSpellingsKnownForLesson),
 }));
@@ -252,6 +275,9 @@ const resetGlobalMocks = () => {
   resetMockActiveStudent();
   resetMockCourseAdapter();
   resetMockFlashcardAdapter();
+  resetMockErrorReportingAdapter();
+  resetMockQuizSessionAdapter();
+  resetMockUseQuizSessionsMutation();
   resetMockLocalStorageAdapter();
   resetMockLastStudiedLessonAdapter();
   resetMockOfficialQuizAdapter();

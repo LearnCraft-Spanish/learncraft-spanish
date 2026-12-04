@@ -164,6 +164,29 @@ An Audio Quiz that plays the Spanish, gives the student time to understand it, t
 **Speaking Quiz**:
 An Audio Quiz that plays the English, gives the student time to say the Spanish aloud, then plays the Spanish.
 
+**Quiz Session**:
+One sitting of one quiz by a Student or Limited Student, recorded so the team can see how quizzes are used. A new session starts each time a quiz starts or restarts, and records the furthest card reached, the quiz length, and whether the student reached the end screen. Quizzes taken by Free Users, Coaches or Admins, or anyone using the app on a Student's behalf, are not recorded. The frontend keeps unsent sessions on the device and sends them to the API in the background, never in the student's way.
+_Schema_: `quizSession`
+_Note_: a quiz's skill tags are recorded as their keys (`skillTagKeys`), plus a Quiz Preset when one was used. An Official Quiz has no lesson range of its own.
+
+**Quiz Source**:
+Where a quiz's Examples come from: `official` (an Official Quiz), `custom` (a Custom Quiz, which includes the Limited Student's lesson-range audio quiz), or `myFlashcards` (a My Flashcards Quiz).
+
+**Quiz Format**:
+How a quiz is presented: `text` (a Text Quiz) or `audio` (an Audio Quiz).
+
+**Audio Mode**:
+Whether an audio quiz is `listening` (a Listening Quiz) or `speaking` (a Speaking Quiz). Recorded only for audio quizzes.
+
+**Review Mode**:
+How a quiz is reviewed: `regular` (flip through the cards) or `srs` (an SRS Quiz, where each card is rated Easy or Hard). Only a My Flashcards text quiz can be `srs`.
+
+**Targeting**:
+Whether a quiz was narrowed to chosen skill tags: `targeted` when at least one skill tag was used, otherwise `untargeted`.
+
+**Quiz Preset**:
+A named set of skill tags the Custom Quiz and My Flashcards filters offer in one choice, such as one that targets a common problem area. A session records the preset only when one was chosen; "None" is not a preset.
+
 ## Coaching
 
 **SrCourse**:
