@@ -168,6 +168,8 @@ An Audio Quiz that plays the English, gives the student time to say the Spanish 
 One sitting of one quiz by a Student or Limited Student, recorded so the team can see how quizzes are used. A new session starts each time a quiz starts or restarts, and records the furthest card reached, the quiz length, and whether the student reached the end screen. Quizzes taken by Free Users, Coaches or Admins, or anyone using the app on a Student's behalf, are not recorded. The frontend keeps unsent sessions on the device and sends them to the API in the background, never in the student's way.
 _Schema_: `quizSession`
 _Note_: a quiz's skill tags are recorded as their keys (`skillTagKeys`), plus a Quiz Preset when one was used. An Official Quiz has no lesson range of its own.
+_Note_: a course with prerequisites (Post-Challenge, Post-Podcast) selects a virtual "from" lesson meaning "all the prerequisite lessons". That is recorded as the selected course with a null `fromLesson` (from the start of the prerequisites) and the real `toLesson`. When the range is only the prerequisite, the prerequisite course and its real range are recorded instead, such as course 3, lessons 1 to 20.
+_Note_: the API keeps the furthest copy of a session: a later send of the same session replaces an earlier one that is less far along, and a completed session is never changed. The frontend therefore also sends mid-quiz progress (page hidden, quiz left) and re-sends as the student goes on.
 
 **Quiz Source**:
 Where a quiz's Examples come from: `official` (an Official Quiz), `custom` (a Custom Quiz, which includes the Limited Student's lesson-range audio quiz), or `myFlashcards` (a My Flashcards Quiz).

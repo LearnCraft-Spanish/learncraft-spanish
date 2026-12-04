@@ -1,5 +1,6 @@
 import type { AudioQuizType } from '@domain/audioQuizzing';
 import type { QuizSessionDescriptor } from '@domain/quizSession/quizSession';
+import { getPrerequisiteFromVirtualId } from '@domain/coursePrerequisites';
 import { audioModeFor, quizPresetFor } from '@domain/quizSession/quizSession';
 
 /** The lesson range a quiz used. Any part may be missing. */
@@ -18,6 +19,18 @@ export interface QuizTargetFilters {
 
 const NO_LESSON_RANGE = { courseId: null, fromLesson: null, toLesson: null };
 
+/**
+ * The lesson range as the contract records it.
+ *
+ * A course with prerequisites (Post-Challenge, Post-Podcast) selects a virtual
+ * "from" lesson with a negative number, meaning "all the prerequisite lessons",
+ * which is not a lesson the contract can hold:
+ *
+ * - virtual from, real to: the selected course, `fromLesson` null (from the
+ *   start of the prerequisites), the real `toLesson`;
+ * - virtual from and to (the range is only the prerequisite): the prerequisite
+ *   course with its real range, such as course 3, lessons 1 to 20.
+ */
 function lessonRangeFields(range: QuizLessonRange | null): {
   courseId: number | null;
   fromLesson: number | null;
@@ -26,11 +39,26 @@ function lessonRangeFields(range: QuizLessonRange | null): {
   if (!range) {
     return NO_LESSON_RANGE;
   }
-  return {
-    courseId: range.courseId ?? null,
-    fromLesson: range.fromLesson ?? null,
-    toLesson: range.toLesson ?? null,
-  };
+  const courseId = range.courseId ?? null;
+  const fromLesson = range.fromLesson ?? null;
+  const toLesson = range.toLesson ?? null;
+
+  if (toLesson !== null && toLesson < 0) {
+    const prerequisite = getPrerequisiteFromVirtualId(
+      fromLesson !== null && fromLesson < 0 ? fromLesson : toLesson,
+    );
+    return prerequisite
+      ? {
+          courseId: prerequisite.courseId,
+          fromLesson: prerequisite.fromLessonNumber,
+          toLesson: prerequisite.toLessonNumber,
+        }
+      : NO_LESSON_RANGE;
+  }
+  if (fromLesson !== null && fromLesson < 0) {
+    return { courseId, fromLesson: null, toLesson };
+  }
+  return { courseId, fromLesson, toLesson };
 }
 
 function targetFields(filters: QuizTargetFilters | null): {

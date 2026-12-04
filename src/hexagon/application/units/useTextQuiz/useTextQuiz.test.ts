@@ -652,9 +652,14 @@ describe('useTextQuiz', () => {
         { isOwnUser: true },
       );
 
-      renderRecordedQuiz();
+      const { result, unmount } = renderRecordedQuiz();
+      act(() => result.current.nextExample());
+      act(() => result.current.nextExample());
+      act(() => result.current.nextExample());
+      unmount();
 
       expect(mockLocalStorageAdapter.setItem).not.toHaveBeenCalled();
+      expect(saveQuizSessions).not.toHaveBeenCalled();
     });
 
     it('records nothing for a coach or admin using the app as a student', () => {
@@ -666,9 +671,14 @@ describe('useTextQuiz', () => {
         { isOwnUser: false },
       );
 
-      renderRecordedQuiz();
+      const { result, unmount } = renderRecordedQuiz();
+      act(() => result.current.nextExample());
+      act(() => result.current.nextExample());
+      act(() => result.current.nextExample());
+      unmount();
 
       expect(mockLocalStorageAdapter.setItem).not.toHaveBeenCalled();
+      expect(saveQuizSessions).not.toHaveBeenCalled();
     });
   });
 });

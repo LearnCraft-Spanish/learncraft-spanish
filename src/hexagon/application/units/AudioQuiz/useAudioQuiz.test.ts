@@ -911,9 +911,11 @@ describe('useAudioQuiz', () => {
         { isOwnUser: false },
       );
 
-      renderHook(() => useAudioQuiz(recordedProps));
+      const { unmount } = renderHook(() => useAudioQuiz(recordedProps));
+      unmount();
 
       expect(mockLocalStorageAdapter.setItem).not.toHaveBeenCalled();
+      expect(saveQuizSessions).not.toHaveBeenCalled();
     });
   });
 });

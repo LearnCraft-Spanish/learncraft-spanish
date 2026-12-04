@@ -1,3 +1,4 @@
+import { mockLocalStorageAdapter } from '@application/adapters/localStorageAdapter.mock';
 import { useFlushQuizSessionsOnLoad } from '@application/units/quizSession/useFlushQuizSessionsOnLoad';
 import {
   mockUseQuizSessionFlusher,
@@ -92,6 +93,52 @@ describe('useFlushQuizSessionsOnLoad', () => {
       renderHook(() => useFlushQuizSessionsOnLoad());
 
       expect(flush).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a membership that ended', () => {
+    const CACHE_KEY = 'lcs-quiz-sessions:3';
+
+    it('clears the sessions an earlier membership left behind', () => {
+      mockLocalStorageAdapter.setItem(CACHE_KEY, [{ id: 'left-behind' }]);
+      signInAs('none-role@fake.not', {});
+
+      renderHook(() => useFlushQuizSessionsOnLoad());
+
+      expect(mockLocalStorageAdapter.getItem(CACHE_KEY)).toBeNull();
+      expect(flush).not.toHaveBeenCalled();
+    });
+
+    it('leaves a Student’s sessions alone', () => {
+      mockLocalStorageAdapter.setItem('lcs-quiz-sessions:6', [{ id: 'keep' }]);
+
+      renderHook(() => useFlushQuizSessionsOnLoad());
+
+      expect(mockLocalStorageAdapter.getItem('lcs-quiz-sessions:6')).toEqual([
+        { id: 'keep' },
+      ]);
+    });
+
+    it('clears nothing while the user is not signed in', () => {
+      mockLocalStorageAdapter.setItem(CACHE_KEY, [{ id: 'left-behind' }]);
+      signInAs('none-role@fake.not', { isAuthenticated: false });
+
+      renderHook(() => useFlushQuizSessionsOnLoad());
+
+      expect(mockLocalStorageAdapter.getItem(CACHE_KEY)).toEqual([
+        { id: 'left-behind' },
+      ]);
+    });
+
+    it('clears nothing when a coach or admin is using the app as that user', () => {
+      mockLocalStorageAdapter.setItem(CACHE_KEY, [{ id: 'left-behind' }]);
+      signInAs('none-role@fake.not', {}, false);
+
+      renderHook(() => useFlushQuizSessionsOnLoad());
+
+      expect(mockLocalStorageAdapter.getItem(CACHE_KEY)).toEqual([
+        { id: 'left-behind' },
+      ]);
     });
   });
 

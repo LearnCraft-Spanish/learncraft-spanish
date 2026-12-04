@@ -1,7 +1,7 @@
 import type { QuizSession } from '@learncraft-spanish/shared';
 import { LocalStorageAdapter } from '@application/adapters/localStorageAdapter';
 import { quizSessionsCacheKey } from '@application/units/quizSession/constants';
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 
 export interface UseQuizSessionCacheReturn {
   /**
@@ -15,7 +15,12 @@ export interface UseQuizSessionCacheReturn {
   upsertSession: (session: QuizSession) => void;
   /** Removes the session with this id, if cached. */
   removeSession: (id: string) => void;
+  /** Forgets everything cached for the user. Never throws. */
+  clearSessions: () => void;
 }
+
+// The adapter holds no state, so one serves every hook and every render.
+const storage = LocalStorageAdapter();
 
 function hasId(entry: unknown, id: string): boolean {
   return (
@@ -34,9 +39,6 @@ function hasId(entry: unknown, id: string): boolean {
 export function useQuizSessionCache(
   userRecordId: number | null,
 ): UseQuizSessionCacheReturn {
-  const localStorageAdapterRef = useRef(LocalStorageAdapter());
-  const storage = localStorageAdapterRef.current;
-
   const readSessions = useCallback((): unknown[] => {
     if (userRecordId === null) {
       return [];
@@ -49,7 +51,7 @@ export function useQuizSessionCache(
     } catch {
       return [];
     }
-  }, [storage, userRecordId]);
+  }, [userRecordId]);
 
   const writeSessions = useCallback(
     (sessions: QuizSession[]): void => {
@@ -62,7 +64,7 @@ export function useQuizSessionCache(
         // Storage full or blocked: the session is simply not kept.
       }
     },
-    [storage, userRecordId],
+    [userRecordId],
   );
 
   const upsertSession = useCallback(
@@ -89,5 +91,22 @@ export function useQuizSessionCache(
     [readSessions, writeSessions],
   );
 
-  return { readSessions, writeSessions, upsertSession, removeSession };
+  const clearSessions = useCallback((): void => {
+    if (userRecordId === null) {
+      return;
+    }
+    try {
+      storage.removeItem(quizSessionsCacheKey(userRecordId));
+    } catch {
+      // Storage blocked: there is nothing more to do.
+    }
+  }, [userRecordId]);
+
+  return {
+    readSessions,
+    writeSessions,
+    upsertSession,
+    removeSession,
+    clearSessions,
+  };
 }

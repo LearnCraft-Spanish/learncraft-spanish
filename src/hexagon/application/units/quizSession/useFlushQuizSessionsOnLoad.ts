@@ -1,4 +1,6 @@
 import { useAuthAdapter } from '@application/adapters/authAdapter';
+import { useActiveStudent } from '@application/coordinators/hooks/useActiveStudent';
+import { useQuizSessionCache } from '@application/units/quizSession/useQuizSessionCache';
 import { useQuizSessionFlusher } from '@application/units/quizSession/useQuizSessionFlusher';
 import { useQuizSessionGate } from '@application/units/quizSession/useQuizSessionGate';
 import { useEffect, useRef } from 'react';
@@ -9,6 +11,9 @@ import { useEffect, useRef } from 'react';
  *
  * - Once the user is authenticated, sessions left over from earlier visits
  *   (a closed tab, a failed send) are sent once.
+ * - For a signed-in user using the app as themselves whose role is not Student
+ *   or Limited Student (a membership that ended), whatever an earlier
+ *   membership left in the cache is cleared: it is never sent.
  * - Whenever the page is hidden or closed (`visibilitychange` to hidden,
  *   `pagehide`) the cache is sent again, which covers a quiz left open
  *   mid-way. The request is a normal one, not a keepalive request: it may be
@@ -20,8 +25,22 @@ export function useFlushQuizSessionsOnLoad(): void {
   const { userRecordId, studentRole } = useQuizSessionGate();
   const { flush } = useQuizSessionFlusher();
 
+  const { appUser, isOwnUser } = useActiveStudent();
+
   const isEligible =
     isAuthenticated && userRecordId !== null && studentRole !== null;
+
+  // A signed-in own user who may not have sessions recorded.
+  const ineligibleRecordId =
+    isAuthenticated && isOwnUser && appUser && studentRole === null
+      ? appUser.recordId
+      : null;
+  const { clearSessions } = useQuizSessionCache(ineligibleRecordId);
+  useEffect(() => {
+    if (ineligibleRecordId !== null) {
+      clearSessions();
+    }
+  }, [ineligibleRecordId, clearSessions]);
 
   // One attempt per user per page load.
   const flushedForUserRef = useRef<number | null>(null);

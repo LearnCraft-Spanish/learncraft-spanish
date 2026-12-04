@@ -127,6 +127,63 @@ describe('describeCustomQuiz', () => {
     });
   });
 
+  it.each([
+    [5, -5001],
+    [7, -7001],
+  ])(
+    'records a virtual prerequisite "from" lesson of course %i as the start of the course',
+    (courseId, virtualFrom) => {
+      const descriptor = describeCustomQuiz({
+        audioQuizType: null,
+        lessonRange: { courseId, fromLesson: virtualFrom, toLesson: 12 },
+        targetFilters: noTags,
+      });
+
+      expect(descriptor).toMatchObject({
+        courseId,
+        fromLesson: null,
+        toLesson: 12,
+      });
+      expect(isValidWhenStarted(descriptor)).toBe(true);
+    },
+  );
+
+  it.each([
+    [5, -5001, 3, 1, 20],
+    [7, -7001, 2, 1, 250],
+  ])(
+    'records a range that is only the prerequisite of course %i as the prerequisite course',
+    (courseId, virtual, prerequisiteCourse, from, to) => {
+      const descriptor = describeCustomQuiz({
+        audioQuizType: null,
+        lessonRange: { courseId, fromLesson: virtual, toLesson: virtual },
+        targetFilters: noTags,
+      });
+
+      expect(descriptor).toMatchObject({
+        courseId: prerequisiteCourse,
+        fromLesson: from,
+        toLesson: to,
+      });
+      expect(isValidWhenStarted(descriptor)).toBe(true);
+    },
+  );
+
+  it('records no lesson range for a virtual range it does not know', () => {
+    const descriptor = describeCustomQuiz({
+      audioQuizType: null,
+      lessonRange: { courseId: 9, fromLesson: -9001, toLesson: -9001 },
+      targetFilters: noTags,
+    });
+
+    expect(descriptor).toMatchObject({
+      courseId: null,
+      fromLesson: null,
+      toLesson: null,
+    });
+    expect(isValidWhenStarted(descriptor)).toBe(true);
+  });
+
   it('describes a valid session in every shape', () => {
     expect(
       isValidWhenStarted(
@@ -224,6 +281,24 @@ describe('describeMyFlashcardsQuiz', () => {
       skillTagKeys: [],
       preset: null,
     });
+  });
+
+  it('records a virtual prerequisite "from" lesson of advanced filtering as the start of the course', () => {
+    const descriptor = describeMyFlashcardsQuiz({
+      audioQuizType: null,
+      isSrs: false,
+      filtering: {
+        lessonRange: { courseId: 5, fromLesson: -5001, toLesson: 8 },
+        targetFilters: noTags,
+      },
+    });
+
+    expect(descriptor).toMatchObject({
+      courseId: 5,
+      fromLesson: null,
+      toLesson: 8,
+    });
+    expect(isValidWhenStarted(descriptor)).toBe(true);
   });
 
   it('records the lesson range and tags when advanced filtering was used', () => {

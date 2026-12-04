@@ -8,6 +8,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 
 const KEY = 'lcs-quiz-sessions:6';
+const OTHER_KEY = 'lcs-quiz-sessions:7';
 
 describe('useQuizSessionCache', () => {
   it('reads what is stored for this user', () => {
@@ -61,6 +62,17 @@ describe('useQuizSessionCache', () => {
     result.current.removeSession(first.id);
 
     expect(mockLocalStorageAdapter.getItem(KEY)).toEqual([second]);
+  });
+
+  it('clears everything cached for the user and no one else', () => {
+    mockLocalStorageAdapter.setItem(KEY, createMockQuizSessionList(2));
+    mockLocalStorageAdapter.setItem(OTHER_KEY, createMockQuizSessionList(1));
+    const { result } = renderHook(() => useQuizSessionCache(6));
+
+    result.current.clearSessions();
+
+    expect(mockLocalStorageAdapter.getItem(KEY)).toBeNull();
+    expect(mockLocalStorageAdapter.getItem(OTHER_KEY)).not.toBeNull();
   });
 
   it('reads as empty when there is no user, and writes nothing', () => {

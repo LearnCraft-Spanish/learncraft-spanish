@@ -47,6 +47,9 @@ export interface UseQuizSessionRecorderReturn {
  * - Completing the quiz, leaving it (unmount) and restarting it send the cache
  *   to the API. The page being hidden or closed is handled app-wide by
  *   `useFlushQuizSessionsOnLoad`.
+ * - If the same hook instance is handed a different quiz (a different
+ *   recording) without unmounting, such as an Official Quiz page moving from
+ *   one quiz to the next, the old session is sent and a new one is started.
  * - A record that fails the shared contract is reported and never cached or
  *   sent.
  *
@@ -70,6 +73,11 @@ export function useQuizSessionRecorder({
   // failed validation (so one bug reports once, not on every card).
   const sessionRef = useRef<QuizSession | null>(null);
   const gaveUpRef = useRef(false);
+
+  // Which quiz the session belongs to. A descriptor is plain data, so its
+  // JSON is a stable identity even when a new object is built each render.
+  const recordingKey = recording ? JSON.stringify(recording) : null;
+  const sessionRecordingKeyRef = useRef<string | null>(null);
 
   // Handlers below run from effects and unmount cleanups, so they read the
   // latest values from a ref and keep stable identities.
@@ -127,6 +135,17 @@ export function useQuizSessionRecorder({
     );
   }, []);
 
+  // The quiz changed under this hook (or stopped being recorded): the old
+  // session is over. It is sent, and the next effect starts a new one.
+  useEffect(() => {
+    if (sessionRef.current && sessionRecordingKeyRef.current !== recordingKey) {
+      sessionRef.current = null;
+      sessionRecordingKeyRef.current = null;
+      gaveUpRef.current = false;
+      void latest.current.flush();
+    }
+  }, [recordingKey]);
+
   // Starts a session if there is none, then applies the latest progress.
   useEffect(() => {
     if (!shouldRecord) {
@@ -137,6 +156,9 @@ export function useQuizSessionRecorder({
         latest.current;
       if (!recording || !studentRole || gaveUpRef.current) {
         return;
+      }
+      if (!sessionRef.current) {
+        sessionRecordingKeyRef.current = recordingKey;
       }
       const before =
         sessionRef.current ??
@@ -158,7 +180,15 @@ export function useQuizSessionRecorder({
         void latest.current.flush();
       }
     });
-  }, [shouldRecord, length, cardNumber, isComplete, safely, persist]);
+  }, [
+    shouldRecord,
+    recordingKey,
+    length,
+    cardNumber,
+    isComplete,
+    safely,
+    persist,
+  ]);
 
   // Leaving the quiz, by exiting it or navigating away, sends the session.
   useEffect(() => {
@@ -189,9 +219,10 @@ export function useQuizSessionRecorder({
         length,
       });
       sessionRef.current = fresh;
+      sessionRecordingKeyRef.current = recordingKey;
       persist(fresh);
     });
-  }, [safely, persist]);
+  }, [safely, persist, recordingKey]);
 
   return { restartSession };
 }

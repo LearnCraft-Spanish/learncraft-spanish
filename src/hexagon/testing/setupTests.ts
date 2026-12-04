@@ -121,6 +121,7 @@ import {
   mockUseSpellingsKnownForLesson,
   resetMockUseSpellingsKnownForLesson,
 } from '@application/queries/useSpellingsKnownForLesson/useSpellingsKnownForLesson.mock';
+import { resetQuizSessionFlushState } from '@application/units/quizSession/quizSessionFlushState';
 import {
   mockUseStudentFlashcards,
   resetMockUseStudentFlashcards,
@@ -278,6 +279,7 @@ const resetGlobalMocks = () => {
   resetMockErrorReportingAdapter();
   resetMockQuizSessionAdapter();
   resetMockUseQuizSessionsMutation();
+  resetQuizSessionFlushState();
   resetMockLocalStorageAdapter();
   resetMockLastStudiedLessonAdapter();
   resetMockOfficialQuizAdapter();

@@ -3,6 +3,7 @@ import { mockErrorReportingAdapter } from '@application/adapters/errorReportingA
 import { mockLocalStorageAdapter } from '@application/adapters/localStorageAdapter.mock';
 import { mockUseQuizSessionsMutation } from '@application/queries/useQuizSessionsMutation.mock';
 import { useQuizSessionFlusher } from '@application/units/quizSession/useQuizSessionFlusher';
+import { createQuizSessionRequestFailure } from '@domain/quizSession/quizSessionRequestFailure';
 import { renderHook } from '@testing-library/react';
 import {
   createMockQuizSession,
@@ -271,6 +272,69 @@ describe('useQuizSessionFlusher', () => {
     const { result } = renderHook(() => useQuizSessionFlusher());
 
     await expect(result.current.flush()).resolves.toBeUndefined();
+  });
+
+  describe('one send at a time for the whole app', () => {
+    it('does not send twice at once when two hooks flush the same cache', async () => {
+      const session = createMockQuizSession();
+      mockLocalStorageAdapter.setItem(KEY, [session]);
+      let finish: () => void = () => {};
+      saveQuizSessions.mockImplementationOnce(
+        (batch: QuizSession[]) =>
+          new Promise((resolve) => {
+            finish = () =>
+              resolve({ saved: batch.map((entry) => entry.id), rejected: [] });
+          }),
+      );
+      const appFlusher = renderHook(() => useQuizSessionFlusher());
+      const quizFlusher = renderHook(() => useQuizSessionFlusher());
+
+      const first = appFlusher.result.current.flush();
+      const second = quizFlusher.result.current.flush();
+      finish();
+      await Promise.all([first, second]);
+
+      expect(saveQuizSessions).toHaveBeenCalledTimes(1);
+      expect(cached()).toEqual([]);
+    });
+  });
+
+  describe('after the API refuses a request', () => {
+    it.each([400, 401, 403, 422])(
+      'stops sending for the rest of the page load after a %i, and reports once',
+      async (status) => {
+        mockLocalStorageAdapter.setItem(KEY, [createMockQuizSession()]);
+        saveQuizSessions.mockRejectedValue(
+          createQuizSessionRequestFailure('refused', status),
+        );
+        const first = renderHook(() => useQuizSessionFlusher());
+        const second = renderHook(() => useQuizSessionFlusher());
+
+        await first.result.current.flush();
+        await second.result.current.flush();
+        await first.result.current.flush();
+
+        expect(saveQuizSessions).toHaveBeenCalledTimes(1);
+        expect(reportError).toHaveBeenCalledTimes(1);
+        expect(cached()).toHaveLength(1);
+      },
+    );
+
+    it.each([500, 503, null])(
+      'keeps trying after a failure that is not a 4xx (%s)',
+      async (status) => {
+        mockLocalStorageAdapter.setItem(KEY, [createMockQuizSession()]);
+        saveQuizSessions.mockRejectedValue(
+          createQuizSessionRequestFailure('down', status),
+        );
+        const { result } = renderHook(() => useQuizSessionFlusher());
+
+        await result.current.flush();
+        await result.current.flush();
+
+        expect(saveQuizSessions).toHaveBeenCalledTimes(2);
+      },
+    );
   });
 
   describe('who is sent', () => {

@@ -430,6 +430,24 @@ describe('useQuizMyFlashcards', () => {
       });
     });
 
+    it('records a virtual prerequisite "from" lesson as the start of the course', () => {
+      Object.assign(exampleFilter, {
+        courseId: 7,
+        fromLessonNumber: -7001,
+        toLessonNumber: 15,
+        selectedSkillTags: [],
+        filterPreset: PreSetQuizPreset.None,
+      });
+
+      const result = startQuiz({ initialFilterOwnedFlashcards: true });
+
+      expect(result.current.textQuizProps.quizSessionRecording).toMatchObject({
+        courseId: 7,
+        fromLesson: null,
+        toLesson: 15,
+      });
+    });
+
     it('stops recording once the quiz is left', () => {
       const result = startQuiz();
 

@@ -3,7 +3,7 @@ import type {
   QuizSessionBatchResult,
 } from '@learncraft-spanish/shared';
 import { useQuizSessionAdapter } from '@application/adapters/quizSessionAdapter';
-import { useMutation } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 export interface UseQuizSessionsMutationReturn {
   /**
@@ -16,12 +16,20 @@ export interface UseQuizSessionsMutationReturn {
   ) => Promise<QuizSessionBatchResult>;
 }
 
+/**
+ * A plain adapter call, not React Query's `useMutation`: nothing displays this
+ * request's state, and `useMutation` would re-render every quiz that records a
+ * session each time the request starts and ends. That departs from the other
+ * mutation hooks in this folder on purpose.
+ */
 export function useQuizSessionsMutation(): UseQuizSessionsMutationReturn {
   const { saveMyQuizSessions } = useQuizSessionAdapter();
 
-  const { mutateAsync } = useMutation({
-    mutationFn: (sessions: QuizSession[]) => saveMyQuizSessions(sessions),
-  });
+  const saveQuizSessions = useCallback(
+    (sessions: QuizSession[]): Promise<QuizSessionBatchResult> =>
+      saveMyQuizSessions(sessions),
+    [saveMyQuizSessions],
+  );
 
-  return { saveQuizSessions: mutateAsync };
+  return { saveQuizSessions };
 }

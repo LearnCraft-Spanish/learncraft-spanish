@@ -2,7 +2,6 @@ import { overrideMockQuizSessionAdapter } from '@application/adapters/quizSessio
 import { useQuizSessionsMutation } from '@application/queries/useQuizSessionsMutation';
 import { renderHook } from '@testing-library/react';
 import { createMockQuizSessionList } from '@testing/factories/quizSessionFactory';
-import { TestQueryClientProvider } from '@testing/providers/TestQueryClientProvider';
 import { describe, expect, it, vi } from 'vitest';
 
 // The hexagon setup mocks this hook for every other test. This file needs the
@@ -12,9 +11,7 @@ vi.mock('@application/queries/useQuizSessionsMutation', async () =>
 );
 
 function renderMutation() {
-  return renderHook(() => useQuizSessionsMutation(), {
-    wrapper: TestQueryClientProvider,
-  });
+  return renderHook(() => useQuizSessionsMutation());
 }
 
 describe('useQuizSessionsMutation', () => {

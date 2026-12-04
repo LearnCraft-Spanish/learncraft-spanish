@@ -7,6 +7,7 @@ const defaultMockUseQuizSessionCache: UseQuizSessionCacheReturn = {
   writeSessions: vi.fn<UseQuizSessionCacheReturn['writeSessions']>(),
   upsertSession: vi.fn<UseQuizSessionCacheReturn['upsertSession']>(),
   removeSession: vi.fn<UseQuizSessionCacheReturn['removeSession']>(),
+  clearSessions: vi.fn<UseQuizSessionCacheReturn['clearSessions']>(),
 };
 
 export const {

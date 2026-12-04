@@ -1,4 +1,5 @@
 import { mockAudioAdapter } from '@application/adapters/audioAdapter.mock';
+import { mockLocalStorageAdapter } from '@application/adapters/localStorageAdapter.mock';
 import {
   mockUseExampleQuery,
   overrideMockUseExampleQuery,
@@ -9,7 +10,9 @@ import {
   overrideMockUseCombinedFilters,
   resetMockUseCombinedFilters,
 } from '@application/units/Filtering/useCombinedFilters.mock';
+import { useTextQuiz } from '@application/units/useTextQuiz/useTextQuiz';
 import { useCustomQuizV2 } from '@application/useCases/useCustomQuizV2';
+import { validateQuizSession } from '@domain/quizSession/quizSession';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { createMockExampleWithVocabularyList } from '@testing/factories/exampleFactory';
 import { TestQueryClientProvider } from '@testing/providers/TestQueryClientProvider';
@@ -121,5 +124,67 @@ describe('useCustomQuizV2: recording a targeted quiz', () => {
     expect(
       result.current.textQuizProps.quizSessionRecording?.skillTagKeys,
     ).toEqual(['Verb-1']);
+  });
+
+  describe('a course with a prerequisite', () => {
+    async function startTextQuizAndRecord() {
+      const { result } = renderHook(
+        () => {
+          const quiz = useCustomQuizV2();
+          const textQuiz = useTextQuiz(quiz.textQuizProps);
+          return { quiz, textQuiz };
+        },
+        { wrapper: TestQueryClientProvider },
+      );
+      await waitFor(() => expect(result.current.quiz.quizLength).toBe(20));
+      await act(async () => {
+        result.current.quiz.readyQuiz();
+      });
+      return result;
+    }
+
+    function cachedSessions(): unknown[] {
+      return (
+        mockLocalStorageAdapter.getItem<unknown[]>('lcs-quiz-sessions:6') ?? []
+      );
+    }
+
+    it('caches a valid session when the virtual prerequisite lesson is the start of Post-Challenge', async () => {
+      overrideMockUseCombinedFilters({
+        courseId: 5,
+        fromLessonNumber: -5001,
+        toLessonNumber: 12,
+      });
+
+      await startTextQuizAndRecord();
+
+      const [session] = cachedSessions();
+      expect(cachedSessions()).toHaveLength(1);
+      expect(validateQuizSession(session).valid).toBe(true);
+      expect(session).toMatchObject({
+        source: 'custom',
+        courseId: 5,
+        fromLesson: null,
+        toLesson: 12,
+      });
+    });
+
+    it('caches a valid session for Post-Podcast too', async () => {
+      overrideMockUseCombinedFilters({
+        courseId: 7,
+        fromLessonNumber: -7001,
+        toLessonNumber: 30,
+      });
+
+      await startTextQuizAndRecord();
+
+      const [session] = cachedSessions();
+      expect(validateQuizSession(session).valid).toBe(true);
+      expect(session).toMatchObject({
+        courseId: 7,
+        fromLesson: null,
+        toLesson: 30,
+      });
+    });
   });
 });

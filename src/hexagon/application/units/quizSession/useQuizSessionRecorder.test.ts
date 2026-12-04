@@ -3,6 +3,7 @@ import type { QuizSession } from '@learncraft-spanish/shared';
 import { mockErrorReportingAdapter } from '@application/adapters/errorReportingAdapter.mock';
 import { mockLocalStorageAdapter } from '@application/adapters/localStorageAdapter.mock';
 import { mockUseQuizSessionsMutation } from '@application/queries/useQuizSessionsMutation.mock';
+import { useFlushQuizSessionsOnLoad } from '@application/units/quizSession/useFlushQuizSessionsOnLoad';
 import { useQuizSessionRecorder } from '@application/units/quizSession/useQuizSessionRecorder';
 import {
   describeCustomQuiz,
@@ -147,17 +148,23 @@ describe('useQuizSessionRecorder', () => {
     it('records nothing for a Free User', () => {
       signInAs('none-role@fake.not', {});
 
-      renderRecorder();
+      const { rerender, unmount } = renderRecorder();
+      rerender({ ...startProps, cardNumber: 20, isComplete: true });
+      unmount();
 
       expect(mockLocalStorageAdapter.setItem).not.toHaveBeenCalled();
+      expect(saveQuizSessions).not.toHaveBeenCalled();
     });
 
     it('records nothing for a coach or admin using the app as a student', () => {
       signInAs('admin-empty-role@fake.not', { isAdmin: true }, false);
 
-      renderRecorder();
+      const { rerender, unmount } = renderRecorder();
+      rerender({ ...startProps, cardNumber: 20, isComplete: true });
+      unmount();
 
       expect(mockLocalStorageAdapter.setItem).not.toHaveBeenCalled();
+      expect(saveQuizSessions).not.toHaveBeenCalled();
     });
 
     it('sends nothing for them either, even when the quiz is left', () => {
@@ -290,6 +297,172 @@ describe('useQuizSessionRecorder', () => {
     });
   });
 
+  describe('sending part way through, as the page is hidden', () => {
+    function renderRecorderWithPageHideFlush(props = startProps) {
+      return renderHook(
+        (hookProps: UseQuizSessionRecorderProps) => {
+          useFlushQuizSessionsOnLoad();
+          return useQuizSessionRecorder(hookProps);
+        },
+        { initialProps: props },
+      );
+    }
+
+    beforeEach(() => {
+      overrideAuthAndAppUser(
+        {
+          authUser: getAuthUserFromEmail('student-lcsp@fake.not')!,
+          isAuthenticated: true,
+          isStudent: true,
+        },
+        { isOwnUser: true },
+      );
+    });
+
+    it('drops the session from the cache once saved, re-caches it on further progress, and sends the final state at the end', async () => {
+      const { rerender } = renderRecorderWithPageHideFlush();
+      rerender({ ...startProps, cardNumber: 8 });
+      const { id } = cached()[0];
+
+      window.dispatchEvent(new Event('pagehide'));
+
+      await waitFor(() => expect(cached()).toEqual([]));
+      expect(saveQuizSessions).toHaveBeenCalledTimes(1);
+      expect(saveQuizSessions).toHaveBeenLastCalledWith([
+        expect.objectContaining({
+          id,
+          furthestCardReached: 8,
+          completed: false,
+        }),
+      ]);
+
+      rerender({ ...startProps, cardNumber: 9 });
+
+      expect(cached()).toEqual([
+        expect.objectContaining({ id, furthestCardReached: 9 }),
+      ]);
+
+      rerender({ ...startProps, cardNumber: 20, isComplete: true });
+
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(2));
+      expect(saveQuizSessions).toHaveBeenLastCalledWith([
+        expect.objectContaining({
+          id,
+          furthestCardReached: 20,
+          completed: true,
+          length: 20,
+        }),
+      ]);
+      await waitFor(() => expect(cached()).toEqual([]));
+    });
+
+    it('keeps the session cached when the mid-quiz send fails, and sends it later', async () => {
+      saveQuizSessions.mockRejectedValueOnce(new Error('Network Error'));
+      const { rerender } = renderRecorderWithPageHideFlush();
+      rerender({ ...startProps, cardNumber: 8 });
+
+      window.dispatchEvent(new Event('pagehide'));
+
+      await waitFor(() => expect(reportError).toHaveBeenCalled());
+      expect(cached()).toHaveLength(1);
+
+      rerender({ ...startProps, cardNumber: 20, isComplete: true });
+
+      await waitFor(() => expect(cached()).toEqual([]));
+      expect(saveQuizSessions).toHaveBeenLastCalledWith([
+        expect.objectContaining({ completed: true, furthestCardReached: 20 }),
+      ]);
+    });
+  });
+
+  describe('a different quiz handed to the same hook', () => {
+    const officialOne = describeOfficialQuiz({ officialQuizId: 1 });
+    const officialTwo = describeOfficialQuiz({ officialQuizId: 2 });
+
+    it('sends the old session and starts a new one for the new quiz', async () => {
+      const { rerender } = renderRecorder({
+        ...startProps,
+        recording: officialOne,
+        length: 10,
+        cardNumber: 4,
+      });
+      const [old] = cached();
+
+      rerender({
+        ...startProps,
+        recording: officialTwo,
+        length: 10,
+        cardNumber: 1,
+      });
+
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+      expect(saveQuizSessions).toHaveBeenCalledWith([
+        expect.objectContaining({
+          id: old.id,
+          officialQuizId: 1,
+          furthestCardReached: 4,
+        }),
+      ]);
+      const sessions = cached();
+      expect(sessions.some((session) => session.id === old.id)).toBe(false);
+      expect(sessions).toEqual([
+        expect.objectContaining({ officialQuizId: 2, furthestCardReached: 1 }),
+      ]);
+    });
+
+    it('records the new quiz’s progress on the new session only', async () => {
+      const { rerender } = renderRecorder({
+        ...startProps,
+        recording: officialOne,
+        length: 10,
+      });
+      const [old] = cached();
+      rerender({ ...startProps, recording: officialTwo, length: 10 });
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+
+      rerender({
+        ...startProps,
+        recording: officialTwo,
+        length: 10,
+        cardNumber: 6,
+      });
+
+      const mine = cached().filter((session) => session.id !== old.id);
+      expect(mine).toEqual([
+        expect.objectContaining({ officialQuizId: 2, furthestCardReached: 6 }),
+      ]);
+    });
+
+    it('does not start over for an equal recording built as a new object', () => {
+      const { rerender } = renderRecorder();
+      const [first] = cached();
+
+      rerender({
+        ...startProps,
+        recording: { ...customText },
+        cardNumber: 3,
+      });
+
+      expect(cached()).toEqual([
+        expect.objectContaining({ id: first.id, furthestCardReached: 3 }),
+      ]);
+      expect(saveQuizSessions).not.toHaveBeenCalled();
+    });
+
+    it('ends the session when the quiz stops being recorded, and starts a new one when it comes back', async () => {
+      const { rerender } = renderRecorder();
+      const [first] = cached();
+
+      rerender({ ...startProps, recording: undefined });
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+      rerender({ ...startProps });
+
+      const sessions = cached();
+      expect(sessions).toHaveLength(1);
+      expect(sessions[0].id).not.toBe(first.id);
+    });
+  });
+
   describe('restarting the quiz', () => {
     it('sends the finished session and starts a new one', async () => {
       const { result, rerender } = renderRecorder();
@@ -327,6 +500,44 @@ describe('useQuizSessionRecorder', () => {
       // the new session was not sent while it sat on card 1
       expect(cached()).toHaveLength(1);
       expect(cached()[0].id).not.toBe(id);
+    });
+
+    it('keeps the new session when the restart comes while the old one is still being sent', async () => {
+      let finish: () => void = () => {};
+      saveQuizSessions.mockImplementationOnce(
+        (batch: QuizSession[]) =>
+          new Promise((resolve) => {
+            finish = () =>
+              resolve({ saved: batch.map((entry) => entry.id), rejected: [] });
+          }),
+      );
+      const { result, rerender } = renderRecorder();
+      const [finished] = cached();
+      rerender({ ...startProps, cardNumber: 20, isComplete: true });
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+
+      act(() => result.current.restartSession());
+      rerender({ ...startProps, cardNumber: 1, isComplete: false });
+      finish();
+      await waitFor(() =>
+        expect(cached().some((s) => s.id === finished.id)).toBe(false),
+      );
+
+      rerender({ ...startProps, cardNumber: 2 });
+
+      const [fresh] = cached();
+      expect(cached()).toHaveLength(1);
+      expect(fresh.id).not.toBe(finished.id);
+      expect(fresh).toMatchObject({
+        furthestCardReached: 2,
+        completed: false,
+      });
+      const sentIds = saveQuizSessions.mock.calls.flatMap((call) =>
+        call[0].map((session: QuizSession) => session.id),
+      );
+      expect(sentIds.filter((id: string) => id === finished.id)).toHaveLength(
+        1,
+      );
     });
 
     it('sends the new session in its turn when the restarted quiz is left', async () => {
