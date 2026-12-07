@@ -27,10 +27,11 @@ function OfficialQuizContent({ v2 }: { v2: boolean }): JSX.Element {
 
   const quizNumber = Number(relativePath[3]);
 
-  const { quizExamples, isLoading, error, quizTitle } = useOfficialQuizPage({
-    courseCode,
-    quizNumber,
-  });
+  const { quizExamples, isLoading, error, quizTitle, quizSessionRecording } =
+    useOfficialQuizPage({
+      courseCode,
+      quizNumber,
+    });
 
   const navigate = useNavigate();
 
@@ -58,6 +59,7 @@ function OfficialQuizContent({ v2 }: { v2: boolean }): JSX.Element {
           examples: quizExamples,
           startWithSpanish: false,
           cleanupFunction: () => navigate('/officialquizzes'),
+          quizSessionRecording,
         }}
       />
     );

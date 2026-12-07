@@ -1,9 +1,11 @@
+import type { QuizSessionDescriptor } from '@domain/quizSession/quizSession';
 import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
 import { useCoursesWithLessons } from '@application/queries/useCoursesWithLessons';
 import { useLastStudiedLessonQuery } from '@application/queries/useLastStudiedLessonQuery';
 import { useOfficialQuizzesQuery } from '@application/queries/useOfficialQuizzesQuery';
 import { useOfficialQuiz } from '@application/units/OfficialQuiz/useOfficialQuiz';
 import { deriveLessonNumberFromQuiz } from '@domain/lastStudiedLesson/lastStudiedLesson';
+import { describeOfficialQuiz } from '@domain/quizSession/quizSessionDescriptor';
 import { useEffect, useMemo, useRef } from 'react';
 
 export interface UseOfficialQuizPageProps {
@@ -14,6 +16,11 @@ export interface UseOfficialQuizPageProps {
 export interface UseOfficialQuizPageReturn {
   quizExamples: ExampleWithVocabulary[] | undefined;
   quizTitle: string | undefined;
+  /**
+   * What this quiz is, for its Quiz Session. Undefined until the official
+   * quiz's id is known, and the quiz is not recorded until it is.
+   */
+  quizSessionRecording: QuizSessionDescriptor | undefined;
   isLoading: boolean;
   error: Error | null;
 }
@@ -22,10 +29,11 @@ export function useOfficialQuizPage({
   courseCode,
   quizNumber,
 }: UseOfficialQuizPageProps): UseOfficialQuizPageReturn {
-  const { quizExamples, isLoading, error, quizTitle } = useOfficialQuiz({
-    courseCode,
-    quizNumber,
-  });
+  const { quizExamples, isLoading, error, quizTitle, officialQuizId } =
+    useOfficialQuiz({
+      courseCode,
+      quizNumber,
+    });
   const { quizGroups } = useOfficialQuizzesQuery();
   const { data: coursesWithLessons } = useCoursesWithLessons();
   const { recordLastStudiedLesson } = useLastStudiedLessonQuery();
@@ -71,9 +79,18 @@ export function useOfficialQuizPage({
     recordLastStudiedLesson,
   ]);
 
+  const quizSessionRecording = useMemo(
+    () =>
+      officialQuizId === undefined
+        ? undefined
+        : describeOfficialQuiz({ officialQuizId }),
+    [officialQuizId],
+  );
+
   return {
     quizExamples,
     quizTitle,
+    quizSessionRecording,
     isLoading,
     error,
   };

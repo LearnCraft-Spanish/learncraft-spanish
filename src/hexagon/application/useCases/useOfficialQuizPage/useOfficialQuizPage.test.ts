@@ -156,4 +156,42 @@ describe('useOfficialQuizPage', () => {
       }),
     );
   });
+  describe('quiz session recording', () => {
+    it('records the quiz as official, text, regular and untargeted, with no lesson range', async () => {
+      const { result } = renderQuizPage(5);
+
+      await waitFor(() =>
+        expect(result.current.quizSessionRecording).toBeDefined(),
+      );
+
+      expect(result.current.quizSessionRecording).toEqual({
+        source: 'official',
+        format: 'text',
+        audioMode: null,
+        reviewMode: 'regular',
+        officialQuizId: 1,
+        courseId: null,
+        fromLesson: null,
+        toLesson: null,
+        skillTagKeys: [],
+        preset: null,
+      });
+    });
+
+    it('records the id of the quiz that was opened', async () => {
+      const { result } = renderQuizPage(101);
+
+      await waitFor(() =>
+        expect(result.current.quizSessionRecording?.officialQuizId).toBe(2),
+      );
+    });
+
+    it('records nothing for a quiz the groups do not list', async () => {
+      const { result } = renderQuizPage(99);
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      expect(result.current.quizSessionRecording).toBeUndefined();
+    });
+  });
 });

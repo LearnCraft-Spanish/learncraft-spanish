@@ -18,8 +18,8 @@ importers:
         specifier: ^0.12.2
         version: 0.12.2
       '@learncraft-spanish/shared':
-        specifier: ^0.27.6
-        version: 0.27.6
+        specifier: ^0.28.0
+        version: 0.28.0
       '@sentry/cli':
         specifier: ^2.42.2
         version: 2.58.6
@@ -1309,8 +1309,9 @@ packages:
     peerDependencies:
       solid-js: ^1.8.8
 
-  '@learncraft-spanish/shared@0.27.6':
-    resolution: {integrity: sha512-vByTy3MvrBlkGHB5kdcGLuDG9VD+Gga5WKsEDEB6Gew/VhYDLXb777rPrT92lG7ac0CVMILwptdyvBSJsJFwaw==, tarball: https://npm.pkg.github.com/download/@learncraft-spanish/shared/0.27.6/b1c4a123e7e7d60951a5475fcc247e1a6e6a65b6}
+  '@learncraft-spanish/shared@0.28.0':
+    resolution: {integrity: sha512-/qAzHQCjDUzS0HXCA6A7myfZRYJdhZSYI6m8o3vTtKheMsYDxl75JGYIcJIZxiizcH8aY8GzvW5YMGUygoavmw==, tarball: https://npm.pkg.github.com/download/@learncraft-spanish/shared/0.28.0/494cc89f2ddddea037c4bacc9b4d6e480cdf3863}
+    engines: {node: '>=24'}
 
   '@mswjs/interceptors@0.41.9':
     resolution: {integrity: sha512-VVPPgHyQ6ShqnrmDWuxjmUIsO9gWyOZFmuOfLd9LfBGQJwZfy0gvv9pbHSJuoFNIYC7ZDX9aoFwowjcdSC4E8w==}
@@ -7220,7 +7221,7 @@ snapshots:
       '@solid-primitives/utils': 6.4.1(solid-js@1.9.17)
       solid-js: 1.9.17
 
-  '@learncraft-spanish/shared@0.27.6':
+  '@learncraft-spanish/shared@0.28.0':
     dependencies:
       zod: 3.25.76
 
