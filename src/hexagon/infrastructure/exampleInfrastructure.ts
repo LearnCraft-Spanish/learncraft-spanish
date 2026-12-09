@@ -11,6 +11,7 @@ import type {
   SkillTag,
   UpdateExamplesCommand,
 } from '@learncraft-spanish/shared';
+import { apiErrorMessage } from '@infrastructure/http/apiErrorMessage';
 import { createHttpClient } from '@infrastructure/http/client';
 import {
   createExamplesEndpoint,
@@ -153,12 +154,20 @@ export function createExampleInfrastructure(
     updateExamples: async (
       exampleUpdates: UpdateExamplesCommand,
     ): Promise<ExampleWithVocabulary[]> => {
-      const response = await httpClient.put<{
-        examples: ExampleWithVocabulary[];
-      }>(updateExamplesEndpoint.path, updateExamplesEndpoint.requiredScopes, {
-        exampleUpdates,
-      });
-      return response.examples;
+      // The API answers 400 or 409 with a plain message when an update is
+      // rejected (e.g. an example linked to vocabulary that no longer exists).
+      // That message is what the editor shows, so it replaces the HTTP
+      // client's generic one.
+      try {
+        const response = await httpClient.put<{
+          examples: ExampleWithVocabulary[];
+        }>(updateExamplesEndpoint.path, updateExamplesEndpoint.requiredScopes, {
+          exampleUpdates,
+        });
+        return response.examples;
+      } catch (error) {
+        throw new Error(apiErrorMessage(error, 'Failed to update examples'));
+      }
     },
 
     deleteExamples: async (exampleIds: number[]): Promise<number[]> => {

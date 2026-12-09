@@ -1,4 +1,7 @@
-import { apiErrorMessage } from '@infrastructure/http/apiErrorMessage';
+import {
+  apiErrorMessage,
+  apiResponseMessage,
+} from '@infrastructure/http/apiErrorMessage';
 import { describe, expect, it } from 'vitest';
 
 function failedRequest(
@@ -60,5 +63,29 @@ describe('apiErrorMessage', () => {
     expect(apiErrorMessage(null, 'fallback')).toBe('fallback');
     const blank = Object.assign(new Error('placeholder'), { message: '' });
     expect(apiErrorMessage(blank, 'fallback')).toBe('fallback');
+  });
+});
+
+describe('apiResponseMessage', () => {
+  it('reads the message from a 400 or 409 body', () => {
+    const conflict = Object.assign(
+      new Error('Request failed with status 409'),
+      {
+        response: {
+          status: 409,
+          data: {
+            error: { message: 'Vocabulary is in use', code: 'CONFLICT' },
+          },
+        },
+      },
+    );
+
+    expect(apiResponseMessage(conflict)).toBe('Vocabulary is in use');
+  });
+
+  it('is null when the API sent no message, whatever the error says', () => {
+    expect(apiResponseMessage(new Error('Network Error'))).toBeNull();
+    expect(apiResponseMessage(failedRequest({}, 'Bad request'))).toBeNull();
+    expect(apiResponseMessage('nope')).toBeNull();
   });
 });

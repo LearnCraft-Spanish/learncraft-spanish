@@ -10,7 +10,7 @@
  * `fallback`.
  */
 export function apiErrorMessage(error: unknown, fallback: string): string {
-  const fromBody = readBodyMessage(readBody(error));
+  const fromBody = apiResponseMessage(error);
   if (fromBody !== null) {
     return fromBody;
   }
@@ -18,6 +18,16 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
     return error.message;
   }
   return fallback;
+}
+
+/**
+ * Only the message the API put in the response body, or null when it sent
+ * none. Use this instead of `apiErrorMessage` when the HTTP client's own
+ * message ("Request failed with status code 500") is worse than the caller's
+ * fallback text.
+ */
+export function apiResponseMessage(error: unknown): string | null {
+  return readBodyMessage(readBody(error));
 }
 
 function readBody(error: unknown): unknown {
