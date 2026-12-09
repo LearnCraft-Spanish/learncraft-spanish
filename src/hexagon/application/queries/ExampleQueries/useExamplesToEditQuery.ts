@@ -18,7 +18,7 @@ export const useExamplesToEditQuery = (ids: number[]) => {
   } = useQuery({
     queryKey: ['examples', 'to edit', ids],
     queryFn: () => getExamplesForEditingByIds(ids),
-    ...queryDefaults.referenceData,
+    ...queryDefaults.liveEditingData,
   });
   return { examples, isLoading, error };
 };

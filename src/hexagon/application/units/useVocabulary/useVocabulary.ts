@@ -48,7 +48,7 @@ export default function useVocabulary(): UseVocabularyResult {
   } = useQuery({
     queryKey: ['vocabulary'],
     queryFn: () => adapter.getVocabulary(),
-    ...queryDefaults.referenceData,
+    ...queryDefaults.liveReferenceData,
   });
 
   // Mutations for vocabulary operations
