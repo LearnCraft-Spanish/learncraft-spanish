@@ -7,6 +7,10 @@ import type {
   Vocabulary,
   VocabularyRelatedRecords,
 } from '@learncraft-spanish/shared';
+import {
+  apiErrorMessage,
+  apiResponseMessage,
+} from '@infrastructure/http/apiErrorMessage';
 import { createHttpClient } from '@infrastructure/http/client';
 import {
   createVocabularyEndpoint,
@@ -100,26 +104,39 @@ export function createVocabularyInfrastructure(
       );
     },
 
+    // The API answers 400 or 409 with a plain message when a constraint
+    // rejects the batch (e.g. a duplicate headword). That message is what the
+    // person sees, so it replaces the HTTP client's generic one.
     createVocabulary: async (
       command: CreateVocabulary[],
     ): Promise<number[]> => {
-      return httpClient.post<number[]>(
-        createVocabularyEndpoint.path,
-        createVocabularyEndpoint.requiredScopes,
-        { vocabulary: command },
-      );
+      try {
+        return await httpClient.post<number[]>(
+          createVocabularyEndpoint.path,
+          createVocabularyEndpoint.requiredScopes,
+          { vocabulary: command },
+        );
+      } catch (error) {
+        throw new Error(apiErrorMessage(error, 'Failed to create vocabulary'));
+      }
     },
 
+    // Same as create: the API's own message when it sent one, else a fixed
+    // text (the HTTP client's "status code 500" tells the person nothing).
     deleteVocabulary: async (ids: number[]): Promise<number> => {
-      const result = await httpClient.delete<number>(
-        deleteVocabularyEndpoint.path,
-        deleteVocabularyEndpoint.requiredScopes,
-        {
-          data: { vocabularyIds: ids },
-        },
-      );
-
-      return result;
+      try {
+        return await httpClient.delete<number>(
+          deleteVocabularyEndpoint.path,
+          deleteVocabularyEndpoint.requiredScopes,
+          {
+            data: { vocabularyIds: ids },
+          },
+        );
+      } catch (error) {
+        throw new Error(
+          apiResponseMessage(error) ?? 'Failed to delete vocabulary',
+        );
+      }
     },
 
     getRelatedRecords: async (

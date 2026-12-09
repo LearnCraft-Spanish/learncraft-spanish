@@ -30,7 +30,7 @@ export function useSubcategories(): UseSubcategoriesResult {
   } = useQuery({
     queryKey: ['subcategories'],
     queryFn: getSubcategories,
-    ...queryDefaults.referenceData, // Use standard reference data configuration
+    ...queryDefaults.liveReferenceData, // Staff edit subcategories; refetch on focus once stale
   });
 
   return {
