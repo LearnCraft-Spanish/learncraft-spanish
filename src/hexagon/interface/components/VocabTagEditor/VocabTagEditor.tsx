@@ -44,7 +44,23 @@ export function VocabTagEditor({
         {selectedVocabularyIds.map((vocabId) => {
           const vocabulary = vocabularyList.find((v) => v.id === vocabId);
 
-          if (!vocabulary) return null;
+          if (!vocabulary) {
+            // The vocabulary list has no such id: the item was deleted or
+            // merged since this example was saved. Saving would send the id
+            // back to the API, so show it and let the person remove it first.
+            // An empty list means the catalog has not loaded (or failed to),
+            // not that every id is unknown.
+            return vocabularyList.length > 0 ? (
+              <button
+                key={vocabId}
+                type="button"
+                className="vocabTagEditor__unknown"
+                onClick={(e) => handleRemove(vocabId, e)}
+              >
+                {`Unknown vocabulary (id ${vocabId}): remove`}
+              </button>
+            ) : null;
+          }
 
           return (
             <VocabTagContainer
