@@ -17,15 +17,23 @@ export interface UseVocabularyResult {
   error: Error | null;
   getById: (id: string) => Promise<Vocabulary | null>;
 
-  // Write operations
+  // Write operations. Only the vocabulary editor uses these; the live callers
+  // (Example editor, Get Help) read `vocabulary`, `loading` and `error` only.
+  /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
   createVerbVocabulary: (command: CreateVerbVocabulary[]) => Promise<number[]>;
+  /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
   createNonVerbVocabulary: (
     command: CreateNonVerbVocabulary[],
   ) => Promise<number[]>;
+  /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
   deleteVocabulary: (ids: string[]) => Promise<number>;
+  /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
   creating: boolean;
+  /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
   creationError: Error | null;
+  /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
   deleting: boolean;
+  /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
   deletionError: Error | null;
 }
 
@@ -51,6 +59,8 @@ export default function useVocabulary(): UseVocabularyResult {
     ...queryDefaults.liveReferenceData,
   });
 
+  // DEPRECATED(vocabulary-editor): the four mutations below back the deprecated
+  // create and delete members; only the vocabulary editor calls them.
   // Mutations for vocabulary operations
   const verbMutation = useMutation({
     mutationFn: adapter.createVocabulary,

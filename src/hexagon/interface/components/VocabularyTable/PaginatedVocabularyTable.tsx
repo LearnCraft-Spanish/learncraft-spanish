@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { VocabularyPaginationState } from '@application/useCases/types';
 import DeleteVocabularyRecord from '@interface/components/VocabularyTable/DeleteVocabularyRecord';
 import React from 'react';
@@ -12,6 +15,8 @@ interface PaginatedVocabularyTableProps {
 /**
  * Displays vocabulary items in a paginated table
  * Uses application layer pagination state without direct dependency on hooks
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 export function PaginatedVocabularyTable({
   paginationState,

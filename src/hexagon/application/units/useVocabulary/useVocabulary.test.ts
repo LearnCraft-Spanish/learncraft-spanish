@@ -67,6 +67,7 @@ describe('useVocabulary', () => {
     expect(itemResult).toEqual(mockItem);
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('should create verb vocabulary correctly', async () => {
     // Arrange
     const createdId = 1;
@@ -95,6 +96,7 @@ describe('useVocabulary', () => {
     expect(createResult).toEqual([createdId]);
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('should create non-verb vocabulary correctly', async () => {
     // Arrange
     const createdId = 2;
@@ -120,6 +122,7 @@ describe('useVocabulary', () => {
     expect(createResult).toEqual([createdId]);
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('should delete vocabulary correctly', async () => {
     // Arrange
     overrideMockVocabularyAdapter({
@@ -136,6 +139,7 @@ describe('useVocabulary', () => {
     expect(result.current.deletionError).toBeNull();
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('should handle creation error correctly', async () => {
     // Arrange
     const testError = new Error('Failed to create vocabulary');
@@ -167,6 +171,7 @@ describe('useVocabulary', () => {
     ).rejects.toThrow('Failed to create vocabulary');
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('should handle deletion error correctly', async () => {
     // Arrange
     const testError = new Error('Failed to delete vocabulary');

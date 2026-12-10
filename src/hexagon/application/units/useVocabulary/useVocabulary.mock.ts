@@ -18,6 +18,7 @@ const defaultMockResult: UseVocabularyResult = {
   getById: (_id: string) => Promise.resolve(createMockVocabulary()),
 
   // Write operations
+  // DEPRECATED(vocabulary-editor): only the vocabulary editor uses the members below.
   createVerbVocabulary: (_command: CreateVerbVocabulary[]) =>
     Promise.resolve([1, 2, 3]),
   createNonVerbVocabulary: (_command: CreateNonVerbVocabulary[]) =>

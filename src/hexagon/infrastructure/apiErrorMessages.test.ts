@@ -35,6 +35,7 @@ describe('api error messages from the vocabulary and example infrastructure', ()
     vi.resetAllMocks();
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('createVocabulary throws the API message from a 409', async () => {
     http.post.mockRejectedValue(
       apiFailure(409, 'A vocabulary item with this word already exists'),
@@ -45,6 +46,7 @@ describe('api error messages from the vocabulary and example infrastructure', ()
     );
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('createVocabulary keeps the client message when the API sent none', async () => {
     http.post.mockRejectedValue(apiFailure(500, null));
 
@@ -53,12 +55,14 @@ describe('api error messages from the vocabulary and example infrastructure', ()
     );
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('createVocabulary returns the created ids on success', async () => {
     http.post.mockResolvedValue([4, 5]);
 
     await expect(vocabulary.createVocabulary([])).resolves.toEqual([4, 5]);
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('deleteVocabulary throws the API message from a 400', async () => {
     http.delete.mockRejectedValue(
       apiFailure(400, 'Vocabulary is still used by examples'),
@@ -69,6 +73,7 @@ describe('api error messages from the vocabulary and example infrastructure', ()
     );
   });
 
+  // DEPRECATED(vocabulary-editor): tests deprecated vocabulary editor code; remove with it.
   it('deleteVocabulary falls back to its own text when the API sent no message', async () => {
     http.delete.mockRejectedValue(apiFailure(500, null));
 

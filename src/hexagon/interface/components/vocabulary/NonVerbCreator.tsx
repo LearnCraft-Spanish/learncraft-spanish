@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { ColumnDisplayConfig } from '@interface/components/EditableTable/types';
 import useNonVerbCreation from '@application/useCases/useNonVerbCreation';
 import { CreateTable } from '@interface/components/CreateTable';
@@ -7,7 +10,9 @@ import React from 'react';
 import './VocabularyCreator.scss';
 
 /**
- * @deprecated Display configuration for the vocabulary table.
+ * Display configuration for the vocabulary table.
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 const vocabularyDisplayConfig: ColumnDisplayConfig[] = [
   { id: 'word', label: 'Word', width: '1fr' },
@@ -17,14 +22,18 @@ const vocabularyDisplayConfig: ColumnDisplayConfig[] = [
 ];
 
 /**
- * @deprecated Props for the NonVerbCreator component.
+ * Props for the NonVerbCreator component.
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 interface NonVerbCreatorProps {
   onBack: () => void;
 }
 
 /**
- * @deprecated NonVerbCreator component.
+ * NonVerbCreator component.
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 export const NonVerbCreator: React.FC<NonVerbCreatorProps> = ({ onBack }) => {
   // Use a single hook that implements the Façade pattern

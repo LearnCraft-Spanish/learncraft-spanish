@@ -16,6 +16,8 @@ export interface VocabularyPort {
 
   /**
    * Get all vocabulary items by subcategory
+   *
+   * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
    */
   getVocabularyBySubcategory: (
     subcategoryId: number,
@@ -35,21 +37,29 @@ export interface VocabularyPort {
 
   /**
    * Get the total count of vocabulary items by subcategory
+   *
+   * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
    */
   getVocabularyCountBySubcategory: (subcategoryId: number) => Promise<number>;
 
   /**
    * Create a new vocabulary item
+   *
+   * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
    */
   createVocabulary: (command: CreateVocabulary[]) => Promise<number[]>;
 
   /**
    * Delete a vocabulary item
+   *
+   * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
    */
   deleteVocabulary: (id: number[]) => Promise<number>;
 
   /**
    * Get all records associated with a vocabulary record
+   *
+   * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
    */
   getRelatedRecords: (id: number) => Promise<VocabularyRelatedRecords>;
 }

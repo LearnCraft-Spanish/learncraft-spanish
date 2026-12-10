@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { Vocabulary } from '@learncraft-spanish/shared';
 import { useVocabularyAdapter } from '@application/adapters/vocabularyAdapter';
 import {
@@ -7,6 +10,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export interface VocabularyPageResult {
   items: Vocabulary[];
   isLoading: boolean; // Primary loading state - just for items
@@ -27,6 +31,8 @@ export interface VocabularyPageResult {
  * @param subcategoryId The subcategory ID to filter by
  * @param page Current page number (1-indexed)
  * @param pageSize Number of items per page
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 export default function useVocabularyPage(
   subcategoryId: number,

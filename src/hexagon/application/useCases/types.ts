@@ -2,7 +2,11 @@ import type { ColumnDefinition, TableRow, TableSort } from '@domain/PasteTable';
 import type { Vocabulary } from '@learncraft-spanish/shared';
 import type { ClipboardEvent } from 'react';
 
-// Define pagination state for current vocabulary view
+/**
+ * Pagination state for the current vocabulary view.
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
+ */
 export interface VocabularyPaginationState {
   vocabularyItems: Vocabulary[];
   isLoading: boolean;

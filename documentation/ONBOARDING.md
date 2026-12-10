@@ -155,3 +155,4 @@ When you're ready to build or review:
 - [`SECRETS.md`](./SECRETS.md) — Doppler configs, env vars, and how each environment gets them
 - [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md) — Common issues and solutions
 - [`INTERNAL_PROD_CHECKLIST.md`](./INTERNAL_PROD_CHECKLIST.md) — Production release process
+- [`deprecated/vocabulary-editor.md`](./deprecated/vocabulary-editor.md) — Index of the unrouted vocabulary editor code marked `DEPRECATED(vocabulary-editor)`, awaiting removal or rebuild

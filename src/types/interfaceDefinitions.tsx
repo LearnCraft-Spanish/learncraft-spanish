@@ -141,6 +141,7 @@ export type IdiomVocabulary = Expanded<{
   vocabName: string;
   verbInfinitive: null;
   conjugationTags: Array<string>;
+  /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
   spellings?: Array<string>;
 }>;
 
@@ -162,6 +163,7 @@ export type Vocabulary = Expanded<{
   vocabName: string;
   verbInfinitive: string;
   conjugationTags: Array<string>;
+  /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
   spellings?: Array<string>;
 }>;
 
@@ -197,6 +199,11 @@ export type QuizExamplesTable = Expanded<{
   quizExamplesTable: Flashcard[];
 }>;
 
+/**
+ * Legacy spelling record. Unused.
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
+ */
 export type Spelling = Expanded<{
   relatedWordIdiom: number;
   spellingOption: string;

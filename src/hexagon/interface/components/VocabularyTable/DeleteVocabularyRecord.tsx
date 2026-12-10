@@ -1,7 +1,11 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import useVocabularyDeletion from '@application/units/useVocabularyDeletion';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export default function DeleteVocabularyRecord({
   recordId,
 }: {

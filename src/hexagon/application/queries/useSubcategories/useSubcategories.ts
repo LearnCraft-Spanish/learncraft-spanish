@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { Subcategory } from '@learncraft-spanish/shared';
 import { useSubcategoryAdapter } from '@application/adapters/subcategoryAdapter';
 import {
@@ -6,6 +9,7 @@ import {
 } from '@application/utils/queryUtils';
 import { useQuery } from '@tanstack/react-query';
 
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export interface UseSubcategoriesResult {
   subcategories: Subcategory[];
   loading: boolean;
@@ -16,6 +20,8 @@ export interface UseSubcategoriesResult {
 /**
  * Hook to fetch and manage subcategories.
  * This is a unit hook with a single responsibility that can be composed into different use cases.
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 export function useSubcategories(): UseSubcategoriesResult {
   // Create adapter - infrastructure is now composed internally

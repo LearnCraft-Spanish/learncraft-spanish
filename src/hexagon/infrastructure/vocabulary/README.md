@@ -26,6 +26,10 @@ Implements the `SubcategoryPort` which provides methods for fetching subcategori
 
 Implements the `VocabularyPort` which provides methods for fetching and managing vocabulary items.
 
+## Deprecated code
+
+The vocabulary port's subcategory page, subcategory count, create, delete and related-records functions, and all of `subcategoryInfrastructure.ts`, are used only by the unrouted vocabulary editor and are marked deprecated. See [`documentation/deprecated/vocabulary-editor.md`](../../../../documentation/deprecated/vocabulary-editor.md) for the full list and the endpoints they call.
+
 ## Testing
 
 Each implementation must have corresponding tests that mock external API calls to ensure fast and reliable testing.

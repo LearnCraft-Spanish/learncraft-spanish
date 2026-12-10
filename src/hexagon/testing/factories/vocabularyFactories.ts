@@ -23,6 +23,7 @@ export const createMockCreateNonVerbVocabularyList = createZodListFactory(
 export const createMockCreateVerb = createZodFactory(CreateVerbSchema);
 export const createMockCreateVerbList = createZodListFactory(CreateVerbSchema);
 
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export const createMockVocabularyRelatedRecords = createZodFactory(
   VocabularyRelatedRecordsSchema,
 );
