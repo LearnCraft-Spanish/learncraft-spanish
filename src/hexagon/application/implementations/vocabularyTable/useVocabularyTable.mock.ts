@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { CreateTableStateHook } from '@application/units/pasteTable/useCreateTableState';
 import type { TableRow } from '@domain/PasteTable';
 import type { ClipboardEvent } from 'react';
@@ -16,6 +19,7 @@ const defaultRow: TableRow = {
 };
 
 // Default mock implementation that provides happy-path data
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export const defaultMockResult: CreateTableStateHook = {
   // Core data structure
   data: {
@@ -46,6 +50,7 @@ export const defaultMockResult: CreateTableStateHook = {
 };
 
 // Create an overrideable mock with the default implementation
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export const {
   mock: mockUseVocabularyTable,
   override: overrideMockUseVocabularyTable,
@@ -53,4 +58,5 @@ export const {
 } = createOverrideableMock<() => CreateTableStateHook>(() => defaultMockResult);
 
 // Export default for global mocking
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export default mockUseVocabularyTable;

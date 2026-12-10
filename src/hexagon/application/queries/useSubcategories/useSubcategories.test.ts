@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import { overrideMockSubcategoryAdapter } from '@application/adapters/subcategoryAdapter.mock';
 import { useSubcategories } from '@application/queries/useSubcategories/useSubcategories';
 import { renderHook, waitFor } from '@testing-library/react';

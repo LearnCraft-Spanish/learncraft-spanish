@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { AuthPort } from '@application/ports/authPort';
 import type { SubcategoryPort } from '@application/ports/subcategoryPort';
 import type { Subcategory } from '@learncraft-spanish/shared';
@@ -15,6 +18,8 @@ import { listSubcategoriesEndpoint } from '@learncraft-spanish/shared';
  * @param apiUrl The base URL for API requests
  * @param auth The authentication token provider
  * @returns An implementation of the SubcategoryPort
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 export function createSubcategoryInfrastructure(
   apiUrl: string,

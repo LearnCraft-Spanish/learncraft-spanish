@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { UseVerbCreationResult } from '@application/useCases/useVerbCreation/useVerbCreation.types';
 import type { CreateVerbVocabulary } from '@learncraft-spanish/shared';
 import { useSubcategories } from '@application/queries/useSubcategories';
@@ -8,6 +11,8 @@ import { useCallback, useMemo, useState } from 'react';
 /**
  * Use case for verb creation.
  * Manages verb-specific creation flow with proper subcategory filtering.
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 export default function useVerbCreation(): UseVerbCreationResult {
   // State

@@ -937,6 +937,12 @@ i {
   border: 2px solid var(--accent);
 }
 
+/* DEPRECATED(vocabulary-editor)
+ * The vocabulary editor is unused and unrouted. The ".vocabulary-manager",
+ * ".vocabulary-selector" and spelling styles through ".add-spelling-form" below
+ * are leftovers from it; no component uses these classes. To be removed or
+ * rebuilt with the editor. See documentation/deprecated/vocabulary-editor.md.
+ */
 /* Vocabulary Manager Styles */
 .vocabulary-manager {
   max-width: 1200px;
@@ -1036,6 +1042,7 @@ i {
   background-color: #f5f5f5;
 }
 
+/* DEPRECATED(vocabulary-editor): Spelling Management Styles, unused. */
 /* Spelling Management Styles */
 .spelling-management {
   margin-top: 40px;

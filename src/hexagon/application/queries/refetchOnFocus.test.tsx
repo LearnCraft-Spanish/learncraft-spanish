@@ -75,6 +75,7 @@ const cases: Case[] = [
     },
     useQueryUnderTest: () => useVocabulary(),
   },
+  // DEPRECATED(vocabulary-editor): useSubcategories is used only by the vocabulary editor.
   {
     name: 'subcategories',
     queryKey: ['subcategories'],

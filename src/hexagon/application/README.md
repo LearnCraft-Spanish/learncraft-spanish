@@ -2,6 +2,8 @@
 
 This layer contains the application-specific business logic and orchestrates the flow of data between the domain and infrastructure layers.
 
+> **Deprecated code:** the vocabulary editor's hooks, queries and adapters are unrouted and marked deprecated. The index, with the search that finds every marked file, is [`documentation/deprecated/vocabulary-editor.md`](../../../documentation/deprecated/vocabulary-editor.md).
+
 ## Structure
 
 The application layer is organized into three main categories:

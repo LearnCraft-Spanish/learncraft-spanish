@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { VocabularyPaginationState } from '@application/useCases/types';
 import type { UseNonVerbCreationResult } from '@application/useCases/useNonVerbCreation/useNonVerbCreation';
 import type { CreateTableUseCaseProps } from '@interface/components/CreateTable/types';
@@ -70,6 +73,7 @@ const defaultResult: UseNonVerbCreationResult = {
 };
 
 // Create an overrideable mock with the default implementation
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export const {
   mock: mockUseNonVerbCreation,
   override: overrideMockUseNonVerbCreation,
@@ -77,7 +81,9 @@ export const {
 } = createOverrideableMock<() => UseNonVerbCreationResult>(() => defaultResult);
 
 // Export default for global mocking
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export default mockUseNonVerbCreation;
 
 // Export the default result for defensive test setup
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export { defaultResult };

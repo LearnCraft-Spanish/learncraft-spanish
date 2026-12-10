@@ -54,6 +54,7 @@ export function createVocabularyInfrastructure(
       return response;
     },
 
+    /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
     getVocabularyBySubcategory: async (
       subcategoryId: number,
       page: number,
@@ -84,6 +85,7 @@ export function createVocabularyInfrastructure(
       );
     },
 
+    /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
     getVocabularyCountBySubcategory: async (
       subcategoryId: number,
     ): Promise<number> => {
@@ -107,6 +109,7 @@ export function createVocabularyInfrastructure(
     // The API answers 400 or 409 with a plain message when a constraint
     // rejects the batch (e.g. a duplicate headword). That message is what the
     // person sees, so it replaces the HTTP client's generic one.
+    /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
     createVocabulary: async (
       command: CreateVocabulary[],
     ): Promise<number[]> => {
@@ -123,6 +126,7 @@ export function createVocabularyInfrastructure(
 
     // Same as create: the API's own message when it sent one, else a fixed
     // text (the HTTP client's "status code 500" tells the person nothing).
+    /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
     deleteVocabulary: async (ids: number[]): Promise<number> => {
       try {
         return await httpClient.delete<number>(
@@ -139,6 +143,7 @@ export function createVocabularyInfrastructure(
       }
     },
 
+    /** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
     getRelatedRecords: async (
       id: number,
     ): Promise<VocabularyRelatedRecords> => {

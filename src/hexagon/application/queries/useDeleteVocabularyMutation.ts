@@ -1,6 +1,10 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import { useVocabularyAdapter } from '@application/adapters/vocabularyAdapter';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export interface UseDeleteVocabularyMutationReturn {
   /**
    * Deletes the vocabulary items and resolves with how many records the API
@@ -17,6 +21,8 @@ export interface UseDeleteVocabularyMutationReturn {
  * related-records counts shown in the delete modal, and the examples and
  * lessons that were linked to the deleted items. Refreshes when the request
  * fails too, because a refusal usually means the cached list was out of date.
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 export function useDeleteVocabularyMutation(): UseDeleteVocabularyMutationReturn {
   const queryClient = useQueryClient();

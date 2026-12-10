@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import useVerbCreation from '@application/useCases/useVerbCreation';
 import React, { useState } from 'react';
 import './VocabularyCreator.scss';
@@ -6,6 +9,7 @@ interface VerbCreatorProps {
   onBack: () => void;
 }
 
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export const VerbCreator: React.FC<VerbCreatorProps> = ({ onBack }) => {
   const [infinitive, setInfinitive] = useState('');
   const [translation, setTranslation] = useState('');
