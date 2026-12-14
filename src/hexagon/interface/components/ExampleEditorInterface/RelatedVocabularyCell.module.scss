@@ -1,0 +1,51 @@
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lcs-space-2);
+}
+
+.message {
+  margin: 0;
+}
+
+.choice,
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lcs-space-1);
+  padding: var(--lcs-space-2);
+  border: var(--lcs-border-hairline);
+  border-radius: var(--lcs-radius-sm);
+}
+
+.choiceButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lcs-space-1);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lcs-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lcs-space-1);
+}
+
+.linkLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--lcs-space-2);
+}
+
+.warning {
+  margin: 0;
+  color: var(--lcs-color-warning-ink);
+}

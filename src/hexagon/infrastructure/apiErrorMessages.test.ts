@@ -1,6 +1,7 @@
 import type { AuthPort } from '@application/ports/authPort';
 import { createExampleInfrastructure } from '@infrastructure/exampleInfrastructure';
 import { createVocabularyInfrastructure } from '@infrastructure/vocabulary/vocabularyInfrastructure';
+import { createMockExampleWithVocabularyList } from '@testing/factories/exampleFactory';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const http = vi.hoisted(() => ({
@@ -90,9 +91,10 @@ describe('api error messages from the vocabulary and example infrastructure', ()
     );
   });
 
-  it('updateExamples returns the updated examples on success', async () => {
-    http.put.mockResolvedValue({ examples: [] });
+  it('updateExamples returns the bare array the API sends', async () => {
+    const updated = createMockExampleWithVocabularyList(1);
+    http.put.mockResolvedValue(updated);
 
-    await expect(examples.updateExamples([])).resolves.toEqual([]);
+    await expect(examples.updateExamples([])).resolves.toEqual(updated);
   });
 });

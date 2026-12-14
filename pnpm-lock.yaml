@@ -18,8 +18,8 @@ importers:
         specifier: ^0.12.2
         version: 0.12.2
       '@learncraft-spanish/shared':
-        specifier: ^0.28.0
-        version: 0.28.0
+        specifier: 0.29.0-0
+        version: 0.29.0-0
       '@sentry/cli':
         specifier: ^2.42.2
         version: 2.50.2(supports-color@8.1.1)
@@ -1304,8 +1304,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@learncraft-spanish/shared@0.28.0':
-    resolution: {integrity: sha512-/qAzHQCjDUzS0HXCA6A7myfZRYJdhZSYI6m8o3vTtKheMsYDxl75JGYIcJIZxiizcH8aY8GzvW5YMGUygoavmw==, tarball: https://npm.pkg.github.com/download/@learncraft-spanish/shared/0.28.0/494cc89f2ddddea037c4bacc9b4d6e480cdf3863}
+  '@learncraft-spanish/shared@0.29.0-0':
+    resolution: {integrity: sha512-LOyj4z5mDfsxpKOqHCqwSMMlibXRLqGiTMkYRSHBjDBGNb/BB7CpnAIGXMqJfeh+XVBWFFOQ3hlVREIBjkPgOQ==, tarball: https://npm.pkg.github.com/download/@learncraft-spanish/shared/0.29.0-0/481a4239c9ccae4934faae6f8ea0a5acfbe35758}
     engines: {node: '>=24'}
 
   '@mswjs/interceptors@0.39.5':
@@ -6921,7 +6921,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.4
 
-  '@learncraft-spanish/shared@0.28.0':
+  '@learncraft-spanish/shared@0.29.0-0':
     dependencies:
       zod: 3.25.76
 

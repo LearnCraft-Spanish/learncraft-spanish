@@ -158,13 +158,16 @@ export function createExampleInfrastructure(
       // rejected (e.g. an example linked to vocabulary that no longer exists).
       // That message is what the editor shows, so it replaces the HTTP
       // client's generic one.
+      //
+      // The API answers with a bare array of the examples whose own fields
+      // changed: a links-only update returns []. Callers refetch instead of
+      // reading it.
       try {
-        const response = await httpClient.put<{
-          examples: ExampleWithVocabulary[];
-        }>(updateExamplesEndpoint.path, updateExamplesEndpoint.requiredScopes, {
-          exampleUpdates,
-        });
-        return response.examples;
+        return await httpClient.put<ExampleWithVocabulary[]>(
+          updateExamplesEndpoint.path,
+          updateExamplesEndpoint.requiredScopes,
+          { exampleUpdates },
+        );
       } catch (error) {
         throw new Error(apiErrorMessage(error, 'Failed to update examples'));
       }

@@ -99,7 +99,9 @@ export function PaginatedVocabularyTable({
               <tr key={item.id}>
                 <td>{item.word}</td>
                 <td>{item.descriptor}</td>
-                <td>{item.spellings?.join(', ') || ''}</td>
+                <td>
+                  {item.spellings.map((spelling) => spelling.value).join(', ')}
+                </td>
                 <td>
                   <DeleteVocabularyRecord recordId={item.id.toString()} />
                 </td>
