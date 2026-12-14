@@ -232,6 +232,7 @@ export function useTextQuiz({
         );
       },
       vocabulary: currentExample.vocabulary,
+      vocabularyLinks: currentExample.vocabularyLinks,
       vocabComplete: currentExample.vocabularyComplete,
     };
   }, [

@@ -97,7 +97,12 @@ export function FlashcardDisplay({
               )}
             </>
           )}
-          {getHelpIsOpen && <GetHelpDisplay vocabulary={answer.vocabulary} />}
+          {getHelpIsOpen && (
+            <GetHelpDisplay
+              vocabulary={answer.vocabulary}
+              vocabularyLinks={answer.vocabularyLinks}
+            />
+          )}
         </div>
       )}
 

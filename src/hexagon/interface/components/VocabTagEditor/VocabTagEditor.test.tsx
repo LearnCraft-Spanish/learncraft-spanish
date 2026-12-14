@@ -1,7 +1,13 @@
+import type { TagMatchedSpelling } from '@domain/functions/matchedSpelling';
+import type { ExampleVocabularyLink } from '@learncraft-spanish/shared';
 import { ContextualMenuProvider } from '@composition/providers/ContextualMenuProvider';
 import { VocabTagEditor } from '@interface/components/VocabTagEditor/VocabTagEditor';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createMockVocabularyList } from '@testing/factories/vocabularyFactories';
+import {
+  createMockSpelling,
+  createMockVocabulary,
+  createMockVocabularyList,
+} from '@testing/factories/vocabularyFactories';
 import { TestQueryClientProvider } from '@testing/providers/TestQueryClientProvider';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -11,11 +17,24 @@ vi.mock('@interface/components/VocabTagDetails/VocabTagContainer', () => ({
   default: ({
     vocabulary,
     removeButton,
+    matchedSpelling,
+    showNoSpelling,
   }: {
     vocabulary: { id: number; word: string };
     removeButton: React.ReactNode;
+    matchedSpelling?: TagMatchedSpelling;
+    showNoSpelling?: boolean;
   }) => (
-    <span data-testid="known-tag">
+    <span
+      data-testid="known-tag"
+      data-matched-spelling={matchedSpelling?.kind}
+      data-spelling-value={
+        matchedSpelling?.kind === 'matched'
+          ? matchedSpelling.spelling.value
+          : undefined
+      }
+      data-show-no-spelling={String(showNoSpelling)}
+    >
       {vocabulary.word}
       {removeButton}
     </span>
@@ -29,6 +48,7 @@ function renderEditor(props: {
   selectedVocabularyIds: number[];
   vocabularyList?: ReturnType<typeof createMockVocabularyList>;
   onVocabularyRemove?: (id: number) => void;
+  vocabularyLinks?: ExampleVocabularyLink[];
 }) {
   return render(
     <TestQueryClientProvider>
@@ -36,6 +56,13 @@ function renderEditor(props: {
         <VocabTagEditor
           vocabularyList={props.vocabularyList ?? createMockVocabularyList(3)}
           selectedVocabularyIds={props.selectedVocabularyIds}
+          vocabularyLinks={
+            props.vocabularyLinks ??
+            props.selectedVocabularyIds.map((vocabularyId) => ({
+              vocabularyId,
+              spellingId: null,
+            }))
+          }
           onVocabularyAdd={vi.fn()}
           onVocabularyRemove={props.onVocabularyRemove ?? vi.fn()}
         />
@@ -93,5 +120,32 @@ describe('vocabTagEditor unknown vocabulary', () => {
     renderEditor({ vocabularyList: [], selectedVocabularyIds: [1, 2] });
 
     expect(screen.queryByText(/Unknown vocabulary/)).not.toBeInTheDocument();
+  });
+});
+
+describe('vocabTagEditor tag details', () => {
+  it("gives each tag its Matched Spelling from the editor's current links", () => {
+    const amigo = createMockVocabulary({
+      id: 1,
+      word: 'amigo',
+      spellings: [createMockSpelling({ id: 10, value: 'amigos' })],
+    });
+    const ser = createMockVocabulary({ id: 2, word: 'ser' });
+
+    renderEditor({
+      vocabularyList: [amigo, ser],
+      selectedVocabularyIds: [1, 2],
+      vocabularyLinks: [
+        { vocabularyId: 1, spellingId: 10 },
+        { vocabularyId: 2, spellingId: null },
+      ],
+    });
+
+    const [amigoTag, serTag] = screen.getAllByTestId('known-tag');
+    expect(amigoTag).toHaveAttribute('data-matched-spelling', 'matched');
+    expect(amigoTag).toHaveAttribute('data-spelling-value', 'amigos');
+    expect(serTag).toHaveAttribute('data-matched-spelling', 'noSpelling');
+    // The editor says "No spelling selected"; other views hide the row
+    expect(serTag).toHaveAttribute('data-show-no-spelling', 'true');
   });
 });

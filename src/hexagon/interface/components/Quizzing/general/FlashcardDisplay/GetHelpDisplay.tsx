@@ -1,10 +1,20 @@
-import type { Vocabulary } from '@learncraft-spanish/shared';
+import type {
+  ExampleVocabularyLink,
+  Vocabulary,
+} from '@learncraft-spanish/shared';
 import useLessonPopup from '@application/units/useLessonPopup';
+import { tagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import VocabTagContainer from '@interface/components/VocabTagDetails/VocabTagContainer';
 import { useContextualMenu } from '@interface/hooks/useContextualMenu';
 import { useState } from 'react';
 
-export function GetHelpDisplay({ vocabulary }: { vocabulary: Vocabulary[] }) {
+export function GetHelpDisplay({
+  vocabulary,
+  vocabularyLinks,
+}: {
+  vocabulary: Vocabulary[];
+  vocabularyLinks: ExampleVocabularyLink[];
+}) {
   const { contextual, closeContextual, openContextual } = useContextualMenu();
   const [vocabTagSelected, setVocabTagSelected] = useState<number | null>(null);
   const { lessonPopup } = useLessonPopup({ scopeToRelevantCourses: true });
@@ -21,6 +31,7 @@ export function GetHelpDisplay({ vocabulary }: { vocabulary: Vocabulary[] }) {
           closeContextual={closeContextual}
           isSelected={vocabTagSelected === vocab.id}
           handleSelect={setVocabTagSelected}
+          matchedSpelling={tagMatchedSpelling(vocab, vocabularyLinks)}
         />
       ))}
     </div>

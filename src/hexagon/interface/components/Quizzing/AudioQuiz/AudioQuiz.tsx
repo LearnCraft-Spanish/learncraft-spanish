@@ -95,6 +95,7 @@ export default function AudioQuiz({
     setGetHelpIsOpen,
     vocabComplete,
     vocabulary,
+    vocabularyLinks,
 
     addPendingRemoveProps,
   } = audioQuizReturn;
@@ -190,6 +191,7 @@ export default function AudioQuiz({
               setGetHelpIsOpen={setGetHelpIsOpen}
               vocabComplete={vocabComplete}
               vocabulary={vocabulary}
+              vocabularyLinks={vocabularyLinks}
               // Add Pending Remove Props
               addPendingRemoveProps={addPendingRemoveProps}
             />
