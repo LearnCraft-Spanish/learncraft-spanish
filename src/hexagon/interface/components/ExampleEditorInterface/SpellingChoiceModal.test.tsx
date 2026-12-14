@@ -112,4 +112,33 @@ describe('spellingChoiceModal', () => {
     expect(opener).toHaveFocus();
     opener.remove();
   });
+
+  it('keeps Tab and Shift+Tab inside the dialog', () => {
+    renderModal();
+    const first = screen.getByRole('button', { name: 'amigo' });
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+
+    // From the dialog itself, Shift+Tab wraps to the last button
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(cancel).toHaveFocus();
+
+    // From the last button, Tab wraps to the first
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(first).toHaveFocus();
+
+    // From the first button, Shift+Tab wraps to the last
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(cancel).toHaveFocus();
+  });
+
+  it('brings focus back in if it has left the dialog', () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    renderModal();
+    outside.focus();
+
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(screen.getByRole('button', { name: 'amigo' })).toHaveFocus();
+    outside.remove();
+  });
 });

@@ -9,6 +9,7 @@ import styles from './SpellingChoiceModal.module.scss';
  * Asks which of an item's Spellings an Example uses, when several of them
  * appear in its Spanish text. Shows the sentence with each candidate
  * highlighted. Cancel, Escape and a click on the backdrop all cancel.
+ * Focus moves in on open, stays inside while open, and returns on close.
  *
  * Portaled to `body` so the table's cells cannot clip or misplace it.
  */
@@ -28,6 +29,32 @@ export function SpellingChoiceModal({
     function handleKeyDown(event: KeyboardEvent): void {
       if (event.key === 'Escape') {
         onCancel();
+        return;
+      }
+      if (event.key === 'Tab') {
+        keepFocusInside(event);
+      }
+    }
+    // Tab and Shift+Tab wrap around the dialog's buttons instead of leaving
+    // for the table behind it
+    function keepFocusInside(event: KeyboardEvent): void {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const buttons = Array.from(dialog.querySelectorAll('button'));
+      if (buttons.length === 0) return;
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      const active = document.activeElement;
+      const inside = active instanceof Node && dialog.contains(active);
+      if (
+        event.shiftKey &&
+        (active === first || active === dialog || !inside)
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !inside)) {
+        event.preventDefault();
+        first.focus();
       }
     }
     document.addEventListener('keydown', handleKeyDown);
