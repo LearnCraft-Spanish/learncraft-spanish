@@ -2,6 +2,7 @@
 import {
   CreateNonVerbVocabularySchema,
   CreateVerbSchema,
+  SpellingSchema,
   VocabularyRelatedRecordsSchema,
   VocabularySchema,
 } from '@learncraft-spanish/shared';
@@ -12,6 +13,8 @@ import {
 
 export const createMockVocabulary = createZodFactory(VocabularySchema);
 export const createMockVocabularyList = createZodListFactory(VocabularySchema);
+
+export const createMockSpelling = createZodFactory(SpellingSchema);
 
 export const createMockCreateNonVerbVocabulary = createZodFactory(
   CreateNonVerbVocabularySchema,

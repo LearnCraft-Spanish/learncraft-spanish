@@ -94,6 +94,10 @@ A short English gloss that tells apart Vocabulary items sharing the same word.
 **Spelling**:
 A written form in which a Vocabulary item appears in Examples. A student's **Known Spellings** are the Spellings they have met by a given Lesson.
 
+**Matched Spelling**:
+The Spelling through which an Example links a Vocabulary item: the form the Example's Spanish text contains. A link may have none, for items with no fixed string in the sentence.
+_Schema_: `example` (`vocabularyLinks`)
+
 **Subcategory**:
 A themed group of Vocabulary within one part of speech, such as "Time, general".
 
