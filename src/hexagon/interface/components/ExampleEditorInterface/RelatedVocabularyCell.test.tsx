@@ -11,7 +11,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 
 // The tags and search box are VocabTagEditor's; this file is about the
-// spelling choice, the notice and each link's Matched Spelling.
+// spelling choice modal, the notice and each link's Matched Spelling.
 vi.mock('@interface/components/VocabTagEditor/VocabTagEditor', () => ({
   VocabTagEditor: ({
     selectedVocabularyIds,
@@ -124,28 +124,38 @@ describe('relatedVocabularyCell', () => {
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
-  it('asks which spelling when several appear', () => {
+  it('asks which spelling in a modal when several appear', () => {
     const handlers = renderCell({
       pendingChoice: {
         rowId: 'row-7',
         vocabularyId: 1,
         word: 'amigo',
         candidates: [amigos, amiga],
+        sentence: [
+          { text: 'Mis ', spellingId: null },
+          { text: 'amigos', spellingId: 11 },
+          { text: ' y mi ', spellingId: null },
+          { text: 'amiga', spellingId: 12 },
+        ],
       },
     });
 
-    const group = screen.getByRole('group', {
-      name: 'Choose a spelling for amigo',
-    });
-    expect(group).toHaveTextContent(
-      'Several spellings of "amigo" appear in this Example. Which one does it use?',
-    );
+    expect(
+      screen.getByRole('dialog', { name: 'Which spelling of "amigo"?' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'amiga' }));
     expect(handlers.onSpellingChoose).toHaveBeenCalledWith(12);
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(handlers.onSpellingChoiceCancel).toHaveBeenCalled();
+  });
+
+  it('opens no modal when no choice is pending', () => {
+    renderCell({ links: [linkView()], vocabularyIds: [1] });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('explains why an item was not added, until dismissed', () => {
