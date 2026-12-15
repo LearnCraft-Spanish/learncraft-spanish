@@ -12,7 +12,12 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { createMockExampleWithVocabularyList } from '@testing/factories/exampleFactory';
 import { overrideAuthAndAppUser } from '@testing/utils/overrideAuthAndAppUser';
 import { getAuthUserFromEmail } from 'mocks/data/serverlike/userTable';
+import { toast } from 'react-toastify';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('react-toastify', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
 
 describe('useTextQuiz', () => {
   const mockCleanupFunction = vi.fn();
@@ -329,6 +334,85 @@ describe('useTextQuiz', () => {
       });
 
       expect(mockDeleteFlashcards).not.toHaveBeenCalled();
+    });
+
+    describe('removal toast', () => {
+      function renderRemovable(deleteFlashcards: () => Promise<number>) {
+        overrideMockUseStudentFlashcards({
+          deleteFlashcards,
+          isExampleCollected: vi.fn().mockReturnValue(true),
+        });
+        return renderHook(() =>
+          useTextQuiz({
+            examples: mockExamples,
+            startWithSpanish: false,
+            cleanupFunction: mockCleanupFunction,
+          }),
+        );
+      }
+
+      beforeEach(() => {
+        vi.mocked(toast.success).mockClear();
+        vi.mocked(toast.error).mockClear();
+      });
+
+      it('shows one success toast when the single flashcard is deleted', async () => {
+        const { result } = renderRemovable(vi.fn().mockResolvedValue(1));
+
+        act(() => {
+          result.current.addPendingRemoveProps!.removeFlashcard();
+        });
+
+        await waitFor(() => {
+          expect(toast.success).toHaveBeenCalledTimes(1);
+        });
+        expect(toast.success).toHaveBeenCalledWith(
+          'Flashcard removed from your collection.',
+        );
+      });
+
+      it('shows no success toast when fewer flashcards were deleted than requested', async () => {
+        const deleteFlashcards = vi.fn().mockResolvedValue(0);
+        const { result } = renderRemovable(deleteFlashcards);
+
+        act(() => {
+          result.current.addPendingRemoveProps!.removeFlashcard();
+        });
+
+        await waitFor(() => {
+          expect(deleteFlashcards).toHaveBeenCalledTimes(1);
+        });
+        await act(async () => {
+          await deleteFlashcards.mock.results[0].value;
+        });
+        expect(toast.success).not.toHaveBeenCalled();
+        expect(toast.error).not.toHaveBeenCalled();
+      });
+
+      it('shows no toast and leaves no unhandled rejection when the delete fails', async () => {
+        const unhandled = vi.fn();
+        process.on('unhandledRejection', unhandled);
+        try {
+          const deleteFlashcards = vi
+            .fn()
+            .mockRejectedValue(new Error('delete failed'));
+          const { result } = renderRemovable(deleteFlashcards);
+
+          act(() => {
+            result.current.addPendingRemoveProps!.removeFlashcard();
+          });
+
+          await act(async () => {
+            await new Promise((resolve) => setTimeout(resolve, 0));
+          });
+          expect(deleteFlashcards).toHaveBeenCalledTimes(1);
+          expect(toast.success).not.toHaveBeenCalled();
+          expect(toast.error).not.toHaveBeenCalled();
+          expect(unhandled).not.toHaveBeenCalled();
+        } finally {
+          process.off('unhandledRejection', unhandled);
+        }
+      });
     });
   });
 
