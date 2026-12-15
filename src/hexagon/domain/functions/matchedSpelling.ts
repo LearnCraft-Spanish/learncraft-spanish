@@ -22,23 +22,30 @@ function escapeRegExp(text: string): string {
 }
 
 /**
+ * The pattern for `spelling` as a whole word, or a whole phrase when it has
+ * several words, or null when it is blank. A letter, accent mark or digit on
+ * either side means it is part of a longer word.
+ */
+function spellingPattern(spelling: string, flags: string): RegExp | null {
+  const words = spelling.normalize('NFC').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return null;
+  }
+  const phrase = words.map(escapeRegExp).join('\\s+');
+  return new RegExp(
+    `(?<![\\p{L}\\p{M}\\p{N}])${phrase}(?![\\p{L}\\p{M}\\p{N}])`,
+    flags,
+  );
+}
+
+/**
  * Whether `spelling` appears in `spanish` as a whole word, or as a whole
  * phrase when it has several words. Case is ignored; accents are not
  * (`si` does not match `sí`).
  */
 export function spellingAppearsIn(spanish: string, spelling: string): boolean {
-  const words = spelling.normalize('NFC').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) {
-    return false;
-  }
-  const phrase = words.map(escapeRegExp).join('\\s+');
-  // A letter, accent mark or digit on either side means it is part of a
-  // longer word.
-  const pattern = new RegExp(
-    `(?<![\\p{L}\\p{M}\\p{N}])${phrase}(?![\\p{L}\\p{M}\\p{N}])`,
-    'iu',
-  );
-  return pattern.test(spanish.normalize('NFC'));
+  const pattern = spellingPattern(spelling, 'iu');
+  return pattern !== null && pattern.test(spanish.normalize('NFC'));
 }
 
 /** The item's Spellings that appear in the Spanish text, in their order. */
@@ -216,4 +223,58 @@ export function tagMatchedSpelling(
   }
   const usageNote = spelling.usageNote?.trim() ? spelling.usageNote : null;
   return { kind: 'matched', spelling, usageNote };
+}
+
+/** A piece of an Example's Spanish text, and the Spelling it shows, if any. */
+export interface SentenceSegment {
+  text: string;
+  /** The id of the Spelling this piece is, or null for the text between. */
+  spellingId: number | null;
+}
+
+/**
+ * Split the Spanish text into pieces, marking each place one of `spellings`
+ * appears (by the same rules as `spellingAppearsIn`), so they can be
+ * highlighted. Where two Spellings overlap, the one that starts first wins,
+ * then the longer one. Joining the pieces gives back the text.
+ */
+export function segmentSentenceBySpellings(
+  spanish: string,
+  spellings: readonly Spelling[],
+): SentenceSegment[] {
+  const text = spanish.normalize('NFC');
+  const matches: { start: number; end: number; spellingId: number }[] = [];
+  for (const spelling of spellings) {
+    const pattern = spellingPattern(spelling.value, 'giu');
+    if (!pattern) continue;
+    for (const match of text.matchAll(pattern)) {
+      matches.push({
+        start: match.index,
+        end: match.index + match[0].length,
+        spellingId: spelling.id,
+      });
+    }
+  }
+  matches.sort((a, b) => a.start - b.start || b.end - a.end);
+
+  const segments: SentenceSegment[] = [];
+  let position = 0;
+  for (const match of matches) {
+    if (match.start < position) continue; // overlaps an earlier match
+    if (match.start > position) {
+      segments.push({
+        text: text.slice(position, match.start),
+        spellingId: null,
+      });
+    }
+    segments.push({
+      text: text.slice(match.start, match.end),
+      spellingId: match.spellingId,
+    });
+    position = match.end;
+  }
+  if (position < text.length) {
+    segments.push({ text: text.slice(position), spellingId: null });
+  }
+  return segments;
 }
