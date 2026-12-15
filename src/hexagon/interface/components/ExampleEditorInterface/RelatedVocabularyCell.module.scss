@@ -8,20 +8,13 @@
   margin: 0;
 }
 
-.choice,
 .notice {
   display: flex;
   flex-direction: column;
   gap: var(--lcs-space-1);
   padding: var(--lcs-space-2);
-  border: var(--lcs-border-hairline);
+  border: var(--lcs-border-hairline) solid var(--lcs-divider);
   border-radius: var(--lcs-radius-sm);
-}
-
-.choiceButtons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--lcs-space-1);
 }
 
 .links {

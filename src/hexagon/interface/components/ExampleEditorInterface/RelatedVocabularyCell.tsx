@@ -1,5 +1,6 @@
 import type { RowVocabularyLinks } from '@application/useCases/useExampleEditor';
 import type { Vocabulary } from '@learncraft-spanish/shared';
+import { SpellingChoiceModal } from '@interface/components/ExampleEditorInterface/SpellingChoiceModal';
 import { VocabTagEditor } from '@interface/components/VocabTagEditor/VocabTagEditor';
 import { useMemo } from 'react';
 import styles from './RelatedVocabularyCell.module.scss';
@@ -54,29 +55,11 @@ export function RelatedVocabularyCell({
       />
 
       {pendingChoice && (
-        <div
-          className={styles.choice}
-          role="group"
-          aria-label={`Choose a spelling for ${pendingChoice.word}`}
-        >
-          <p className={styles.message}>
-            {`Several spellings of "${pendingChoice.word}" appear in this Example. Which one does it use?`}
-          </p>
-          <div className={styles.choiceButtons}>
-            {pendingChoice.candidates.map((spelling) => (
-              <button
-                key={spelling.id}
-                type="button"
-                onClick={() => onSpellingChoose(spelling.id)}
-              >
-                {spelling.value}
-              </button>
-            ))}
-            <button type="button" onClick={onSpellingChoiceCancel}>
-              Cancel
-            </button>
-          </div>
-        </div>
+        <SpellingChoiceModal
+          choice={pendingChoice}
+          onChoose={onSpellingChoose}
+          onCancel={onSpellingChoiceCancel}
+        />
       )}
 
       {notice && (

@@ -6,6 +6,7 @@ import {
   linkSpellingWarning,
   parseVocabularyLinks,
   planVocabularyLink,
+  segmentSentenceBySpellings,
   spellingAppearsIn,
 } from '@domain/functions/matchedSpelling';
 import { PartOfSpeech } from '@learncraft-spanish/shared';
@@ -291,5 +292,54 @@ describe('parseVocabularyLinks', () => {
         '[1, null, {"vocabularyId":"1","spellingId":null}, {"vocabularyId":2}, {"vocabularyId":3,"spellingId":null}]',
       ),
     ).toEqual([{ vocabularyId: 3, spellingId: null }]);
+  });
+});
+
+describe('segmentSentenceBySpellings', () => {
+  it('marks each place a spelling appears, keeping the text between', () => {
+    const candidates = [amigo.spellings[0], amigo.spellings[2]];
+    expect(
+      segmentSentenceBySpellings('Mi amigo y mi amiga.', candidates),
+    ).toEqual([
+      { text: 'Mi ', spellingId: null },
+      { text: 'amigo', spellingId: 10 },
+      { text: ' y mi ', spellingId: null },
+      { text: 'amiga', spellingId: 12 },
+      { text: '.', spellingId: null },
+    ]);
+  });
+
+  it('marks every occurrence, ignoring case, keeping the text as written', () => {
+    expect(
+      segmentSentenceBySpellings('Amigo, amigo', [amigo.spellings[0]]),
+    ).toEqual([
+      { text: 'Amigo', spellingId: 10 },
+      { text: ', ', spellingId: null },
+      { text: 'amigo', spellingId: 10 },
+    ]);
+  });
+
+  it('does not mark a spelling inside a longer word', () => {
+    expect(
+      segmentSentenceBySpellings('Los amigos', [amigo.spellings[0]]),
+    ).toEqual([{ text: 'Los amigos', spellingId: null }]);
+  });
+
+  it('prefers the longer spelling where two overlap', () => {
+    const phrase = [spelling(1, 'de'), spelling(2, 'de nuevo')];
+    expect(segmentSentenceBySpellings('Otra vez de nuevo', phrase)).toEqual([
+      { text: 'Otra vez ', spellingId: null },
+      { text: 'de nuevo', spellingId: 2 },
+    ]);
+  });
+
+  it('returns the whole text unmarked when nothing appears', () => {
+    expect(segmentSentenceBySpellings('Hola', amigo.spellings)).toEqual([
+      { text: 'Hola', spellingId: null },
+    ]);
+  });
+
+  it('returns no pieces for empty text', () => {
+    expect(segmentSentenceBySpellings('', amigo.spellings)).toEqual([]);
   });
 });

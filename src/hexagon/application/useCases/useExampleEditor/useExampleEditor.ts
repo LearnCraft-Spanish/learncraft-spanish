@@ -1,3 +1,4 @@
+import type { SentenceSegment } from '@domain/functions/matchedSpelling';
 import type { ColumnDefinition, TableRow } from '@domain/PasteTable';
 import type { ValidationState } from '@domain/PasteTable/validationTypes';
 import type { EditableTableUseCaseProps } from '@interface/components/EditableTable/types';
@@ -19,6 +20,7 @@ import {
   linkSpellingWarning,
   parseVocabularyLinks,
   planVocabularyLink,
+  segmentSentenceBySpellings,
 } from '@domain/functions/matchedSpelling';
 import {
   mapTableRowToDomain,
@@ -183,6 +185,8 @@ export interface PendingSpellingChoice {
   vocabularyId: number;
   word: string;
   candidates: Spelling[];
+  /** The Example's Spanish text, each candidate's place in it marked */
+  sentence: SentenceSegment[];
 }
 
 /** An explanation of why a vocabulary item was not added. */
@@ -612,6 +616,10 @@ export function useExampleEditor(): UseExampleEditorResult {
             vocabularyId,
             word: vocabulary.word,
             candidates: plan.candidates,
+            sentence: segmentSentenceBySpellings(
+              row.cells.spanish || '',
+              plan.candidates,
+            ),
           });
           return;
         case 'link':

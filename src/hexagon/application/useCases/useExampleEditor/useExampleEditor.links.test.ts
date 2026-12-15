@@ -189,6 +189,13 @@ describe('useExampleEditor: Matched Spellings', () => {
         vocabularyId: 1,
         word: 'amigo',
         candidates: [amigo.spellings[0], amigo.spellings[2]],
+        sentence: [
+          { text: 'Mi ', spellingId: null },
+          { text: 'amigo', spellingId: 10 },
+          { text: ' y su ', spellingId: null },
+          { text: 'amiga', spellingId: 12 },
+          { text: '.', spellingId: null },
+        ],
       });
       expect(cellLinks(view.result)).toEqual([]);
 
