@@ -1,3 +1,4 @@
+import type { UseStudentFlashcardsReturn } from '@application/units/useStudentFlashcards';
 import type {
   AppUser,
   ExampleWithVocabulary,
@@ -907,6 +908,57 @@ describe('useFlashcardsQuery', () => {
       );
       expect(toast.error).toHaveBeenCalledWith('Failed to delete flashcards');
       expectInvalidated();
+      fetches.release([keep, remove]);
+    });
+
+    it('turns the quiz star hollow while deleting, then filled again when delete fails', async () => {
+      // The quiz star is isExampleCollected from useStudentFlashcards, which
+      // reads this query's cache. Use the real derivation on the real query.
+      const { useStudentFlashcards } = await vi.importActual<{
+        useStudentFlashcards: () => UseStudentFlashcardsReturn;
+      }>('@application/units/useStudentFlashcards');
+      const keep = kept();
+      const remove = removed();
+      const fetches = holdRefetches();
+      const deleting = hold<number>();
+      signInAsOwnStudent();
+      seedFlashcards([remove, keep]);
+      overrideMockFlashcardAdapter({
+        getMyFlashcards: fetches.getMyFlashcards,
+        deleteMyStudentFlashcards: () => deleting.promise,
+      });
+
+      const { result } = renderHook(() => useStudentFlashcards(), {
+        wrapper: TestQueryClientProvider,
+      });
+      const starIsFilled = () =>
+        result.current.isExampleCollected({ exampleId: remove.example.id });
+      await waitFor(() => expect(starIsFilled()).toBe(true));
+
+      let deletePromise: Promise<number> = Promise.resolve(0);
+      act(() => {
+        deletePromise = result.current.deleteFlashcards([remove.example.id]);
+      });
+      await waitFor(() => expect(starIsFilled()).toBe(false));
+      expect(
+        result.current.isRemovingFlashcard({ exampleId: remove.example.id }),
+      ).toBe(true);
+
+      deleting.reject(new Error('delete failed'));
+      await act(async () => {
+        await expect(deletePromise).rejects.toThrow('delete failed');
+      });
+
+      await waitFor(() => expect(starIsFilled()).toBe(true));
+      expect(
+        result.current.isRemovingFlashcard({ exampleId: remove.example.id }),
+      ).toBe(false);
+      expect(
+        result.current.isExampleCollected({ exampleId: keep.example.id }),
+      ).toBe(true);
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      expect(toast.error).toHaveBeenCalledWith('Failed to delete flashcards');
+      expect(toast.success).not.toHaveBeenCalled();
       fetches.release([keep, remove]);
     });
 

@@ -21,6 +21,7 @@ import { useStudentFlashcards } from '@application/units/useStudentFlashcards';
 import { AudioQuizStep, AudioQuizType } from '@domain/audioQuizzing';
 import { audioQuizReplayTarget } from '@domain/functions/audioQuizCopy';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 import silence2s from 'src/assets/audio/2s.mp3';
 
 export interface AudioQuizProps {
@@ -872,7 +873,15 @@ export function useAudioQuiz({
       return;
     }
 
-    deleteFlashcards([currentExampleMemo.id]);
+    // Only a full delete count is success; a partial count or a rejection has
+    // already been toasted by useFlashcardsQuery, so those stay silent here.
+    deleteFlashcards([currentExampleMemo.id])
+      .then((deletedCount) => {
+        if (deletedCount === 1) {
+          toast.success('Flashcard removed from your collection.');
+        }
+      })
+      .catch(() => {});
   }, [currentExampleMemo, deleteFlashcards, isExampleCollected]);
 
   const addPendingRemoveProps = useMemo(() => {
