@@ -10,6 +10,7 @@ import type {
 } from '@domain/audioQuizzing';
 import type { QuizSessionDescriptor } from '@domain/quizSession/quizSession';
 import type {
+  ExampleVocabularyLink,
   ExampleWithVocabulary,
   Vocabulary,
 } from '@learncraft-spanish/shared';
@@ -72,6 +73,7 @@ export interface AudioQuizReturn {
   setGetHelpIsOpen: (getHelpIsOpen: boolean) => void;
   vocabComplete: boolean;
   vocabulary: Vocabulary[];
+  vocabularyLinks: ExampleVocabularyLink[];
   // Add/Pending/Remove Button
   addPendingRemoveProps: AddPendingRemoveProps | undefined;
 }
@@ -850,6 +852,11 @@ export function useAudioQuiz({
     return [];
   }, [currentExampleMemo]);
 
+  const vocabularyLinks = useMemo(
+    () => currentExampleMemo?.vocabularyLinks ?? [],
+    [currentExampleMemo],
+  );
+
   // Add/Pending/Remove props
   // This is the memo for add pending remove
 
@@ -935,6 +942,7 @@ export function useAudioQuiz({
     setGetHelpIsOpen,
     vocabComplete,
     vocabulary,
+    vocabularyLinks,
     addPendingRemoveProps,
   };
 }

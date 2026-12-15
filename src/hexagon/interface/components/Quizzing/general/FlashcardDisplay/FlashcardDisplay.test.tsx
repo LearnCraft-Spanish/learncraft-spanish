@@ -51,6 +51,7 @@ function createQuizExample(
         removeFlashcard: () => removeFlashcard(),
         vocabComplete: example.vocabComplete,
         vocabulary: [],
+        vocabularyLinks: [],
         updateFlashcardInterval: vi.fn(),
       }
     : {
@@ -63,6 +64,7 @@ function createQuizExample(
         removeFlashcard: () => removeFlashcard(),
         vocabComplete: example.vocabComplete,
         vocabulary: [],
+        vocabularyLinks: [],
         updateFlashcardInterval: vi.fn(),
       };
 

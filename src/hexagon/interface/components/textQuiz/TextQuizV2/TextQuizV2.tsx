@@ -7,6 +7,7 @@ import type {
 } from '@interface/components/textQuiz/QuizCard';
 import type { TextQuizV2Props } from '@interface/components/textQuiz/TextQuizV2/TextQuizV2.types';
 import type { JSX } from 'react';
+import { tagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import { orderVocabularyByAppearance } from '@domain/functions/orderVocabularyByAppearance';
 import { KeyboardHints } from '@interface/components/textQuiz/KeyboardHints';
 import { QuizCard } from '@interface/components/textQuiz/QuizCard';
@@ -353,6 +354,10 @@ export function TextQuizV2({
       ? (answer.vocabulary.find((vocab) => vocab.id === selectedWordId) ?? null)
       : null;
 
+  const selectedMatchedSpelling = selectedVocab
+    ? tagMatchedSpelling(selectedVocab, answer.vocabularyLinks)
+    : undefined;
+
   const favourite = addPendingRemoveProps
     ? {
         isFavourited: addPendingRemoveProps.isCollected,
@@ -376,6 +381,7 @@ export function TextQuizV2({
             key={selectedVocab.id}
             vocabulary={selectedVocab}
             vocabInfoHook={vocabInfoHook}
+            matchedSpelling={selectedMatchedSpelling}
             onClose={() => setSelectedWordId(null)}
           />
         ) : undefined
@@ -470,6 +476,7 @@ export function TextQuizV2({
           key={selectedVocab.id}
           vocabulary={selectedVocab}
           vocabInfoHook={vocabInfoHook}
+          matchedSpelling={selectedMatchedSpelling}
           onClose={() => setSelectedWordId(null)}
         />
       )}

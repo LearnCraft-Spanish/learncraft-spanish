@@ -1,4 +1,7 @@
-import { VocabularySchema } from '@learncraft-spanish/shared';
+import {
+  exampleVocabularyLinkSchema,
+  VocabularySchema,
+} from '@learncraft-spanish/shared';
 import z from 'zod';
 
 export const QuestionSchema = z.object({
@@ -20,6 +23,8 @@ export const AnswerSchema = z.object({
   removeFlashcard: z.function().args(z.number()).returns(z.void()),
   vocabComplete: z.boolean(),
   vocabulary: z.array(VocabularySchema),
+  /** Which Spelling the Example uses for each item, for the Get Help details */
+  vocabularyLinks: z.array(exampleVocabularyLinkSchema),
   updateFlashcardInterval: z
     .function()
     .args(z.number(), z.enum(['easy', 'hard']))

@@ -188,6 +188,43 @@ export function parseVocabularyLinks(value: string): ExampleVocabularyLink[] {
   }
 }
 
+/**
+ * What a vocabulary tag's details say about the item's Matched Spelling in
+ * one Example.
+ *
+ * - `matched`: the link names one of the item's Spellings. `usageNote` is
+ *   that Spelling's note, or null when it has none (or only whitespace).
+ * - `noSpelling`: the link has no spelling.
+ * - `notFound`: the Example has no link for the item, or its spelling is not
+ *   one of the item's Spellings (the editor flags those separately).
+ *
+ * One Spelling per link today; lcs-ops#35 may allow several per item.
+ */
+export type TagMatchedSpelling =
+  | { kind: 'matched'; spelling: Spelling; usageNote: string | null }
+  | { kind: 'noSpelling' }
+  | { kind: 'notFound' };
+
+/** The Matched Spelling an Example's links give one vocabulary item. */
+export function tagMatchedSpelling(
+  vocabulary: Vocabulary,
+  links: readonly ExampleVocabularyLink[],
+): TagMatchedSpelling {
+  const link = links.find((l) => l.vocabularyId === vocabulary.id);
+  if (!link) {
+    return { kind: 'notFound' };
+  }
+  if (link.spellingId === null) {
+    return { kind: 'noSpelling' };
+  }
+  const spelling = vocabulary.spellings.find((s) => s.id === link.spellingId);
+  if (!spelling) {
+    return { kind: 'notFound' };
+  }
+  const usageNote = spelling.usageNote?.trim() ? spelling.usageNote : null;
+  return { kind: 'matched', spelling, usageNote };
+}
+
 /** A piece of an Example's Spanish text, and the Spelling it shows, if any. */
 export interface SentenceSegment {
   text: string;

@@ -49,6 +49,7 @@ export function RelatedVocabularyCell({
       <VocabTagEditor
         vocabularyList={vocabularyList}
         selectedVocabularyIds={rowLinks?.vocabularyIds ?? []}
+        vocabularyLinks={links}
         onVocabularyAdd={onVocabularyAdd}
         onVocabularyRemove={onVocabularyRemove}
         exampleId={exampleId}

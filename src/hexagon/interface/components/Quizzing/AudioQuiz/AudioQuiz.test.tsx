@@ -143,6 +143,7 @@ function MockAudioQuizWrapper({
     setGetHelpIsOpen,
     vocabComplete: currentExample?.vocabularyComplete ?? false,
     vocabulary: currentExample?.vocabulary ?? [],
+    vocabularyLinks: currentExample?.vocabularyLinks ?? [],
     addPendingRemoveProps: undefined,
   };
 

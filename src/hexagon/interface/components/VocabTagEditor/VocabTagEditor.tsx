@@ -1,5 +1,9 @@
-import type { Vocabulary } from '@learncraft-spanish/shared';
+import type {
+  ExampleVocabularyLink,
+  Vocabulary,
+} from '@learncraft-spanish/shared';
 import useLessonPopup from '@application/units/useLessonPopup';
+import { tagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import VocabTagContainer from '@interface/components/VocabTagDetails/VocabTagContainer';
 import VocabularySearch from '@interface/components/VocabularySearch/VocabularySearch';
 import { useContextualMenu } from '@interface/hooks/useContextualMenu';
@@ -9,6 +13,8 @@ import './VocabTagEditor.scss';
 export interface VocabTagEditorProps {
   vocabularyList: Vocabulary[];
   selectedVocabularyIds: number[];
+  /** The editor's current links, so tag details show each Matched Spelling */
+  vocabularyLinks: ExampleVocabularyLink[];
   onVocabularyAdd: (vocabId: number) => void;
   onVocabularyRemove: (vocabId: number) => void;
   exampleId?: number;
@@ -17,6 +23,7 @@ export interface VocabTagEditorProps {
 export function VocabTagEditor({
   vocabularyList,
   selectedVocabularyIds,
+  vocabularyLinks,
   onVocabularyAdd,
   onVocabularyRemove,
   exampleId = 0,
@@ -73,6 +80,8 @@ export function VocabTagEditor({
               lessonPopup={lessonPopup}
               handleSelect={handleSelect}
               isSelected={selectedVocabId === vocabId}
+              matchedSpelling={tagMatchedSpelling(vocabulary, vocabularyLinks)}
+              showNoSpelling
               removeButton={
                 <button
                   type="button"

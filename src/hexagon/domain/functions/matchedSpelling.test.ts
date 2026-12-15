@@ -8,6 +8,7 @@ import {
   planVocabularyLink,
   segmentSentenceBySpellings,
   spellingAppearsIn,
+  tagMatchedSpelling,
 } from '@domain/functions/matchedSpelling';
 import { PartOfSpeech } from '@learncraft-spanish/shared';
 import {
@@ -292,6 +293,54 @@ describe('parseVocabularyLinks', () => {
         '[1, null, {"vocabularyId":"1","spellingId":null}, {"vocabularyId":2}, {"vocabularyId":3,"spellingId":null}]',
       ),
     ).toEqual([{ vocabularyId: 3, spellingId: null }]);
+  });
+});
+
+describe('tagMatchedSpelling', () => {
+  const ser = item(2, 'ser', [
+    createMockSpelling({ id: 20, value: 'es', usageNote: 'Third person' }),
+    createMockSpelling({ id: 21, value: 'soy', usageNote: null }),
+    createMockSpelling({ id: 22, value: 'eres', usageNote: '   ' }),
+  ]);
+
+  it('gives the linked Spelling and its usage note', () => {
+    expect(
+      tagMatchedSpelling(ser, [
+        { vocabularyId: 1, spellingId: 10 },
+        { vocabularyId: 2, spellingId: 20 },
+      ]),
+    ).toEqual({
+      kind: 'matched',
+      spelling: ser.spellings[0],
+      usageNote: 'Third person',
+    });
+  });
+
+  it('gives no usage note when the Spelling has none or a blank one', () => {
+    expect(
+      tagMatchedSpelling(ser, [{ vocabularyId: 2, spellingId: 21 }]),
+    ).toEqual({ kind: 'matched', spelling: ser.spellings[1], usageNote: null });
+    expect(
+      tagMatchedSpelling(ser, [{ vocabularyId: 2, spellingId: 22 }]),
+    ).toEqual({ kind: 'matched', spelling: ser.spellings[2], usageNote: null });
+  });
+
+  it('says so when the link has no spelling', () => {
+    expect(
+      tagMatchedSpelling(ser, [{ vocabularyId: 2, spellingId: null }]),
+    ).toEqual({ kind: 'noSpelling' });
+  });
+
+  it('finds nothing for a spelling the item does not have', () => {
+    expect(
+      tagMatchedSpelling(ser, [{ vocabularyId: 2, spellingId: 10 }]),
+    ).toEqual({ kind: 'notFound' });
+  });
+
+  it('finds nothing when the Example does not link the item', () => {
+    expect(
+      tagMatchedSpelling(ser, [{ vocabularyId: 1, spellingId: 10 }]),
+    ).toEqual({ kind: 'notFound' });
   });
 });
 

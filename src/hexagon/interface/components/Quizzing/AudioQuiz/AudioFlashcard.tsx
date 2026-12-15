@@ -1,5 +1,8 @@
 import type { AddPendingRemoveProps } from '@application/units/useTextQuiz';
-import type { Vocabulary } from '@learncraft-spanish/shared';
+import type {
+  ExampleVocabularyLink,
+  Vocabulary,
+} from '@learncraft-spanish/shared';
 import { AudioQuizStep } from '@domain/audioQuizzing';
 import { AddToMyFlashcardsButtons } from '@interface/components/Quizzing/general/AddToMyFlashcardsButtons';
 import { GetHelpDisplay } from '@interface/components/Quizzing/general/FlashcardDisplay/GetHelpDisplay';
@@ -9,6 +12,7 @@ import playIcon from 'src/assets/icons/play.svg';
 interface AudioFlashcardProps {
   vocabComplete: boolean;
   vocabulary: Vocabulary[];
+  vocabularyLinks: ExampleVocabularyLink[];
   currentExampleText: string;
   currentStep: AudioQuizStep;
   nextStep: () => void;
@@ -25,6 +29,7 @@ interface AudioFlashcardProps {
 export default function AudioFlashcardComponent({
   vocabComplete,
   vocabulary,
+  vocabularyLinks,
   currentExampleText,
   currentStep,
   nextStep,
@@ -132,7 +137,12 @@ export default function AudioFlashcardComponent({
               Get Help
             </button>
           )}
-          {getHelpIsOpen && <GetHelpDisplay vocabulary={vocabulary} />}
+          {getHelpIsOpen && (
+            <GetHelpDisplay
+              vocabulary={vocabulary}
+              vocabularyLinks={vocabularyLinks}
+            />
+          )}
         </div>
       )}
     </div>

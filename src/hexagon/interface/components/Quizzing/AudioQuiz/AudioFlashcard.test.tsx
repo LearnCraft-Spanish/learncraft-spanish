@@ -33,6 +33,7 @@ function AudioFlashcardAutoplayOn() {
         isPlaying
         vocabComplete={false}
         vocabulary={[]}
+        vocabularyLinks={[]}
         getHelpIsOpen={false}
         setGetHelpIsOpen={() => {}}
         addPendingRemoveProps={{
@@ -61,6 +62,7 @@ function AudioFlashcardAutoplayOff() {
         isPlaying
         vocabComplete={false}
         vocabulary={[]}
+        vocabularyLinks={[]}
         getHelpIsOpen={false}
         setGetHelpIsOpen={() => {}}
         addPendingRemoveProps={{
@@ -90,6 +92,7 @@ function AudioFlashcardPlaying() {
         isPlaying
         vocabComplete={false}
         vocabulary={[]}
+        vocabularyLinks={[]}
         getHelpIsOpen={false}
         setGetHelpIsOpen={() => {}}
         addPendingRemoveProps={{
@@ -118,6 +121,7 @@ function AudioFlashcardPaused() {
         isPlaying={false}
         vocabComplete={false}
         vocabulary={[]}
+        vocabularyLinks={[]}
         getHelpIsOpen={false}
         setGetHelpIsOpen={() => {}}
         addPendingRemoveProps={{
