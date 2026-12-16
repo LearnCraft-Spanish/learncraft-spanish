@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   ai-review:
-    uses: LearnCraft-Spanish/.github/.github/workflows/ai-review.yml@build/shared-ai-review
+    uses: LearnCraft-Spanish/.github/.github/workflows/ai-review.yml@main
     with:
       # Boundaries, tests and PR-standards reviewers come after the docs audit.
       reviewers: '[]'
