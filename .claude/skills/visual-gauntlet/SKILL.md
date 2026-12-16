@@ -2,39 +2,41 @@
 name: visual-gauntlet
 description: >-
   Capture Auth0-free, API-free screenshots of redesign specimens and compare
-  them blind to a design handoff bar. Use when the user asks for visual gauntlet,
-  screenshot redesign, compare to handoff HTML/PNG, UI fidelity against a design
-  file, or when running a /gauntlet-loop that needs real app screenshots.
+  them blind to a design handoff bar. Run by hand when you want a visual
+  redesign check, screenshots of a feature with no live backend, or a UI
+  fidelity comparison against a design file.
+disable-model-invocation: true
+argument-hint: '[specimen name] [--bar <handoff path> | --no-bar]'
 ---
 
 # Visual Gauntlet
 
-Harness docs: `.gauntlet/README.md` (commit rules, adding a specimen, teardown). Orchestration below is mandatory for agent loops.
+Harness docs: `.gauntlet/README.md` (commit rules, adding a specimen, teardown). This skill is the one place the agent rules are written; the README and `CLAUDE.md` link here. Follow the orchestration below in agent loops.
 
 ## Non-negotiables
 
 - **Never Auth0.** Do not run `pnpm start` for visual review.
 - **Never real APIs.** No prod, live-dev, or local backend. Fixtures and preview adapters only.
 - **Fidelity claims** require PNGs under both `.gauntlet/out/<specimen>/bar/` and `.gauntlet/out/<specimen>/app/`. A preview-only run (app PNGs only, no bar) is a **preview check**, not a fidelity win — you may cite those app PNGs for a preview check.
-- **Never use `GenerateImage`** as a stand-in for capturing the app or the bar.
+- **Never use an image-generation tool** as a stand-in for capturing the app or the bar.
 - **Never send the critic to run Vite/Playwright.** Critics only `Read` images the main agent supplies.
 
 ## Roles
 
 ```
-Main ──asks screenshots──► Capture specialist (elevated Shell)
+Main ──asks screenshots──► Capture specialist (Bash outside the sandbox)
 Main ◄──returns PNG paths── Capture specialist
 Main ──blind prompt + paths──► Critic (sandbox OK; Read only)
 Main ◄──winner + one gap──── Critic
 Main ──gap──► Builder (code edits)
 ```
 
-| Role                   | Owns                                                                                                           | Sandbox                               |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| **Main**               | Orchestration; hands paths to critic; never lets critic capture; owns teardown, including `pnpm gauntlet:stop` | Mixed                                 |
-| **Capture specialist** | Preview + Playwright capture; returns absolute PNG paths + `ls -la`                                            | Needs `required_permissions: ["all"]` |
-| **Critic**             | Blind `Read` of images; pick winner / check expected states; name one gap                                      | Default sandbox                       |
-| **Builder**            | Code/specimen edits only                                                                                       | Usually default                       |
+| Role                   | Owns                                                                                                           | Sandbox                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| **Main**               | Orchestration; hands paths to critic; never lets critic capture; owns teardown, including `pnpm gauntlet:stop` | Mixed                    |
+| **Capture specialist** | Preview + Playwright capture; returns absolute PNG paths + `ls -la`                                            | Bash outside the sandbox |
+| **Critic**             | Blind `Read` of images; pick winner / check expected states; name one gap                                      | Default sandbox          |
+| **Builder**            | Code/specimen edits only                                                                                       | Usually default          |
 
 ## Preview-only branch (no design handoff)
 
@@ -54,11 +56,11 @@ Fidelity claims still need both `bar/` and `app/` PNGs.
 
 ## Capture specialist (subagent)
 
-Fan this out as its own Task/subagent whenever screenshots are needed. Prompt it with specimen name, optional `--bar` path, whether bar capture is still required, or `--no-bar` for preview-only.
+Fan this out as its own subagent (the Agent tool) whenever screenshots are needed. Prompt it with specimen name, optional `--bar` path, whether bar capture is still required, or `--no-bar` for preview-only.
 
 **It must:**
 
-1. Use Shell with `required_permissions: ["all"]` for preview and capture (sass-embedded + Chromium).
+1. Run preview and capture with Bash outside the sandbox (sass-embedded and Chromium need native workers).
 2. Ensure `pnpm gauntlet:install` has been run if browsers are missing.
 3. Before preview: run `lsof -iTCP:5273 -sTCP:LISTEN` and **reuse** the server if listening (`strictPort` fails a second start). Otherwise start `pnpm gauntlet:preview`.
 4. For fidelity reviews, run bar capture once per redesign (or when the handoff changes):
@@ -96,7 +98,7 @@ Fan this out as its own Task/subagent whenever screenshots are needed. Prompt it
 Friction logs go in `.gauntlet/out/_logs/` (not under a single specimen’s
 `out/<name>/`, so main’s specimen teardown does not wipe them).
 
-If capture fails with Sass/IPC/Chromium errors, retry with `["all"]` — do not fall back to code-only “visual review.”
+If capture fails with Sass/IPC/Chromium errors, retry outside the sandbox. Do not fall back to a code-only “visual review.”
 
 ## Main → critic handoff
 
@@ -112,7 +114,7 @@ Main strips labels before the critic runs:
    - Ask: which is better for [viewport/state]? Name the single biggest gap on the loser.
    - Do **not** tell the critic which path is bar vs app, or which is “ours.”
 
-3. Critic only uses the `Read` tool on those image paths (sandbox-safe).
+3. The critic's prompt says to use only the `Read` tool on those image paths.
 4. Main maps the critic’s pick back to bar vs app and decides whether to loop the builder.
 
 ### Preview check (app only)

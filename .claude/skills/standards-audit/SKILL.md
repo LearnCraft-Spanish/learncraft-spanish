@@ -9,6 +9,8 @@ description: >-
   boundary-violation hunt, hexagon audit, drift check, or whether a shortcut
   has become how we do X. Report only; never fixes.
 disable-model-invocation: true
+argument-hint: '[layer or folder under src/hexagon]'
+allowed-tools: Read Grep Glob Agent Bash(git status:*) Bash(git rev-parse:*) Bash(git blame:*) Bash(git log:*) Bash(pnpm exec eslint:*)
 ---
 
 # Standards Audit
@@ -20,7 +22,7 @@ Find semantic drift in `src/hexagon/` that got past PR review and has become pra
 - **Report only.** Every participant reads and searches; nobody edits code, docs, or config. Main proves it with a `git status` snapshot before and after.
 - **Hexagon only.** Scope is `src/hexagon/` or a folder inside it. Legacy folders have no `BOUNDARIES.md`, so there is nothing to audit against.
 - **Long-lived branch, not a PR.** Runs against `development` or `staging`. PR review owns changesets; there is no diff mode.
-- **Architecture, not tests.** Test and mock coverage belong to a future `/test-gap` skill.
+- **Architecture, not tests.** Test and mock coverage are out of scope.
 - **BOUNDARIES.md is authoritative.** Lint owns only what the step 4 self-check proves it enforces.
 - **Every finding cites a live rule:** file, doc path + rule, and pin id when a pin decided it.
 - **Systemic over isolated.** The product is "this has become how we do X".
@@ -36,7 +38,7 @@ Find semantic drift in `src/hexagon/` that got past PR review and has become pra
 | A legacy folder or anything outside hexagon | Decline; explain no `BOUNDARIES.md` governs it.                                                                        |
 | "Fix what you find"                         | Offer the audit only; wait.                                                                                            |
 | "Change BOUNDARIES to match the code"       | Decline; that case belongs under **Docs are ambiguous** for the owner.                                                 |
-| Missing tests as the goal                   | Out of scope; point at the future `/test-gap` skill.                                                                   |
+| Missing tests as the goal                   | Out of scope; decline.                                                                                                 |
 
 ## Vocabulary
 
@@ -178,7 +180,7 @@ Compare `git status --porcelain` with the step 1 snapshot. Any difference goes a
 
 ### 10. Report
 
-Fill `references/report-template.md` in chat. Then offer, and act only on a yes, to open one GitHub issue per systemic cluster (labels per `documentation/agents/triage-labels.md`).
+Fill `references/report-template.md` in chat. Then offer, and act only on a yes, to open one GitHub issue per systemic cluster (labels per `documentation/agents/triage-labels.md`; in cloud sessions create it with `gh api` as `documentation/agents/issue-tracker.md` describes).
 
 ## References
 
