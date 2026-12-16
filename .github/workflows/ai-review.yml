@@ -24,7 +24,7 @@ jobs:
     uses: LearnCraft-Spanish/.github/.github/workflows/ai-review.yml@build/shared-ai-review
     with:
       # Boundaries, tests and PR-standards reviewers come after the docs audit.
-      reviewers: "[]"
+      reviewers: '[]'
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
