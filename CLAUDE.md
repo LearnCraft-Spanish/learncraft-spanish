@@ -14,6 +14,7 @@ For the full documentation hierarchy (architecture, patterns, standards, etc.), 
 - **Dependencies flow inward only** — Domain → Application → Infrastructure/Interface → Composition.
 - **One use case per page** — Interface pages call exactly one use case hook.
 - **New code goes in `src/hexagon/`** — Never extend legacy code outside the hexagon.
+- **Every PR description starts with a `Tickets:` line** (`Tickets: #123, LearnCraft-Spanish/lcs-ops#2`), so the AI definition-of-done review can read the tickets. See [`documentation/PR_STANDARDS.md`](./documentation/PR_STANDARDS.md#tickets-line-and-ai-review).
 - **Env vars come from Doppler** — `pnpm start` loads them via `doppler run` (needs network access). Only public values get a `VITE_` prefix. Read `documentation/SECRETS.md` before adding a variable or touching CI/Netlify secrets.
 
 ---
