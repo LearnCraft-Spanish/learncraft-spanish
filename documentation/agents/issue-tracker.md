@@ -13,7 +13,7 @@ In Claude Code cloud sessions the GitHub proxy blocks GraphQL, so `gh issue …`
 | List open issues                          | `gh api 'R/issues?state=open&labels=<label>&per_page=100' --paginate`, then drop items that have a `.pull_request` key                              |
 | Comment on an issue or PR                 | `gh api --method POST R/issues/<n>/comments -F body=@file.md`                                                                                       |
 | Add a label                               | `gh api --method POST R/issues/<n>/labels -f 'labels[]=<name>'`                                                                                     |
-| Remove a label                            | `gh api --method DELETE R/issues/<n>/labels/<name>`                                                                                                 |
+| Remove a label                            | `gh api --method DELETE R/issues/<n>/labels/<name>` (URL-encode the name, e.g. `thursday%3Adecision`)                                               |
 | Close an issue                            | comment as above, then `gh api --method PATCH R/issues/<n> -f state=closed -f state_reason=completed` (`not_planned` for dropped work)              |
 | Read a PR                                 | `gh api R/pulls/<n>`; its diff: add `-H 'Accept: application/vnd.github.diff'`                                                                      |
 | PR conversation, inline comments, reviews | `R/issues/<n>/comments`, `R/pulls/<n>/comments`, `R/pulls/<n>/reviews`                                                                              |
