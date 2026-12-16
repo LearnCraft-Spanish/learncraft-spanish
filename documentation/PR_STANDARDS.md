@@ -14,16 +14,6 @@ This document establishes standards and a checklists for all pull requests to en
 
 ---
 
-## Tickets line and AI review
-
-Every PR description has a `Tickets:` line (the PR template starts with it). The AI definition-of-done review reads it, checks the PR against each ticket's `## Acceptance criteria` / `## Done when` checklist and `## Decisions`, and publishes the **AI Review** check.
-
-- **`Tickets:` rule.** List every ticket the PR closes or advances, comma-separated: `Tickets: #340, LearnCraft-Spanish/lcs-ops#2`. A bare `#n` is a ticket in this repo; a ticket in another repo is `LearnCraft-Spanish/<repo>#n`. Branch names are not used. With no ticket the review only posts a warning and judges the PR against its own description.
-- **`AI review skipped: <reason>` rule.** A line such as `AI review skipped: docs-only change to a long-lived branch` skips the review, and the check shows the reason as neutral. It only works on PRs whose base is **not** `main` or `staging`. On those two it is ignored and the review always runs. Draft PRs are not reviewed until they are marked ready for review.
-- Criteria that need a human or happen after merge (for example "verified in staging") are listed in the review comment but do not block. Only criteria that can be checked from the diff, and code that contradicts a ticket decision, block.
-
----
-
 ## PR Checklist Overview
 
 Below are the guidelines that are represented on the PR Author & PR Reviewer Checklists.
