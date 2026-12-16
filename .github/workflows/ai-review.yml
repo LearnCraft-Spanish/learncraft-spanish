@@ -25,6 +25,8 @@ jobs:
     with:
       # Boundaries, tests and PR-standards reviewers come after the docs audit.
       reviewers: '[]'
+      release-from: trial/release-src
+      release-to: development
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
