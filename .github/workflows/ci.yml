@@ -21,6 +21,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  lockfile-guard:
+    name: Lockfile guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+
+      # One root lockfile, published @learncraft-spanish/shared, no local-mode files tracked
+      - name: Check lockfile and local-package guard
+        run: node scripts/check-lockfile-guard.mjs
+
   format:
     runs-on: ubuntu-latest
     steps:
