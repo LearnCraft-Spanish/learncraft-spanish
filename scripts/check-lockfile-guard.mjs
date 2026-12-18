@@ -19,7 +19,8 @@ const problems = [];
 const isPublished = (value) => PUBLISHED.test(String(value).trim());
 const read = (file) => readFileSync(join(root, file), 'utf8');
 
-// 1a. package.json: dependencies, overrides, pnpm.overrides
+// 1a. package.json: dependency blocks, plus any override-style map (overrides, resolutions,
+// pnpm.overrides) where a key merely mentions the package (selectors like "foo>@learncraft-spanish/shared")
 if (existsSync(join(root, 'package.json'))) {
   const pkg = JSON.parse(read('package.json'));
   const maps = {
@@ -28,29 +29,40 @@ if (existsSync(join(root, 'package.json'))) {
     optionalDependencies: pkg.optionalDependencies,
     peerDependencies: pkg.peerDependencies,
     overrides: pkg.overrides,
+    resolutions: pkg.resolutions,
     'pnpm.overrides': pkg.pnpm?.overrides,
   };
   for (const [where, map] of Object.entries(maps)) {
-    if (map && SHARED in map && !isPublished(map[SHARED])) {
-      problems.push(
-        `package.json ${where}: ${SHARED} is "${map[SHARED]}", not a published version`,
-      );
+    for (const [key, value] of Object.entries(map ?? {})) {
+      if (key.includes(SHARED) && !isPublished(value)) {
+        problems.push(
+          `package.json ${where}: ${key} is "${JSON.stringify(value)}", not a published version`,
+        );
+      }
     }
   }
 }
 
-// 1b. pnpm-workspace.yaml overrides / catalogs (line-based; we only need to spot the package)
+// 1b. pnpm-workspace.yaml (line-based, so flow style and selector keys are caught too):
+// any line naming the package or the sibling checkout must not carry a non-published spec.
 if (existsSync(join(root, 'pnpm-workspace.yaml'))) {
-  for (const line of read('pnpm-workspace.yaml').split('\n')) {
-    const m = line.match(
-      /^\s*['"]?@learncraft-spanish\/shared['"]?\s*:\s*([^#\s][^#]*)/,
-    );
-    if (m && !isPublished(m[1].trim().replace(/^['"]|['"]$/g, ''))) {
-      problems.push(
-        `pnpm-workspace.yaml: ${SHARED} is "${m[1]}", not a published version`,
-      );
-    }
-  }
+  read('pnpm-workspace.yaml')
+    .split('\n')
+    .forEach((line, i) => {
+      const code = line.replace(/#.*$/, '');
+      if (/lcs-shared/.test(code)) {
+        problems.push(
+          `pnpm-workspace.yaml:${i + 1}: references lcs-shared: ${code.trim()}`,
+        );
+      } else if (
+        code.includes(SHARED) &&
+        /link:|file:|workspace:|directory:|\.\.?\/|git|https?:/.test(code)
+      ) {
+        problems.push(
+          `pnpm-workspace.yaml:${i + 1}: ${SHARED} is not a published version: ${code.trim()}`,
+        );
+      }
+    });
 }
 
 // 1c. root pnpm-lock.yaml: every specifier/version for the package, and any link:/file: resolution
