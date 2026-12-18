@@ -50,13 +50,9 @@ The two scales are independent and intentionally different:
 
 `--lcs-font-sans` is applied by `PageShell` and inherited. Form-control primitives must set `font-family: inherit` themselves, since browsers do not inherit into `input` / `select` / `button`.
 
-The design specified Avenir, but Avenir is not licensed for the web and only resolves as a system font on macOS and iOS. Listing it ahead of Nunito Sans meant Mac and iPhone users saw a different typeface from everyone else, so it was removed. v2 is Nunito Sans on every platform, loaded from the Google Fonts link in `index.html`.
-
 ## Student UI
 
-v2 is the only UI. The v1 code paths, `useStudentUiVersion` and `UiScope` have been deleted. Author student styles as a `*.module.scss` file.
-
-The first major student surface is Flashcard Finder. Architecture, isolation rules, and the start sequence live in [`pages/STUDENT_FLASHCARDS.md`](../pages/STUDENT_FLASHCARDS.md). Get Help is the help hub at `/get-help` (vocab lookup + video walkthroughs); the vocab search itself remains at `/get-help/vocab`.
+v2 is the only UI. Author student styles as a `*.module.scss` file, so it lands in the `features` layer. Do not edit `App.css` or shared global classes for one surface; see [`../DECISIONS.md`](../DECISIONS.md). Get Help is the help hub at `/get-help`, and the vocab search is at `/get-help/vocab`.
 
 ## Development-only gallery
 
