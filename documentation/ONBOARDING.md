@@ -152,6 +152,7 @@ When you're ready to build or review:
 
 ## 10. Reference
 
+- **Sites:** production is https://app.learncraftspanish.com (deployed from `main`); staging is https://staging--incomparable-twilight-7ef4a6.netlify.app/ (Netlify branch deploy of `staging`)
 - [`SCRIPTS.md`](./SCRIPTS.md) — Scripts by task; `package.json` is the full list
 - [`SECRETS.md`](./SECRETS.md) — Doppler configs, env vars, and how each environment gets them
 - [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md) — Repo-specific setup and test problems
