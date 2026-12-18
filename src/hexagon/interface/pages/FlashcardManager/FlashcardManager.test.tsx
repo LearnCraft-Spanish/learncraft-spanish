@@ -13,11 +13,6 @@ import {
   overrideMockUseFlashcardManager,
   resetMockUseFlashcardManager,
 } from '@application/useCases/useFlashcardManager/useFlashcardManager.mock';
-import {
-  mockUseStudentUiVersion,
-  overrideMockUseStudentUiVersion,
-  resetMockUseStudentUiVersion,
-} from '@application/useCases/useStudentUiVersion.mock';
 import FlashcardManager from '@interface/pages/FlashcardManager';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -41,10 +36,6 @@ interface ModalProbeProps {
 
 vi.mock('@application/useCases/useFlashcardManager', () => ({
   default: mockUseFlashcardManager,
-}));
-
-vi.mock('@application/useCases/useStudentUiVersion', () => ({
-  useStudentUiVersion: mockUseStudentUiVersion,
 }));
 
 // The v2 page still relies on the real router to strip `enableFiltering`, so
@@ -292,7 +283,6 @@ function renderManager(
 function renderV2(
   initialEntry = '/manage-flashcards',
 ): ReturnType<typeof render> {
-  overrideMockUseStudentUiVersion({ version: 'v2' });
   return renderManager(initialEntry);
 }
 
@@ -348,7 +338,6 @@ const REMOVAL_ERROR = 'No access to delete flashcards';
 
 function resetMocks(): void {
   resetMockUseFlashcardManager();
-  resetMockUseStudentUiVersion();
   mockUseFlashcardManager.mockClear();
   mockNavigate.mockReset();
   mockWriteTableToClipboard.mockReset();
@@ -360,57 +349,6 @@ function resetMocks(): void {
 
 describe('flashcard manager page', () => {
   afterEach(resetMocks);
-
-  it('renders the v1 heading, filter panel, and table when the version is v1', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    renderManager();
-
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Flashcard Manager' }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId('closeable-filter-panel')).toHaveAttribute(
-      'data-audio',
-      'false',
-    );
-    expect(screen.getByTestId('closeable-filter-panel')).toHaveAttribute(
-      'data-spanglish',
-      'false',
-    );
-    expect(screen.getByTestId('flashcard-table')).toBeInTheDocument();
-  });
-
-  it('renders the v1 loading state while student flashcards load', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    overrideMockUseFlashcardManager({ studentFlashcardsLoading: true });
-
-    renderManager();
-
-    expect(screen.getByText('Loading Flashcard Manager')).toBeInTheDocument();
-    expect(screen.queryByTestId('flashcard-table')).not.toBeInTheDocument();
-  });
-
-  it('renders the v1 loading state while dependencies load', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    overrideMockUseFlashcardManager({ dependenciesLoading: true });
-
-    renderManager();
-
-    expect(screen.getByText('Loading Flashcard Manager')).toBeInTheDocument();
-  });
-
-  it('renders the v1 error state', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    overrideMockUseFlashcardManager({ error: new Error('failed') });
-
-    renderManager();
-
-    expect(
-      screen.getByRole('heading', {
-        level: 2,
-        name: 'Error Loading Flashcard Manager',
-      }),
-    ).toBeInTheDocument();
-  });
 
   it('renders the v2 heading, toggle, and results without the legacy tree', () => {
     renderV2();
@@ -1374,26 +1312,6 @@ describe('enableFiltering url parameter', () => {
   // What "opens filtering" means is the use case's business: the prop seeds a
   // `useState`, so it survives the strip. That is asserted in
   // useFlashcardManager.test.ts. These only claim the handoff and the url.
-  it('hands the parameter to the use case and strips it in v1', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    renderManager('/manage-flashcards?enableFiltering=true');
-
-    expect(mockUseFlashcardManager).toHaveBeenCalledWith({
-      enableFilteringByDefault: true,
-    });
-    expect(screen.getByTestId('location').textContent).toBe(
-      '/manage-flashcards',
-    );
-  });
-
-  it('keeps other query parameters when stripping enableFiltering in v1', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    renderManager('/manage-flashcards?enableFiltering=true&page=2');
-
-    expect(screen.getByTestId('location').textContent).toBe(
-      '/manage-flashcards?page=2',
-    );
-  });
 
   it('leaves the url alone when the parameter is absent', () => {
     renderManager('/manage-flashcards?page=2');

@@ -1,6 +1,5 @@
 import type { JSX } from 'react';
 import { useHomeView } from '@application/useCases/useHomeView';
-import { UiScope } from '@interface/components/general/UiScope/UiScope';
 import { CtaHome } from '@interface/pages/Home/CtaHome';
 import { HomeV2 } from '@interface/pages/Home/HomeV2';
 import StaffHome from '@interface/pages/Home/StaffHome';
@@ -17,15 +16,7 @@ export default function Home(): JSX.Element {
     return <StaffHome showAdminTools={showAdminTools} />;
   }
   if (view === 'student') {
-    return (
-      <UiScope>
-        <HomeV2 />
-      </UiScope>
-    );
+    return <HomeV2 />;
   }
-  return (
-    <UiScope>
-      <CtaHome ctas={ctas} entries={entries} />
-    </UiScope>
-  );
+  return <CtaHome ctas={ctas} entries={entries} />;
 }

@@ -1,1 +1,1 @@
-export { default } from '@interface/pages/GetHelp/GetHelp';
+export { GetHelpV2 as default } from '@interface/pages/GetHelp/GetHelpV2';

@@ -160,7 +160,6 @@ markdown into bold/regular runs). Speaking's answer step labels replay
 
 ## Untouched
 
-`AudioQuiz.tsx` and `AudioBasedReview.css` (the v1 screen) are unmodified —
-`RegularAudioQuiz` / `ReviewMyFlashcardsAudioQuiz` branch on
-`useStudentUiVersion()` before ever calling either
-version's code, same shape as `RegularTextQuiz`.
+The v1 screen (`AudioQuiz.tsx`, `AudioBasedReview.css`) has been deleted.
+`RegularAudioQuiz` / `ReviewMyFlashcardsAudioQuiz` render `AudioQuizV2Screen`
+directly, same shape as `RegularTextQuiz`.
