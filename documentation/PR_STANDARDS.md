@@ -32,7 +32,6 @@ Below are the guidelines that are represented on the PR Author & PR Reviewer Che
 
 - All existing tests are passing locally
 - New tests have been added according to [Testing Standards](./TESTING_STANDARDS.md)
-- Tests are deterministic and do not have flaky behavior
 - Manual testing has been performed for UI changes or critical flows
 
 ### Code Quality & Standards
@@ -204,7 +203,6 @@ Quick Access Checkbox emoticons: --✅---❌--
 ### Testing
 - [] All existing tests are passing locally
 - [] New tests added according to Testing Standards
-- [] Tests are deterministic (no flaky behavior)
 - [] Manual testing performed for UI changes or critical flows
 
 ### Code Quality
