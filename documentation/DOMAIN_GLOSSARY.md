@@ -322,5 +322,4 @@ A short feedback survey, offered as a popup to Students using their own account.
 _Code_: `src/hexagon/domain/functions/canShowPMFSurvey.ts`
 
 **UI version**:
-A retired term. The student interface used to switch between a v1 and a v2 look by user. v2 is now the only UI and the switch is gone, so do not add a new one. New student styles are CSS Modules.
-_Code_: `src/hexagon/interface/styles/README.md`
+A retired term. The student interface used to switch between a v1 and a v2 look by user. v2 is now the only UI and the switch is gone, so do not add a new one. New student styles are CSS Modules, as described in `src/hexagon/interface/styles/README.md`. No code uses the term any more.

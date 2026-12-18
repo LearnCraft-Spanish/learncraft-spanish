@@ -22,7 +22,7 @@ and share these components, but their data paths differ.
   `getFilteredExamples` in `exampleInfrastructure.ts` leaves it off the POST
   body. Treat that as an API change, not a styling fix.
 - **The results table has no lesson column.** A row is select, English,
-  Spanish, actions (`ResultsSection.tsx`). Below 768px it reflows through
+  Spanish, actions (no select column when `canCollect` is false) (`ResultsSection.tsx`). Below 768px it reflows through
   `DataTable`'s `mobileLayout` instead of scrolling sideways.
 - **Row actions differ by page, in label only.** A collected Finder row shows
   "Owned" at rest and on hover; a Manager row always shows "Remove". Both keep
