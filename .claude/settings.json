@@ -20,7 +20,7 @@
       "Bash(doppler run -- env:*)",
       "Bash(doppler run -- printenv:*)",
       "Bash(printenv:*)",
-      "Bash(env)"
+      "Bash(env:*)"
     ]
   }
 }

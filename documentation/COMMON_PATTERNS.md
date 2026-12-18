@@ -77,7 +77,7 @@ Keep related files together: `useFlashcards.ts`, `useFlashcards.test.ts`, and `u
 
 ### Explicit Return Types (Required)
 
-Every function in `application/` needs an explicit return type; `pnpm lint` enforces it (`@typescript-eslint/explicit-function-return-type`).
+Every function declaration in `application/` needs an explicit return type; `pnpm lint` enforces it (`@typescript-eslint/explicit-function-return-type`).
 
 ```typescript
 // Required pattern:
