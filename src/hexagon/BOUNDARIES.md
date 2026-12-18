@@ -37,6 +37,6 @@ Violations that existed when the lint was repaired are recorded in `eslint-suppr
 - When you fix a baselined violation, the lint tells you the baseline is out of date. Run `pnpm lint:prune` and commit `eslint-suppressions.json`.
 - `eslint-rules/boundaries.test.ts` plants one bad import for every forbidden pair of folders and expects an error, so the lint cannot silently stop firing. It runs in `pnpm test`.
 - The baseline counts violations per file and rule, so in a file that is already on it, fixing one violation and adding another nets to zero and passes. Reviewers should watch for that.
-- Test files are linted by the same rules. What test files may import is decided separately; their existing violations are in the baseline.
+- Test and mock files follow their own import rule, not the production table: see [What test and mock files may import](./testing/BOUNDARIES.md#what-test-and-mock-files-may-import). Their existing violations are in the baseline.
 
 The lint covers imports only. Rules such as "one use case per page" and "explicit hook return types" are checked in review.
