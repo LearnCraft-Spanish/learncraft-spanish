@@ -10,7 +10,7 @@ Policy (what must be tested, what blocks a PR) is in [TESTING_STANDARDS](../../.
 ## Steps
 
 1. **Find the subject's layer.** Domain: test directly, no mocks. Application and interface: continue below.
-2. **Rely on the global mocks.** [`setupTests.ts`](../../../src/hexagon/testing/setupTests.ts) already mocks the adapters, several coordinators, queries and units with happy-path defaults, and resets them in `afterEach`. Read the file for the current list. Do not re-mock these modules with a local `vi.mock`.
+2. **Rely on the global mocks.** [`setupTests.ts`](../../../src/hexagon/testing/setupTests.ts) already mocks every adapter and a few coordinators, queries and units. Read the file for the list. Do not re-mock those modules with a local `vi.mock`.
 3. **Override only what the test needs.** Import `overrideMock<Name>` from the hook's `.mock.ts` and call it with the fields that differ. Example: [`useAllCoursesQuery.test.ts`](../../../src/hexagon/application/queries/useAllCoursesQuery.test.ts).
 4. **Build data with factories** from [`testing/factories/`](../../../src/hexagon/testing/factories), for example `createMockVocabularyList`. Pass overrides for the fields the assertion depends on.
 5. **Assert on behavior of the subject.** The test must be able to fail if the subject breaks.
@@ -18,14 +18,14 @@ Policy (what must be tested, what blocks a PR) is in [TESTING_STANDARDS](../../.
 
 ## Choosing the mock
 
-| The test needs                                  | Use                                                                                                                            |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| An adapter, coordinator, query or unit hook     | That hook's `.mock.ts` (`mock`, `override*`, `reset*`)                                                                         |
-| A third-party library (`react-router-dom`, ...) | `vi.mock` in the test file                                                                                                     |
-| A hook with no global mock yet                  | `vi.mock` of it in the test file, using its `.mock.ts` and `override*()`; add it to `setupTests.ts` only if most tests need it |
-| An authenticated user                           | [`overrideAuthAndAppUser.ts`](../../../src/hexagon/testing/utils/overrideAuthAndAppUser.ts)                                    |
+| The test needs                                  | Use                                                                                                                           |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| An adapter, coordinator, query or unit hook     | That hook's `.mock.ts` (`mock`, `override*`, `reset*`)                                                                        |
+| A third-party library (`react-router-dom`, ...) | `vi.mock` in the test file                                                                                                    |
+| A hook not mocked globally                      | Register its `.mock.ts` in `setupTests.ts` (a `vi.mock` of the module returning the mock, plus its reset), then `override*()` |
+| An authenticated user                           | [`overrideAuthAndAppUser.ts`](../../../src/hexagon/testing/utils/overrideAuthAndAppUser.ts)                                   |
 
-A test file that locally `vi.mock`s app code is legacy. Leave existing ones; write new ones on the global pattern.
+Existing test files that locally `vi.mock` app code stay as they are; see [TESTING_STANDARDS](../../../documentation/TESTING_STANDARDS.md#mocking-standard) for the rule.
 
 ## Writing a `.mock.ts`
 
@@ -36,7 +36,7 @@ Required for every new adapter, query and coordinator. Place it beside the hook 
 - Both return `{ mock, override, reset }`. Export them as `mock<Name>`, `overrideMock<Name>` and `resetMock<Name>`, and add a default export of the mock.
 - Type the defaults with the real port or result type, so a shape change fails at compile time. `no-untyped-mocks` lints this.
 - Import domain types and schemas from `@learncraft-spanish/shared`.
-- If the mock goes global, register it in `setupTests.ts`: a `vi.mock` of the module returning the mock, and its `reset` in the global reset list.
+- To make the mock global, add it to `setupTests.ts`: a `vi.mock` of the module returning the mock, and its `reset` in the global reset list.
 
 ## Use cases
 
@@ -45,7 +45,3 @@ A use case composes units and coordinators, so its test runs against those hooks
 ## Infrastructure
 
 Infrastructure has its own tests, for example [`quizSessionInfrastructure.test.ts`](../../../src/hexagon/infrastructure/quizSessionInfrastructure.test.ts). No other test imports infrastructure.
-
-## Never
-
-Mutation testing (`pnpm mutate*`, `stryker`) is CI-only. Never run it.
