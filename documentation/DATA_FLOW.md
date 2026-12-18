@@ -103,4 +103,4 @@ For optimistic updates (update UI before API responds), use `onMutate` / `onErro
 4. Keep state as local as possible — lift only when needed
 5. Coordinators for cross-cutting concerns, Context for global UI
 
-For common pitfalls (duplicate state, prop drilling, infinite loops), see [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md).
+For repo-specific setup problems, see [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md).

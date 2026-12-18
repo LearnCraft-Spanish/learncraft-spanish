@@ -44,6 +44,20 @@ Delete any old `.env`, `.env.development`, `.env.staging`, `.env.prod` and `.env
 
 Tests, `pnpm typecheck`, `pnpm lint` and `pnpm gauntlet:preview` need no Doppler.
 
+## Cloud sessions
+
+Claude Code cloud sessions have no Doppler. Set `GH_PACKAGE_KEY` (a GitHub Packages `read:packages` token) in the cloud environment's variables. [`.claude/hooks/cloud-install.sh`](../.claude/hooks/cloud-install.sh) runs at session start: it exits with an error if the key is missing, writes the token to `~/.npmrc`, and runs `pnpm install:ci` when `package.json` or `lockfiles/ci/` changed. The hook expects Node 24 and pnpm under `/opt/node24`, which the environment's setup script provides.
+
+## Run without Doppler
+
+With placeholder values the app builds and renders the logged-out screen only (no real login or API):
+
+```bash
+export VITE_API_AUDIENCE=https://api.learncraftspanish.com VITE_AUTH0_DOMAIN=dev-placeholder.us.auth0.com \
+  VITE_AUTH0_CLIENTID=placeholderClientId VITE_BACKEND_DOMAIN=http://localhost:3000/ VITE_ENVIRONMENT=development VITE_PORT=5173
+pnpm exec vite --host 0.0.0.0 --port 5173
+```
+
 ## How each environment gets its secrets
 
 - **Local:** `pnpm start` runs `doppler run -- vite`. Installs use the token that `pnpm setup:npm-auth` wrote to `~/.npmrc`.
