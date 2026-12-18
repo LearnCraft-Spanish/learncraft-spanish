@@ -12,12 +12,12 @@ Reserved in `index.html` (must load before any Vite-injected CSS):
 
 Later names win, regardless of selector specificity.
 
-| Layer        | What goes here                                                         | How it is assigned                                           |
-| ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `legacy`     | All existing global `.css` / `.scss` under `src/`                      | Local PostCSS plugin (`postcss-plugins/assign-css-layer.js`) |
-| `tokens`     | `:root` custom properties in `tokens.css`                              | File declares `@layer tokens` itself                         |
+| Layer        | What goes here                                                      | How it is assigned                                           |
+| ------------ | ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `legacy`     | All existing global `.css` / `.scss` under `src/`                   | Local PostCSS plugin (`postcss-plugins/assign-css-layer.js`) |
+| `tokens`     | `:root` custom properties in `tokens.css`                           | File declares `@layer tokens` itself                         |
 | `primitives` | CSS Modules under `interface/components/general/` (Button, Card, …) | Plugin, by path                                              |
-| `features`   | Other CSS Modules (pages and feature components)                       | Plugin, by path                                              |
+| `features`   | Other CSS Modules (pages and feature components)                    | Plugin, by path                                              |
 
 Do not add a second `@import … layer(legacy)` for files that are already imported from JS. That would emit an unlayered copy, which beats every layer.
 
