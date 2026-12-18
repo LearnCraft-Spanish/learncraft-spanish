@@ -1,53 +1,64 @@
 # Application Layer Boundaries
 
-## What is This?
+## What is this?
 
-The application layer contains **runtime behavior and orchestration** - all the business workflows that coordinate data flow between domain and infrastructure. This is where most of the business logic lives (for now, see longevity warning in main ARCHITECTURE.md).
+The application layer holds runtime behavior and orchestration: the workflows that coordinate data between the domain and the outside world. Most of the business logic lives here for now (see the longevity note in `ARCHITECTURE.md`).
 
 ## Structure
 
 ```
 application/
-├── useCases/     - Compositions of multiple hooks for interface purposes
+├── useCases/     - Compose hooks for one interface purpose, usually a page
 ├── units/        - Reusable, composable logic hooks
+├── queries/      - Data fetching and mutation hooks (TanStack Query)
 ├── coordinators/ - Shared state and cross-cutting concerns
-├── queries/      - Data fetching and mutation hooks
-├── implementations/ - Compositions of multiple units but not for interface purposes (perhaps extraneous)
+├── adapters/     - Thin hooks that give infrastructure to the application through ports
 ├── ports/        - Type definitions for external dependencies
-├── adapters/     - Boundary enforcers that call infrastructure into ports
-└── types/        - Application-specific types
+├── utils/        - Helper functions shared inside the layer
+└── types/        - Types shared inside the layer
 ```
 
-## ⚠️ Critical Rules
+`utils/` and `types/` are documented helper folders. `implementations/` is being merged into `units/`; the lint already treats it as `units/`, and the file moves are tracked separately.
 
-### ✅ DO
+## Rules
 
-- Use React hooks for runtime behavior and state
-- Use explicit return types for all hooks
-- Compose domain functions for business logic
+Do:
 
-### ❌ DON'T
+- Use React hooks for runtime behavior and state.
+- Give every hook an explicit return type.
+- Compose domain functions for business logic.
 
-- **NO rendering logic** (no JSX, no components)
-- **NO React components** (hooks only)
-- **NO classes or OOP** (functions and hooks only)
-- **NO direct infrastructure imports** (use ports and adapters)
+Do not:
 
-## Dependency Rules
+- Render anything: no JSX, no components. Hooks only.
+- Use classes. Functions and hooks only.
+- Import `infrastructure/` directly. Go through ports and adapters.
 
-**Application depends on:**
+## Allowed imports
 
-- ✅ `domain/` - Pure business logic
-- ✅ React hooks and types
-- ❌ Cannot import from `infrastructure/` directly (except through `adapters/`)
-- ❌ Cannot import from `interface/` or `composition/`
-- ❌ Cannot be imported by `domain/`
+This is the one table of import rules for the application layer. The folder `BOUNDARIES.md` files link here. The lint in `eslint-rules/boundaries.js` encodes it.
 
-For detailed boundaries of each subdirectory, see:
+Every row may also import `domain/` and its own folder. A use case may import only files in its **own** use-case folder (`useCases/ExampleSearch/` may import `useCases/ExampleSearch/`, not `useCases/TextQuiz/`).
 
-- `useCases/BOUNDARIES.md`
-- `units/BOUNDARIES.md`
-- `coordinators/BOUNDARIES.md`
-- `queries/BOUNDARIES.md`
-- `ports/BOUNDARIES.md`
-- `adapters/BOUNDARIES.md`
+| From             | May import                                                                                              | May not import                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `useCases`       | units, coordinators, queries, adapters                                                                  | another use case                                                                   |
+| `units`          | units, queries, coordinators, and the non-data adapters (auth, localStorage, audio, errorReporting)     | data adapters (vocabulary, quiz, and so on): go through a query instead. Use cases |
+| `queries`        | adapters, coordinators                                                                                  | units, use cases                                                                   |
+| `coordinators`   | queries, adapters, `composition/context/` (the existing exception, see the coordinators `DECISIONS.md`) | units, use cases, interface                                                        |
+| `adapters`       | ports, infrastructure                                                                                   | everything else in application                                                     |
+| `ports`          | domain, `@learncraft-spanish/shared`                                                                    | other application folders, infrastructure                                          |
+| `utils`, `types` | domain, each other                                                                                      | the other application folders                                                      |
+
+The application layer as a whole never imports `interface/`. Types that both layers need move inward into the application layer; `EditableTableUseCaseProps` in `useCases/types.ts` is the pattern. `useCases/types.ts` may be imported by use cases and by interface.
+
+Outside application: `interface/` may use use cases, units and coordinators, and never queries or adapters (see `interface/BOUNDARIES.md`). Application code never reaches `composition/` except the coordinator exception above.
+
+## Folder files
+
+- [`useCases/BOUNDARIES.md`](./useCases/BOUNDARIES.md)
+- [`units/BOUNDARIES.md`](./units/BOUNDARIES.md)
+- [`queries/BOUNDARIES.md`](./queries/BOUNDARIES.md)
+- [`coordinators/BOUNDARIES.md`](./coordinators/BOUNDARIES.md)
+- [`adapters/BOUNDARIES.md`](./adapters/BOUNDARIES.md)
+- [`ports/BOUNDARIES.md`](./ports/BOUNDARIES.md)

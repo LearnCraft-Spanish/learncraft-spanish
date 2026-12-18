@@ -100,11 +100,11 @@ Done when: every scoped folder maps to a governing `BOUNDARIES.md`.
 Lint may own two categories in `src/hexagon/`:
 
 - **Alias-only imports** (`@typescript-eslint/no-restricted-imports` in `eslint.config.js`). Treat as lint-owned.
-- **Top-level layer import direction** (`boundaries/element-types`). It cannot see imports among `useCases/`, `units/`, `queries/`, `implementations/`, `types/`, `utils/`: lint treats them as one `application` element, so those rules stay in the hunt (axis C).
+- **Top-level layer import direction** (`boundaries/element-types`). The config splits `application/` into `useCases`, `units`, `queries`, `coordinators`, `adapters`, `ports`, `utils` and `types` and encodes the allowed-imports table from `application/BOUNDARIES.md`. Imports already on the baseline (`eslint-suppressions.json`) are known backlog, not new findings.
 
 Verify the second: run `ESLINT_PLUGIN_BOUNDARIES_DEBUG=1 CI=true pnpm exec eslint <one real file per scoped layer>`.
 
-- Any `is of unknown type` line → boundaries lint is not enforcing. Hunt layer import direction (axis A) and open the report with **"Lint boundaries not enforcing"**. Known broken as of 2026-09-30: [#345](https://github.com/LearnCraft-Spanish/learncraft-spanish/issues/345).
+- Any `is of unknown type` line → boundaries lint is not enforcing. Hunt layer import direction (axis A) and open the report with **"Lint boundaries not enforcing"**. The boundary lint was repaired in #476. Today it should report every import that breaks the rules, with existing violations in `eslint-suppressions.json`, so an unknown type now means the config has regressed. Earlier it was broken ([#345](https://github.com/LearnCraft-Spanish/learncraft-spanish/issues/345)).
 - Every file resolves to a layer type → treat layer import direction as lint-owned.
 
 Skip full-repo lint. Violations silenced by `eslint-disable` are never lint-owned; they are axis E.

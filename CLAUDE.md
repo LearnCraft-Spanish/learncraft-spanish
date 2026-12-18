@@ -4,7 +4,7 @@ Instructions for AI agents working in this repository, the frontend: the web app
 
 ## Rules
 
-- **`BOUNDARIES.md` files are the authority on architecture.** The boundary lint is currently broken and never fires, so passing `pnpm lint` proves nothing about layer rules. Check your change against the `BOUNDARIES.md` of each layer you touch. Only the codebase owner edits `BOUNDARIES.md`, `DECISIONS.md` and ADRs.
+- **`BOUNDARIES.md` files are the authority on architecture.** `pnpm lint` enforces the import rules between layers, and a new violation fails CI; the `BOUNDARIES.md` of each layer you touch explains the rules and the reasons. Violations that already existed are recorded in `eslint-suppressions.json`: do not add to it, and run `pnpm lint:prune` after you fix some. Only the codebase owner edits `BOUNDARIES.md`, `DECISIONS.md` and ADRs.
 - **Dependencies flow inward only**: Domain → Application → Infrastructure/Interface → Composition. This keeps business rules independent of the UI and the API.
 - **Hooks have explicit return types** (no inference, no `typeof`, no `ReturnType<>`), so a hook's contract reads from its signature.
 - **One use case per page.** An interface page calls exactly one use case hook, so each page has one place that composes its data.

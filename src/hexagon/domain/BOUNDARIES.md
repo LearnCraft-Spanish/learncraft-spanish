@@ -2,7 +2,7 @@
 
 ## What is This?
 
-The domain layer contains **pure, stateless business logic** with **zero dependencies on other hexagon layers**. This is the innermost layer of our hexagonal architecture - it knows nothing about React, infrastructure, or any other application layer. External npm packages (e.g. uuid, zod) are allowed.
+The domain layer contains **pure, stateless business logic** with **zero dependencies on other hexagon layers**. This is the innermost layer of our hexagonal architecture - it knows nothing about React, infrastructure, or any other application layer. External pure utility packages (for example zod) are allowed.
 
 **⚠️ Important:** This domain layer (`src/hexagon/domain/`) is **frontend SPA-specific**. See DECISIONS.md for why domain is split between this layer and `@learncraft-spanish/shared`.
 
@@ -23,7 +23,7 @@ Pure business logic and data transformations:
 
 - Write pure functions only (same input = same output)
 - Import and use types/schemas from `@learncraft-spanish/shared`
-- Use external pure utility libraries (uuid, zod, etc.)
+- Use external pure utility libraries (zod, etc.)
 - Web Crypto `subtle.digest` for deterministic hashing is allowed; it is not the “API calls” side-effect the **DON’T** bullet forbids
 
 ### ❌ DON'T
@@ -39,6 +39,6 @@ Pure business logic and data transformations:
 **Domain depends on:**
 
 - ✅ `@learncraft-spanish/shared` (core domain types and schemas)
-- ✅ External pure utility libraries (date-fns, zod, etc.)
-- ❌ No imports from other hexagon layers
+- ✅ External pure utility libraries (zod, etc.)
+- ❌ No imports from other hexagon layers, and none from `config.ts` or legacy code (lint enforces this)
 - ✅ Can be imported by all other layers

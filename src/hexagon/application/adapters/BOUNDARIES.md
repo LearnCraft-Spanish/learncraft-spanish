@@ -31,14 +31,8 @@ Enforcing boundaries between infrastructure and application:
 - **NO classes or OOP** (functions/hooks only)
 - **NO direct HTTP calls** (use infrastructure)
 
-## Dependency Rules
+## Dependency rules
 
-**Adapters can depend on:**
+See the [allowed-imports table](../BOUNDARIES.md#allowed-imports) in `application/BOUNDARIES.md`; the lint enforces it.
 
-- ✅ `application/ports/` - Port interfaces to implement
-- ✅ `infrastructure/` - Concrete implementations to wrap (exception - see DECISIONS.md)
-- ✅ React hooks (for React-specific concerns like config/context)
-- ❌ Cannot import from `application/useCases/` or `application/units/` (would create circular dependency)
-- ❌ Cannot import from `interface/` or `composition/`
-- ❌ Cannot be imported by `domain/`
-- ✅ Can be imported by `application/useCases/`, `application/queries/`, etc.
+In short: an adapter may import ports and infrastructure (the documented exception, see `DECISIONS.md`), and other adapters. Nothing else in application. The non-data adapters, which units may call directly, are the auth, localStorage, audio and errorReporting adapters.

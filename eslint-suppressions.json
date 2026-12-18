@@ -1,0 +1,387 @@
+{
+  "src/hexagon/application/coordinators/hooks/useActiveStudent.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/coordinators/hooks/useActiveStudent.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/coordinators/providers/MainProvider.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/ports/examplePort.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/AdminReportQueries/useUpdateBlackFridayStudentMutation.mock.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/AdminReportQueries/useUpdateBlackFridayStudentMutation.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/AdminReportQueries/useWeeksDrilldownReportQuery.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/AdminReportQueries/useWeeksDrilldownReportQuery.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/ExampleQueries/useExampleQuery.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/ExampleQueries/useExampleQuery.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/refetchOnFocus.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/useAllVocabulary.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/useAppUserLookup.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/queries/useMyData.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/ExampleSearchInterface/Results/useLocalFilterPanelResults.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/ExampleSearchInterface/Results/useSearchByQuizResults.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/ExampleSearchInterface/Results/useSearchByQuizResults.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/Filtering/useCombinedFilters.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/OfficialQuiz/useOfficialQuiz.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/OfficialQuiz/useOfficialQuizSetupMenu.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useAssignmentsCompletedByWeekReport/useAssignmentsCompletedByWeekReport.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useIncompleteWeeksForCoach/useIncompleteWeeksForCoach.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useLessonPopup.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useLessonPopup.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useSkillTagSearch.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useVocabulary/useVocabulary.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useVocabulary/useVocabulary.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useVocabularyDeletion/useVocabularyDeletion.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useVocabularyPage/useVocabularyPage.test.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/units/useVocabularyPage/useVocabularyPage.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/useCases/ExampleSearch/useExampleSearch.ts": {
+    "boundaries/element-types": {
+      "count": 10
+    }
+  },
+  "src/hexagon/application/useCases/useExampleEditor/useExampleEditor.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/useCases/useLimitedAudioQuizV2/useLimitedAudioQuizV2.mock.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/useCases/useNonVerbCreation/useNonVerbCreation.mock.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/application/useCases/useNonVerbCreation/useNonVerbCreation.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/infrastructure/audio/audioInfrastructure.test.tsx": {
+    "boundaries/element-types": {
+      "count": 2
+    }
+  },
+  "src/hexagon/infrastructure/audio/audioInfrastructure.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/infrastructure/exampleInfrastructure.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/BlackFridayStudents/BlackFridayStudentsReport.test.tsx": {
+    "boundaries/element-types": {
+      "count": 2
+    }
+  },
+  "src/hexagon/interface/components/BlackFridayStudents/BlackFridayStudentsSaveFailure.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/BuyMoreCoachingSessionsBanner/BuyMoreCoachingSessionsBanner.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/CoachCapacity/CoachCapacityReport.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/CoachStudentDrillDown/DataDisplay.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/CoachStudentDrillDown/DataDisplay.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/AssignmentView.test.tsx": {
+    "boundaries/element-types": {
+      "count": 3
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/AssignmentView.tsx": {
+    "boundaries/element-types": {
+      "count": 7
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/GroupSessionView.test.tsx": {
+    "boundaries/element-types": {
+      "count": 5
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/GroupSessionView.tsx": {
+    "boundaries/element-types": {
+      "count": 7
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/NewAssignmentView.test.tsx": {
+    "boundaries/element-types": {
+      "count": 5
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/NewAssignmentView.tsx": {
+    "boundaries/element-types": {
+      "count": 9
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/NewGroupSessionView.test.tsx": {
+    "boundaries/element-types": {
+      "count": 5
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/NewGroupSessionView.tsx": {
+    "boundaries/element-types": {
+      "count": 8
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/NewPrivateCallView.test.tsx": {
+    "boundaries/element-types": {
+      "count": 5
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/NewPrivateCallView.tsx": {
+    "boundaries/element-types": {
+      "count": 8
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/PrivateCallView.test.tsx": {
+    "boundaries/element-types": {
+      "count": 4
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/PrivateCallView.tsx": {
+    "boundaries/element-types": {
+      "count": 5
+    }
+  },
+  "src/hexagon/interface/components/CoachingRecords/index.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/ExampleAssignerInterface/StudentSelector.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/ExampleSearchInterface/Filters/SearchByQuiz.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/ExampleSearchInterface/Results/LocalFilterPanelResults.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/ExampleSearchInterface/Results/SearchByRecentlyEditedResults.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/LessonSelector/SelectCourse.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/Nav/Nav.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/Quizzing/general/FlashcardDisplay/FlashcardDisplay.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/Tables/ExampleTable.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/Tables/units/CopyAllExamplesToClipboard.test.tsx": {
+    "boundaries/element-types": {
+      "count": 2
+    }
+  },
+  "src/hexagon/interface/components/Tables/units/CopyAllExamplesToClipboard.tsx": {
+    "boundaries/element-types": {
+      "count": 2
+    }
+  },
+  "src/hexagon/interface/components/Tables/units/functions.ts": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/VocabularyTable/DeleteVocabularyRecord.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/general/Buttons/LoginButton.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/general/Buttons/LoginButton.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/general/Buttons/LogoutButton.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/components/general/Buttons/LogoutButton.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/pages/CustomQuiz/CustomQuizV2.test.tsx": {
+    "boundaries/element-types": {
+      "count": 2
+    }
+  },
+  "src/hexagon/interface/pages/ExampleManagerPage.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/pages/FlashcardFinder/FlashcardFinderV2.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  },
+  "src/hexagon/interface/pages/ReviewMyFlashcards/ReviewMyFlashcardsV1.test.tsx": {
+    "boundaries/element-types": {
+      "count": 1
+    }
+  }
+}

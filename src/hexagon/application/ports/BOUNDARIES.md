@@ -31,13 +31,8 @@ Type definitions for external dependencies:
 - **NO imports from infrastructure** (would break dependency rule)
 - **NO imports from other hexagon layers** (except shared types)
 
-## Dependency Rules
+## Dependency rules
 
-**Ports can depend on:**
+See the [allowed-imports table](../BOUNDARIES.md#allowed-imports) in `application/BOUNDARIES.md`; the lint enforces it.
 
-- ✅ `@learncraft-spanish/shared` - Use shared domain types in port definitions
-- ✅ `hexagon/domain` — Ensure outside dependencies are adapted to our fronted types for fronetnd-specific concerns
-- ❌ Cannot import from `infrastructure/` (that's what we're abstracting)
-- ❌ Cannot import from other `application/` subdirectories
-- ❌ Cannot be imported by `domain/`
-- ✅ Can be imported by `application/adapters/`, `application/useCases/`, etc.
+In short: a port is a pure type. It may import domain and `@learncraft-spanish/shared`, nothing else. Infrastructure implements ports; adapters hand them to the application.
