@@ -51,6 +51,8 @@ Applies to `*.test.ts(x)` and `*.mock.ts(x)` files, and is enforced by `pnpm lin
 - ❌ **Real modules of other layers**, as values. Mock them with the `*.mock` file and `override*()` instead.
 - ❌ **Infrastructure**, in any form, except in infrastructure's own tests and mocks.
 
+The lint checks static `import` statements only. It does not see `export ... from`, dynamic `import()` or `vi.mock('path')`; reviewers check those. "Own layer" means the same lint element, so a test in a data adapter cannot import a non-data adapter as a value.
+
 Existing violations are in the baseline (`eslint-suppressions.json`); new ones fail the lint. `no-untyped-mocks` (`vi.fn<T>()` needs a type argument) covers mock files only (`*.mock.ts`, `*.mock.tsx`, `*mock.ts`), not test files.
 
 ## Testing Requirements
