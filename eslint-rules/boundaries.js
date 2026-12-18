@@ -32,7 +32,7 @@ export const boundaryElements = [
   {
     type: 'legacy',
     mode: 'full',
-    pattern: 'src/{components,hooks,sections,types,functions}/**',
+    pattern: 'src/{components,hooks,routes,sections,types}/**',
   },
 
   { type: 'ports', mode: 'full', pattern: `${APP}/ports/**` },
@@ -273,7 +273,7 @@ rules.push({
   from: HEXAGON_TYPES,
   disallow: ['legacy'],
   message:
-    'the hexagon must not import legacy code (src/{components,hooks,sections,types,functions}). Move what you need into the hexagon.',
+    'the hexagon must not import legacy code (src/{components,hooks,routes,sections,types}). Move what you need into the hexagon.',
 });
 
 export const boundariesElementTypesRule = [
@@ -406,7 +406,7 @@ testRules.push(
     from: [...HEXAGON_TYPES, ...MOCK_TYPES],
     disallow: ['legacy'],
     message:
-      'the hexagon must not import legacy code (src/{components,hooks,sections,types,functions}). Move what you need into the hexagon.',
+      'the hexagon must not import legacy code (src/{components,hooks,routes,sections,types}). Move what you need into the hexagon.',
   },
 );
 

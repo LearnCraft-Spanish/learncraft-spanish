@@ -87,7 +87,7 @@ Done when: scope is a concrete path set under `src/hexagon/`, or the request is 
 Read, for the scope only:
 
 1. `documentation/ENGINEERING_DOCTRINE.md` (principles 0, 1, 7)
-2. `src/hexagon/ARCHITECTURE.md`
+2. `src/hexagon/ARCHITECTURE.md` (the router)
 3. The `BOUNDARIES.md` governing each scoped folder. A folder without one is governed by its nearest ancestor's; note each such folder for the report header.
 4. The sibling `DECISIONS.md` of each `BOUNDARIES.md`. Decisions explain rules and record exceptions, so they prevent false positives. When a decision appears to permit what a boundary forbids, that is a **Docs are ambiguous** entry; the boundary still stands.
 5. `documentation/COMMON_PATTERNS.md`

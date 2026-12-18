@@ -6,7 +6,7 @@ Area tags: `interface`, `useCases`, `units`, `queries`, `adapters` (adapters + p
 
 ## A. Semantic layer placement (primary)
 
-Sources: `src/hexagon/ARCHITECTURE.md` (Directory Breakdown, Strict Dos and Don'ts); each layer's `BOUNDARIES.md`; `documentation/PR_REVIEW_GUIDE.md` §4.1.
+Sources: each layer's `BOUNDARIES.md`; `documentation/PR_REVIEW_GUIDE.md` §4.1.
 
 - [ ] Domain-shaped rules or transforms living outside `domain/` [interface, useCases, units, app-misc]
 - [ ] Interface calling domain functions (P3) [interface]
@@ -17,7 +17,7 @@ Sources: `src/hexagon/ARCHITECTURE.md` (Directory Breakdown, Strict Dos and Don'
 
 ## B. Interface contract
 
-Sources: `src/hexagon/interface/BOUNDARIES.md`; `src/hexagon/interface/DECISIONS.md`; `src/hexagon/ARCHITECTURE.md` (Strict Dos and Don'ts).
+Sources: `src/hexagon/interface/BOUNDARIES.md`; `src/hexagon/interface/DECISIONS.md`.
 
 - [ ] Page or component calling more than one application hook (P1) [interface]
 - [ ] Interface hook calling any application hook (P2) [interface]
@@ -38,7 +38,7 @@ Sources: `src/hexagon/application/BOUNDARIES.md` and the `BOUNDARIES.md` in each
 
 ## D. Documented pattern drift
 
-Sources: `documentation/COMMON_PATTERNS.md` (Barrel Exports, Naming Conventions, File Organization, Styling); `src/hexagon/interface/BOUNDARIES.md` (Styling, DON'T list).
+Sources: `documentation/COMMON_PATTERNS.md` (Conventions); `src/hexagon/interface/BOUNDARIES.md` (Styling, DON'T list).
 
 - [ ] `export *` barrels, or barrels exporting internal helpers [all]
 - [ ] Global class names, unlayered author CSS, or `!important` added after the rule date (SKILL step 7) [interface]
@@ -58,7 +58,7 @@ Source: `documentation/ENGINEERING_DOCTRINE.md` principle 7.
 
 ## F. Duplicated business rules
 
-Source: `src/hexagon/ARCHITECTURE.md`, "Longevity Warning" and "Decision Criteria for Moving to Domain".
+Source: `src/hexagon/DECISIONS.md`, "Why the domain is anemic for now" (the criteria for moving a rule to domain).
 
 - [ ] The same business rule implemented in 3+ use cases or units with no domain function. Report as systemic duplication, not "rewrite the domain model". Shards list rules; Main matches them (SKILL step 6). [useCases, units, app-misc]
 

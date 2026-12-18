@@ -2,7 +2,7 @@
 
 ## What is this?
 
-The application layer holds runtime behavior and orchestration: the workflows that coordinate data between the domain and the outside world. Most of the business logic lives here for now (see the longevity note in `ARCHITECTURE.md`).
+The application layer holds runtime behavior and orchestration: the workflows that coordinate data between the domain and the outside world. Most of the business logic lives here for now (see "Why the domain is anemic for now" in [`DECISIONS.md`](../DECISIONS.md)).
 
 ## Structure
 

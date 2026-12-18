@@ -14,7 +14,7 @@
 
 **Decision**: Use functions and hooks exclusively. No classes, no OOP. Composition over inheritance — small, focused hooks composed together rather than class hierarchies. Dependency inversion is achieved through explicit adapter hooks rather than constructor injection or DI containers.
 
-**Consequences**: Dependencies are visible at the call site, not hidden in a constructor or base class. Behavior is composed from small pieces rather than inherited from deep hierarchies. The architecture is idiomatic React — developers don't need to learn DI containers. The cost is that two dependency-rule exceptions exist (adapters importing infrastructure, coordinators importing composition context) because hook-based dependency resolution doesn't map perfectly to classical hex architecture. These exceptions are documented in ARCHITECTURE.md and the respective BOUNDARIES.md and DECISIONS.md files.
+**Consequences**: Dependencies are visible at the call site, not hidden in a constructor or base class. Behavior is composed from small pieces rather than inherited from deep hierarchies. The architecture is idiomatic React — developers don't need to learn DI containers. The cost is that two dependency-rule exceptions exist (adapters importing infrastructure, coordinators importing composition context) because hook-based dependency resolution doesn't map perfectly to classical hex architecture. These exceptions are documented in `application/BOUNDARIES.md` and the respective `DECISIONS.md` files.
 
 ## Why Incremental Migration Rather Than Rewrite
 
@@ -45,3 +45,11 @@ Decided 2026-12-16, recorded 2026-12-18 (decided by Blake in LearnCraft-Spanish/
 - **Owner files.** `CODEOWNERS` makes Blake the reviewer for every `BOUNDARIES.md`, `DECISIONS.md`, `documentation/adr/**` and `src/hexagon/testing/setupTests.ts`. Agents may draft edits that carry out these decisions, and Blake approves them in the PR.
 
 **Consequences**: The lint now fails on a new violation, and a regression test (`eslint-rules/boundaries.test.ts`) keeps it from going quiet again. Fixing a baselined violation means pruning the baseline in the same PR (`pnpm lint:prune`). Test files are linted by the same rules for now; what they may import is decided with the testing docs.
+
+## Why the domain is anemic for now
+
+**Context**: Most business logic lives in the application layer, in hooks, while the domain layer holds mostly pure transformation functions and types. That is an anemic domain model. In a React app it is a reasonable starting point: hooks are where behavior naturally lives, many rules are tied to UI interactions and React state, and it ships features faster.
+
+**Decision**: Accept it for now, and move logic into the domain only when a rule earns it. Move a rule to `domain/` when it is used in three or more places, has complex conditional logic, represents a core business concept, or is pure. Do the move one rule at a time, never as a big-bang rewrite. Until then, keep related logic together (a `units/` folder), document business rules in comments (for example the "cumulative" versus "range" distinction), write tests that capture the business meaning, and give use cases explicit return types.
+
+**Consequences**: Rules are scattered across use cases and units, so "what are the rules for X?" is hard to answer. Duplication can grow with complexity, and testing one rule may need a full orchestration setup. As the app grows, enrich the domain step by step: functions that encapsulate the rules of entities with rich behavior (quiz, vocabulary, flashcard), and value objects such as a quiz config or lesson range that enforce their own invariants. Revisit this entry when a rule is found in several use cases.
