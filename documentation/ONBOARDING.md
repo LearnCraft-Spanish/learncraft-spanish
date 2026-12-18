@@ -21,7 +21,7 @@ cd learncraft-spanish
 doppler login
 doppler setup              # learncraft-spanish / dev, from .doppler.yaml
 pnpm setup:npm-auth        # GitHub Packages token into ~/.npmrc
-pnpm install:ci            # default; install:local needs ../lcs-shared (see SCRIPTS.md)
+pnpm install:ci            # default, from the root pnpm-lock.yaml; install:local needs ../lcs-shared (see SCRIPTS.md)
 pnpm start                 # port comes from VITE_PORT
 pnpm test:hexagon:ai       # verify tests pass (test:hexagon watches)
 pnpm validate:ai           # lint + styles + format + typecheck; run before pushing

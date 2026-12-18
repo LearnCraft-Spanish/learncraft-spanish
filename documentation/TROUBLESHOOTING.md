@@ -16,7 +16,7 @@ No GitHub Packages token in `~/.npmrc`. Run `doppler setup`, then `pnpm setup:np
 
 ### Dependencies look wrong after an install
 
-Run `pnpm install:ci` again. If `node_modules` is still wrong, delete only `node_modules` and re-run it. Do not delete the lockfiles under `lockfiles/ci/`. _Lockfile handling is under review (#495)._
+Run `pnpm install:ci` again. If `node_modules` is still wrong, delete only `node_modules` and re-run it. Do not delete or regenerate the root `pnpm-lock.yaml`: it is the one lockfile CI and Netlify install from. If the "Lockfile guard" check fails, its output names the problem (a local `shared` reference, a tracked local-mode file, or a second lockfile); run `pnpm install:published` and remove what it lists.
 
 ### `install:local` says `../lcs-shared` is missing
 
