@@ -10,7 +10,7 @@ export function SelectedCourseAndLessonsProvider({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}): React.JSX.Element {
   const [userSelectedCourseId, setUserSelectedCourseId] = useState<
     number | null
   >(null);

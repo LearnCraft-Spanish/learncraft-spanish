@@ -1,3 +1,5 @@
+import type { QueryPaginationState } from '@application/units/Pagination/useQueryPagination';
+import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
 import { useSearchExamplesQuery } from '@application/queries/ExampleQueries/useSearchExamplesQuery';
 import { useQueryPagination } from '@application/units/Pagination/useQueryPagination';
 import { useCallback, useState } from 'react';
@@ -11,11 +13,18 @@ export interface UseSearchByTextResultsParams {
   vocabularyComplete?: boolean;
 }
 
+export interface UseSearchByTextResultsResult {
+  examples: ExampleWithVocabulary[];
+  isLoading: boolean;
+  error: Error | null;
+  paginationState: QueryPaginationState;
+}
+
 export function useSearchByTextResults({
   spanishString,
   englishString,
   vocabularyComplete,
-}: UseSearchByTextResultsParams) {
+}: UseSearchByTextResultsParams): UseSearchByTextResultsResult {
   const [queryPage, setQueryPage] = useState(1);
 
   const changeQueryPage = useCallback((page: number) => {

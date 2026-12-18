@@ -154,5 +154,26 @@ export default antfu(
     },
   },
 
+  // Application hooks must declare their return type (the contract reads from the signature).
+  {
+    files: ['src/hexagon/application/**/*.{ts,tsx}'],
+    ignores: [
+      '**/*.test.{ts,tsx}',
+      '**/*.mock.{ts,tsx}',
+      '**/mocks/**',
+      '**/*.spec.{ts,tsx}',
+    ],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': [
+        'error',
+        {
+          allowExpressions: true,
+          allowTypedFunctionExpressions: true,
+          allowHigherOrderFunctions: true,
+        },
+      ],
+    },
+  },
+
   prettierConfig,
 );

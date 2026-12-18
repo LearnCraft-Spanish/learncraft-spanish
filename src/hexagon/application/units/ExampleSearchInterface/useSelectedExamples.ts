@@ -3,7 +3,12 @@ import { useSelectedExamplesContext } from '@application/coordinators/hooks/useS
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-export function useSelectedExamples() {
+export interface UseSelectedExamplesResult {
+  selectedExamples: ExampleWithVocabulary[];
+  isFetchingExamples: number;
+}
+
+export function useSelectedExamples(): UseSelectedExamplesResult {
   const { selectedExampleIds } = useSelectedExamplesContext();
   const queryClient = useQueryClient();
   const isFetchingExamples = useIsFetching({ queryKey: ['examples'] });

@@ -9,7 +9,9 @@ export interface UseExamplesToEditQueryReturnType {
   error: Error | null;
 }
 
-export const useExamplesToEditQuery = (ids: number[]) => {
+export const useExamplesToEditQuery = (
+  ids: number[],
+): UseExamplesToEditQueryReturnType => {
   const { getExamplesForEditingByIds } = useExampleAdapter();
   const {
     data: examples,

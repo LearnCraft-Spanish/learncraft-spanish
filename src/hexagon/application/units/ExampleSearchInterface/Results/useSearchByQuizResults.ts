@@ -1,3 +1,5 @@
+import type { PaginationState } from '@application/units/Pagination/usePagination';
+import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
 import { useQuizAdapter } from '@application/adapters/quizAdapter';
 import { usePagination } from '@application/units/Pagination/usePagination';
 import { useQuery } from '@tanstack/react-query';
@@ -10,10 +12,17 @@ export interface UseSearchByQuizResultsParams {
   vocabularyComplete?: boolean;
 }
 
+export interface UseSearchByQuizResultsResult {
+  examples: ExampleWithVocabulary[] | undefined;
+  isLoading: boolean;
+  error: Error | null;
+  paginationState: PaginationState;
+}
+
 export function useSearchByQuizResults({
   quizId,
   vocabularyComplete,
-}: UseSearchByQuizResultsParams) {
+}: UseSearchByQuizResultsParams): UseSearchByQuizResultsResult {
   const { getQuizExamples } = useQuizAdapter();
   const {
     data: results,

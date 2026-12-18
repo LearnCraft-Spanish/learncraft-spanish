@@ -153,6 +153,10 @@ jobs:
       - name: Run ESLint
         run: pnpm run lint
 
+      # Run Stylelint (no !important)
+      - name: Run Stylelint
+        run: pnpm run lint:styles
+
   test:
     runs-on: ubuntu-latest
     needs: [format, typecheck, lint]

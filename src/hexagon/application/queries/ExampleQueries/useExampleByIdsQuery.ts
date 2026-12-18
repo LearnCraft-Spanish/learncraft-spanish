@@ -9,7 +9,9 @@ export interface UseExampleByIdsQueryReturnType {
   error: Error | null;
 }
 
-export const useExampleByIdsQuery = (ids: number[]) => {
+export const useExampleByIdsQuery = (
+  ids: number[],
+): UseExampleByIdsQueryReturnType => {
   const { getExamplesByIds } = useExampleAdapter();
   const {
     data: examples,

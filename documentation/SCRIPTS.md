@@ -212,6 +212,10 @@ pnpm mutate:hexagon
 
 ## Code Quality Scripts
 
+### `pnpm lint:styles`
+
+**What it does:** Runs Stylelint on `src/**/*.{css,scss}` with one rule, `declaration-no-important`. CI runs it next to `lint`. Keep an `!important` only to override third-party CSS, with a `stylelint-disable-next-line` comment that gives the reason.
+
 ### `pnpm lint`
 
 **What it does:** Runs ESLint to check for code quality issues.

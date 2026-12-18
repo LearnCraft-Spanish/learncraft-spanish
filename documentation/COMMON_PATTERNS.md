@@ -77,7 +77,7 @@ Keep related files together: `useFlashcards.ts`, `useFlashcards.test.ts`, and `u
 
 ### Explicit Return Types (Required)
 
-All hooks and exported functions must have explicit return types. No inference, no `typeof`, no `ReturnType<>`.
+Every function declaration in `application/` needs an explicit return type; `pnpm lint` enforces it (`@typescript-eslint/explicit-function-return-type`).
 
 ```typescript
 // Required pattern:
@@ -213,4 +213,4 @@ export function QuizSetup() {
 }
 ```
 
-Do not add new global class names, new unlayered stylesheets, or `!important`. Shared chrome is a versioned primitive, not a copy from `App.css`. Layer order and flag rollout: [`src/hexagon/interface/styles/README.md`](../src/hexagon/interface/styles/README.md).
+Do not add new global class names, new unlayered stylesheets, or `!important` (`pnpm lint:styles` enforces the last). Shared chrome is a versioned primitive, not a copy from `App.css`. Layer order and flag rollout: [`src/hexagon/interface/styles/README.md`](../src/hexagon/interface/styles/README.md).

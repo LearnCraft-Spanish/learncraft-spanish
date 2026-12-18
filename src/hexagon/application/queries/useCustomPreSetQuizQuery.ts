@@ -1,3 +1,4 @@
+import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
 import { useExampleAdapter } from '@application/adapters/exampleAdapter';
 import { ExampleFilterContext } from '@application/coordinators/contexts/ExampleFilterContext';
 import { useSelectedCourseAndLessons } from '@application/coordinators/hooks/useSelectedCourseAndLessons';
@@ -7,13 +8,19 @@ import { useQuery } from '@tanstack/react-query';
 import { use, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 
+export interface UseCustomPreSetQuizQueryResult {
+  quizExamples: ExampleWithVocabulary[] | undefined;
+  isLoading: boolean;
+  error: Error | null;
+}
+
 export function useCustomPreSetQuizQuery({
   quizTitle,
   quizSkillTagKeys,
 }: {
   quizTitle: string;
   quizSkillTagKeys: string[];
-}) {
+}): UseCustomPreSetQuizQueryResult {
   const exampleAdapter = useExampleAdapter();
   const { course, toLesson, fromLesson } = useSelectedCourseAndLessons();
   const { exampleFilters } = use(ExampleFilterContext);
