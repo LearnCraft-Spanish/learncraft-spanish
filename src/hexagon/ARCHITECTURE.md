@@ -13,11 +13,11 @@
 
 ## Legacy
 
-Code outside `src/hexagon/` (`src/{components,hooks,sections,types,functions}`) is frozen. Legacy may import the hexagon, and the hexagon never imports legacy. Lint enforces it, and [`DECISIONS.md`](./DECISIONS.md) explains why. Migrate legacy code when you touch it, as described in [MIGRATION_GUIDE](../../documentation/MIGRATION_GUIDE.md).
+Code outside `src/hexagon/` (the legacy folders listed in [`BOUNDARIES.md`](./BOUNDARIES.md)) is frozen. Legacy may import the hexagon, and the hexagon never imports legacy. Lint enforces it, and [`DECISIONS.md`](./DECISIONS.md) explains why. Migrate legacy code when you touch it, as described in [MIGRATION_GUIDE](../../documentation/MIGRATION_GUIDE.md).
 
 ## Dependency rules
 
-One table owns them: [`BOUNDARIES.md`](./BOUNDARIES.md) and the allowed-imports table in [`application/BOUNDARIES.md`](./application/BOUNDARIES.md#allowed-imports). `pnpm lint` enforces both, and a new violation fails CI. Read the table there instead of a copy here.
+The one table is the allowed-imports table in [`application/BOUNDARIES.md`](./application/BOUNDARIES.md#allowed-imports), introduced by [`BOUNDARIES.md`](./BOUNDARIES.md). `pnpm lint` enforces it, and a new violation fails CI. Read the table there instead of a copy here.
 
 ## How a request flows
 
