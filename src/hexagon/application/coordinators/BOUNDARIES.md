@@ -43,16 +43,10 @@ coordinators/
 - **NO classes or OOP** (functions/hooks only)
 - **NO direct infrastructure imports** (use adapters)
 
-## Dependency Rules
+## Dependency rules
 
-**Coordinators can depend on:**
+See the [allowed-imports table](../BOUNDARIES.md#allowed-imports) in `application/BOUNDARIES.md`; the lint enforces it.
 
-- ✅ `application/adapters/` - Infrastructure wrappers
-- ✅ `application/queries/` - Data fetching (for shared data)
-- ✅ `domain/` - Pure business logic
-- ✅ `composition/context/` - Provider-accessing hooks (exception - see DECISIONS.md and ARCHITECTURE.md)
-- ✅ React context APIs
-- ❌ Cannot import from `application/useCases/` (avoid circular dependencies)
-- ❌ Cannot import from `application/units/` directly (avoid circular dependencies)
-- ❌ Cannot be imported by `domain/`
-- ✅ Can be imported by `application/useCases/` and `application/units`
+In short: a coordinator may import queries, adapters and `composition/context/`. It never imports units, use cases or interface.
+
+The context hooks `useModal` and `useContextualMenu` belong in `composition/context/`, so the exception covers them. Coordinators import context hooks only, never providers.

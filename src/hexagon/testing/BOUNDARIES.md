@@ -38,7 +38,7 @@ Test utilities and infrastructure:
 - ✅ **Can be imported to ALL layers** (domain, application, infrastructure, interface, composition)
   - Needed to set up colocated mocks and tests
 - ✅ **Can be imported by colocated test and mock files** (`someItem.test.ts`, `someItem.mock.tsx`, etc)
-- ❌ **Cannot be imported by production code** (`someItem.ts`)
+- ❌ **Cannot be imported by production code** (`someItem.ts`). Lint enforces this: only `*.test.ts(x)`, `*.mock.ts(x)` and `testing/` itself may import `@testing/*`.
 
 ## Testing Requirements
 

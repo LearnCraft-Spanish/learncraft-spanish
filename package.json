@@ -25,6 +25,7 @@
     "format:check": "prettier --check . --config .prettierrc.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint:prune": "eslint . --prune-suppressions",
     "mutate": "stryker run",
     "mutate:hexagon": "stryker run stryker.config-hexagon.json",
     "predeploy": "pnpm run build",

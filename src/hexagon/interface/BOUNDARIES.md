@@ -32,7 +32,7 @@ interface/
 ### ✅ DO
 
 - Use React components for rendering
-- Call **no more than ONE hook** per component from the application layer (define a use-case in application if complex). you can use interface hooks as well as 1 application hook when needed.
+- Pages call exactly one use case hook. Components may use units and coordinators. If a component needs more than that, move the composition into a use case.
 - **Only destructure** the hook result (no business logic, no transformations)
 - **Reference explicit return types for application hooks** - Application-defined interfaces, never use inferred types or `typeof`
 - Pass values directly to child components (no logical combination with props)
@@ -43,7 +43,7 @@ interface/
 
 ### ❌ DON'T
 
-- **NO multiple hooks** in a single component from the application layer (ONE application hook only)
+- **NO queries or adapters** called directly from a component or page (use a use case, unit or coordinator)
 - **NO business logic, transformations, or orchestration** (application layer handles this)
 - **NO new global class names** in un-hashed `.scss` / `.css` files
 - **NO new unlayered author CSS** (the PostCSS plugin assigns layers; do not add side-effect stylesheets that bypass `src/`)
@@ -55,13 +55,16 @@ All existing global CSS/SCSS is assigned to `@layer legacy` at build time. New C
 
 Layer order (first loses, last wins): `@layer legacy, tokens, primitives, features;`
 
-## Dependency Rules
+## Dependency rules
 
-**Interface depends on:**
+The import table is in [`application/BOUNDARIES.md`](../application/BOUNDARIES.md#allowed-imports). For interface:
 
-- ✅ `application/` (primarily use cases - strictly no more than ONE hook per component from here)
-- ✅ `domain/` (types and schemas - can import freely)
-- ✅ React and React Router
-- ✅ Composition layer providers via context
-- ❌ Cannot import directly from `infrastructure/`
-- ❌ Cannot be imported by `domain/` or `application/`
+- ✅ Use cases, units and coordinators from `application/`. Pages call exactly one use case.
+- ✅ `domain/` types and schemas, React and React Router, and `composition/` through React context.
+- ✅ Shared prop and return types from `application/useCases/types.ts`, plus ports, utils and types from `application/`, and `@config`.
+- ❌ Queries and adapters, directly. The coaching screens that do this today are on the backlog.
+- ❌ `infrastructure/`.
+- ❌ Legacy code (`src/{components,hooks,sections,types,functions}`). The existing imports are on the backlog.
+- Nothing in `domain/` or `application/` imports interface. Types that both need move inward into application.
+
+`interface/hooks/` holds UI-only hooks. `useModal` and `useContextualMenu` are moving to `composition/context/`.

@@ -10,7 +10,7 @@ Static application bootstrap and wiring:
 
 - Combining React providers
 - Configuring global contexts (Auth, Theme, Audio, etc.)
-- **Defining provider-accessing hooks** (context access only, NO business logic) - exported for `application/coordinators/` to use
+- **Defining provider-accessing hooks** in `composition/context/` (context access only, no business logic), such as `useModal` and `useContextualMenu`. Coordinators import them.
 - Instantiating root render
 - **NO business logic, NO conditionals, NO effects** - just static composition and context access
 
@@ -68,9 +68,11 @@ composition/
 
 - ✅ `interface/` - To compose pages and components
 - ✅ React and routing libraries
-- ❌ Does not import from `domain/`, `infrastructure/`, or `application/` directly
+- ✅ Coordinator providers from `application/coordinators/` (for example `MainProvider`), and nothing else from `application/`
+- ✅ `domain/` and `@config`
+- ❌ `infrastructure/`, queries, adapters and legacy code (lint enforces this)
 
 **Composition is used by:**
 
-- ✅ `application/coordinators/` - Coordinators import provider-accessing hooks from composition (exception to dependency rule - see ARCHITECTURE.md)
+- ✅ `application/coordinators/` - Coordinators import the hooks in `composition/context/` only (the documented exception; see `application/coordinators/DECISIONS.md`). Providers and other composition code are off limits to application. The import table is in [`application/BOUNDARIES.md`](../application/BOUNDARIES.md#allowed-imports).
 - ✅ Root entry point - App bootstrap
