@@ -28,10 +28,6 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-vi.mock('@interface/pages/CombinedCustomQuiz', () => ({
-  default: () => <div data-testid="legacy-custom-quiz" />,
-}));
-
 vi.mock('@interface/components/Loading', () => ({
   Loading: ({ message }: { message: string }) => <div>{message}</div>,
 }));
@@ -69,7 +65,6 @@ describe('custom quiz page', () => {
     expect(
       screen.getAllByRole('heading', { name: 'Set up your quiz' }).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByTestId('legacy-custom-quiz')).toBeNull();
   });
 
   it('shows a loading message while the first load runs', () => {

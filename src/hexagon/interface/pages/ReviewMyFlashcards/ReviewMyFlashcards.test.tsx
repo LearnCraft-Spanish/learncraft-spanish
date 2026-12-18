@@ -28,10 +28,6 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-vi.mock('@interface/pages/ReviewMyFlashcards/ReviewMyFlashcardsV1', () => ({
-  ReviewMyFlashcardsV1: () => <div data-testid="legacy-my-flashcards" />,
-}));
-
 vi.mock('@interface/components/Loading', () => ({
   Loading: ({ message }: { message: string }) => <div>{message}</div>,
 }));
@@ -73,7 +69,6 @@ describe('review my flashcards page', () => {
     expect(
       screen.getAllByRole('heading', { name: 'Set up your quiz' }).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByTestId('legacy-my-flashcards')).toBeNull();
   });
 
   it('shows a loading message while flashcard data loads', () => {
