@@ -61,7 +61,7 @@ The import table is in [`application/BOUNDARIES.md`](../application/BOUNDARIES.m
 
 - ✅ Use cases, units and coordinators from `application/`. Pages call exactly one use case.
 - ✅ `domain/` types and schemas, React and React Router, and `composition/` through React context.
-- ✅ Shared prop and return types from `application/useCases/types.ts`.
+- ✅ Shared prop and return types from `application/useCases/types.ts`, plus ports, utils and types from `application/`, and `@config`.
 - ❌ Queries and adapters, directly. The coaching screens that do this today are on the backlog.
 - ❌ `infrastructure/`.
 - ❌ Legacy code (`src/{components,hooks,sections,types,functions}`). The existing imports are on the backlog.

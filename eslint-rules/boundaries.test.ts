@@ -233,6 +233,67 @@ describe('hexagon boundary lint', () => {
     });
   });
 
+  // Pairs written out by hand from the decisions in #476, independent of the
+  // ALLOWED_IMPORTS data above, so a mistake in that table cannot pass here.
+  describe('decided pairs', () => {
+    const MUST_FAIL: [string, string][] = [
+      ['units', 'adaptersData'],
+      ['units', 'useCases'],
+      ['units', 'interface'],
+      ['queries', 'units'],
+      ['queries', 'useCases'],
+      ['coordinators', 'units'],
+      ['coordinators', 'useCases'],
+      ['coordinators', 'interface'],
+      ['coordinators', 'composition'],
+      ['adaptersData', 'queries'],
+      ['adaptersData', 'units'],
+      ['adaptersData', 'coordinators'],
+      ['adaptersData', 'useCases'],
+      ['ports', 'infrastructure'],
+      ['ports', 'queries'],
+      ['interface', 'queries'],
+      ['interface', 'adaptersData'],
+      ['interface', 'adaptersNonData'],
+      ['interface', 'infrastructure'],
+      ['useCases', 'interface'],
+      ['units', 'interface'],
+      ['queries', 'interface'],
+      ['domain', 'units'],
+    ];
+    const MUST_PASS: [string, string][] = [
+      ['units', 'adaptersNonData'],
+      ['units', 'units'],
+      ['units', 'queries'],
+      ['units', 'coordinators'],
+      ['useCases', 'units'],
+      ['useCases', 'adaptersData'],
+      ['queries', 'adaptersData'],
+      ['coordinators', 'queries'],
+      ['coordinators', 'compositionContext'],
+      ['adaptersData', 'infrastructure'],
+      ['adaptersData', 'ports'],
+      ['ports', 'domain'],
+      ['interface', 'units'],
+      ['interface', 'coordinators'],
+      ['interface', 'useCasesRoot'],
+    ];
+
+    it.each(MUST_FAIL)('%s must not import %s', async (from, to) => {
+      const { errorLines } = await lintPlanted(PROBE_FILES[from], [
+        { to, file: TARGET_FILES[to] },
+      ]);
+      expect(errorLines.size).toBe(1);
+    });
+
+    it.each(MUST_PASS)('%s may import %s', async (from, to) => {
+      const { errorLines } = await lintPlanted(PROBE_FILES[from], [
+        { to, file: TARGET_FILES[to] },
+      ]);
+      expect(errorLines.size).toBe(0);
+    });
+  });
+
   describe('use cases', () => {
     it('may import files in their own use-case folder', async () => {
       const sibling = TARGET_FILES.useCases;

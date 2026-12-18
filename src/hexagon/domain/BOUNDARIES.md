@@ -40,5 +40,5 @@ Pure business logic and data transformations:
 
 - ✅ `@learncraft-spanish/shared` (core domain types and schemas)
 - ✅ External pure utility libraries (zod, etc.)
-- ❌ No imports from other hexagon layers, and none from `config.ts` or legacy code (lint enforces this)
+- ❌ No imports from other hexagon layers, and none from `config.ts` or legacy code (lint enforces this; domain test files may import `@testing`)
 - ✅ Can be imported by all other layers

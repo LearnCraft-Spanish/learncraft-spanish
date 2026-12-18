@@ -52,6 +52,8 @@ Every row may also import `domain/` and its own folder. A use case may import on
 
 The application layer as a whole never imports `interface/`. Types that both layers need move inward into the application layer; `EditableTableUseCaseProps` in `useCases/types.ts` is the pattern. `useCases/types.ts` may be imported by use cases and by interface.
 
+Not in the table, but encoded in the lint (confirm or change them in `eslint-rules/boundaries.js`): `utils/`, `types/` and `useCases/types.ts` may be imported from every application folder except `ports` and `adapters`; every layer except `ports` and `domain` may import `@config`; domain test files may import `@testing`.
+
 Outside application: `interface/` may use use cases, units and coordinators, and never queries or adapters (see `interface/BOUNDARIES.md`). Application code never reaches `composition/` except the coordinator exception above.
 
 ## Folder files

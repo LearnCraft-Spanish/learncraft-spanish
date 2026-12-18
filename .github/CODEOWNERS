@@ -4,3 +4,5 @@
 **/DECISIONS.md @VirtualBlakeWillis
 /documentation/adr/** @VirtualBlakeWillis
 /src/hexagon/testing/setupTests.ts @VirtualBlakeWillis
+# The lint that enforces the import rules.
+/eslint-rules/boundaries.js @VirtualBlakeWillis

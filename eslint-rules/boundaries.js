@@ -225,7 +225,7 @@ const MESSAGES = {
   interface:
     'interface must not import queries, adapters or infrastructure. Go through use cases, units or coordinators (see interface/BOUNDARIES.md).',
   infrastructure:
-    'infrastructure may import only ports and domain (see infrastructure/BOUNDARIES.md).',
+    'infrastructure may import only ports, domain and config (see infrastructure/BOUNDARIES.md).',
   compositionContext:
     'composition/context hooks may import only React and domain (see composition/BOUNDARIES.md).',
   composition:

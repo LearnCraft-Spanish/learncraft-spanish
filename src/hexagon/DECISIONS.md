@@ -26,7 +26,7 @@
 
 ## Why the import rules are a ratchet, and what they say
 
-Recorded 2026-12-16 (decided by Blake in LearnCraft-Spanish/learncraft-spanish#476; evidence in #446).
+Decided 2026-12-16, recorded 2026-12-18 (decided by Blake in LearnCraft-Spanish/learncraft-spanish#476; evidence in #446).
 
 **Context**: The boundary lint never fired. Its element patterns were folder-mode with file globs, so no file matched an element, and CI passed while the code broke the documented rules (50 violations once repaired). The BOUNDARIES files also contradicted each other and the code: units and coordinators, ports, infrastructure and hooks, and the single `application` element hid every rule inside the layer.
 
