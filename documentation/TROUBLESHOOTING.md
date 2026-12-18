@@ -32,9 +32,9 @@ You are probably still in local-shared mode: `.shared-local-mode` exists and `no
 
 A `VITE_*` key that is not on the public allowlist is set. Usually an old `.env` file (`VITE_LOCAL_DOMAIN` and `VITE_BACKEND_URL` are retired). Delete `.env`, `.env.development`, `.env.staging`, `.env.prod` and `.env.test`; env vars come from Doppler. If the key is new and safe to publish, add it to `PUBLIC_ENV_KEYS` in `vite-plugins/env-guard.js`; if it is a secret, drop the `VITE_` prefix. See [`SECRETS.md`](./SECRETS.md).
 
-### The dev server is not on port 5173
+### The dev server is on the wrong port
 
-`vite.config.ts` reads `VITE_PORT` (3000 when unset) when `VITE_ENVIRONMENT` is `development` or `staging`. Change the value in your Doppler config, or `dev_personal`. If the port is busy, Vite stops with an error naming it.
+`vite.config.ts` reads `VITE_PORT` (3000 when unset) when `VITE_ENVIRONMENT` is `development` or `staging`. Change the value in your Doppler config, or `dev_personal`. If the port is busy, Vite picks the next free one and prints it.
 
 ## Tests
 
@@ -51,8 +51,6 @@ See the `write-hexagon-test` skill and [TESTING_STANDARDS](./TESTING_STANDARDS.m
 1. **Unit tests:** CSS/SCSS is stubbed in Vitest via `stubCssPlugin` (`src/hexagon/testing/stubCssPlugin.ts`). Re-run `pnpm test:hexagon:ai` inside the sandbox; Sass should not run at all.
 2. **Dev server / production build:** Still use real `sass-embedded`. If `pnpm start` fails the same way in a sandboxed shell, re-run it outside the sandbox.
 3. If tests still show Sass errors after a pull, confirm both `vitest.config.ts` and `vitest.config-hexagon.ts` register `stubCssPlugin()` and that you are not overriding CSS handling.
-
----
 
 ### Visual gauntlet failures
 

@@ -37,12 +37,12 @@ _Lockfile handling is under review (#495), so the `install:*` and `update-shared
 
 ## Test
 
-| Script                 | What it does                                                          |
-| ---------------------- | --------------------------------------------------------------------- |
-| `pnpm test:hexagon:ai` | Hexagon tests, one run, dot reporter. Use this in agents and scripts. |
-| `pnpm test:hexagon`    | Hexagon tests in watch mode, with coverage.                           |
-| `pnpm test`            | The whole suite, once, with coverage (what CI runs).                  |
-| `pnpm mutate:hexagon`  | Stryker mutation testing. Slow and CPU-heavy; run it only on purpose. |
+| Script                 | What it does                                                            |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `pnpm test:hexagon:ai` | Hexagon tests, one run, dot reporter. Use this in agents and scripts.   |
+| `pnpm test:hexagon`    | Hexagon tests in watch mode, with coverage.                             |
+| `pnpm test`            | The whole suite, once, with coverage (CI runs this and `test:hexagon`). |
+| `pnpm mutate:hexagon`  | Stryker mutation testing. Slow and CPU-heavy; run it only on purpose.   |
 
 How to write tests: the `write-hexagon-test` skill and [TESTING_STANDARDS](./TESTING_STANDARDS.md).
 
