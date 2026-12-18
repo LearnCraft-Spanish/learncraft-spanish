@@ -43,6 +43,19 @@ The Coach responsible for a Coaching Student, their Membership, and their Weekly
 **Homework Corrector**:
 The Coach who graded an Assignment; not necessarily the student's Primary Coach.
 
+**Using as Student**:
+A Coach or Admin has chosen to use the app as a Student. Until they do, staff see their staff tools and cannot open student tools such as My Flashcards, apart from the read-only catalog tools. Only a Student whose role is `student` can be used this way, not a Limited Student.
+_Code_: `src/hexagon/application/coordinators/hooks/useUsingAsStudent.ts`, `canUseAsStudent` in `src/hexagon/domain/studentAccess.ts`
+
+**Active Student**:
+The Student whose records the app is showing: the signed-in person, unless a Coach or Admin has picked another Student. `isOwnUser` is true when the Active Student is the signed-in person.
+_Avoid_: selected student, current user
+_Code_: `src/hexagon/application/coordinators/hooks/useActiveStudent.ts`
+
+**Home View**:
+Which home screen `/` shows, worked out from the person's roles: `student`, `staffTools`, `limited` or `free`. Staff get `staffTools` until they are Using as Student, then `student`. Only the `student` view gets the student nav.
+_Code_: `resolveHomeView` in `src/hexagon/domain/studentAccess.ts`
+
 ## Curriculum
 
 **Course**:
@@ -69,6 +82,10 @@ _Note_: every Student is given a Cohort letter, but only a small fraction actual
 
 **Lesson Range**:
 A from-Lesson and to-Lesson a Student picks to narrow a quiz to recent material, such as their latest 20 Lessons.
+
+**Include Unpublished**:
+A filter setting that adds unpublished Courses and Lessons to the Course and Lesson pickers. Only Admins see the toggle, in the Flashcard Finder and Flashcard Manager filters. Without it the pickers list published Courses only.
+_Code_: `src/hexagon/application/queries/useCoursesWithLessons.ts`, `src/hexagon/interface/components/studentFlashcards/FilterSection/FilterSection.tsx`
 
 ## Examples & Vocabulary
 
@@ -257,6 +274,10 @@ _Schema_: `coach`
 A Coaching Student on the Black Friday promo list, which included six free months of Conversation Group access. The Admin Dashboard lists them with their current lesson, and an admin ticks by hand whether they have started Conversation Groups and sets the date they started. The date only applies while the box is ticked. The list is loaded once by the backend and is unrelated to Memberships.
 _Schema_: `coach`
 
+**Coach Capacity**:
+An Admin Dashboard report with one row per Coach, comparing the hours a Coach has committed with the hours they want. It is reported for two time frames, today and two weeks out. **Coaching Hours** are Private Call hours, Admin Time and weekly group sessions (each counts as one hour). **Committed Hours** are Coaching Hours plus the Coach's projects, internal time and team meeting hours. **Booked %** is Committed Hours as a share of Desired Hours, and is empty when Desired Hours is empty or 0. Admins edit the settings in the report's cells.
+_Code_: `src/hexagon/domain/functions/coachCapacity.ts`
+
 ## Tools
 
 **Flashcard Finder**:
@@ -295,3 +316,10 @@ Admin-only reports, such as Leads to Re-engage and Lapsed Long-Term Coaching Stu
 
 **Database Tables**:
 Admin-only screens for editing raw records such as Courses, Lessons, and Quiz Groups.
+
+**PMF survey**:
+A short feedback survey, offered as a popup to Students using their own account. It is not shown again within 60 days of the last contact, and otherwise appears on a one-in-30 chance each time it is checked.
+_Code_: `src/hexagon/domain/functions/canShowPMFSurvey.ts`
+
+**UI version**:
+A retired term. The student interface used to switch between a v1 and a v2 look by user. v2 is now the only UI and the switch is gone, so do not add a new one. New student styles are CSS Modules, as described in `src/hexagon/interface/styles/README.md`. No code uses the term any more.

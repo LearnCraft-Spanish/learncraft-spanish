@@ -216,7 +216,7 @@ export function AudioQuizV2({
   // step's text is Spanish (speaking) this is exactly the right sentence;
   // when it's English (listening) there is no Spanish sentence to order
   // against from this component's props, so chips fall back to the hook's
-  // given order — see the README's open-questions section.
+  // given order. Closing the gap means passing the Spanish sentence as a prop.
   const orderedVocabulary = isSpanishText
     ? orderVocabularyByAppearance(displayText, vocabulary)
     : vocabulary;
