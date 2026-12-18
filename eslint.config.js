@@ -6,6 +6,9 @@ import boundaries from 'eslint-plugin-boundaries';
 import {
   boundariesElementTypesRule,
   boundaryElements,
+  hexagonTestFiles,
+  testBoundariesElementTypesRule,
+  testBoundaryElements,
   testingImportPattern,
   testSupportFiles,
 } from './eslint-rules/boundaries.js';
@@ -94,11 +97,10 @@ export default antfu(
       'react-hooks-extra/no-unnecessary-use-prefix': 'off',
     },
   },
-  // Add our custom hexagonal testing rules
+  // no-untyped-mocks: mock files only, not test files (eslint-rules/no-untyped-mocks.js)
   {
     files: [
-      'src/hexagon/**/*.test.ts',
-      'src/hexagon/**/*.mock.ts',
+      'src/hexagon/**/*.mock.{ts,tsx}',
       'src/hexagon/**/*mock.ts',
       'src/hexagon/**/adapters/*Adapter.mock.ts',
     ],
@@ -141,6 +143,13 @@ export default antfu(
       ],
       'boundaries/element-types': boundariesElementTypesRule,
     },
+  },
+  // Test and mock files: own subject, any *.mock file and @testing only (#492).
+  {
+    files: hexagonTestFiles,
+    ignores: ['src/hexagon/testing/**'],
+    settings: { 'boundaries/elements': testBoundaryElements },
+    rules: { 'boundaries/element-types': testBoundariesElementTypesRule },
   },
   // Production code must not import the testing layer (tests and mocks may).
   {

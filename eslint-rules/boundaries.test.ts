@@ -147,6 +147,7 @@ interface Planted {
 async function lintPlanted(
   filePath: string,
   targets: { to: string; file: string }[],
+  importKeyword: 'import' | 'import type' = 'import',
 ): Promise<{ planted: Planted[]; errorLines: Map<number, string[]> }> {
   const planted = targets.map(({ to, file }, i) => ({
     line: i + 1,
@@ -154,7 +155,7 @@ async function lintPlanted(
     to,
   }));
   const code = `${planted
-    .map((p) => `import {} from '${p.specifier}'; // ${p.to}`)
+    .map((p) => `${importKeyword} {} from '${p.specifier}'; // ${p.to}`)
     .join('\n')}\n`;
   const [result] = await eslint.lintText(code, {
     filePath: path.join(ROOT, filePath),
@@ -357,6 +358,131 @@ describe('hexagon boundary lint', () => {
         expect(errorLines.size).toBe(0);
       },
     );
+  });
+
+  describe('test and mock files (#492)', () => {
+    function mockFile(dir: string): string {
+      const found = (
+        readdirSync(path.join(ROOT, dir), { recursive: true }) as string[]
+      )
+        .map((f) => path.posix.join(dir, f.split(path.sep).join('/')))
+        .find((f) => /(?:\.mock\.tsx?|mock\.ts)$/.test(f));
+      if (!found) {
+        throw new Error(`no mock file under ${dir}`);
+      }
+      return found;
+    }
+    const MOCKS = {
+      adapters: mockFile(`${HEX}/application/adapters`),
+      queries: mockFile(`${HEX}/application/queries`),
+      units: mockFile(`${HEX}/application/units`),
+      useCases: mockFile(`${HEX}/application/useCases`),
+    };
+    const unitsTest = `${HEX}/application/units/__boundaryProbe.test.ts`;
+    const unitsMock = `${HEX}/application/units/__boundaryProbe.mock.ts`;
+    const queriesTest = `${HEX}/application/queries/__boundaryProbe.test.ts`;
+    const interfaceTest = `${HEX}/interface/components/__boundaryProbe.test.tsx`;
+    const infraTest = `${HEX}/infrastructure/__boundaryProbe.test.ts`;
+
+    const clean = async (
+      file: string,
+      targets: { to: string; file: string }[],
+      kind?: 'import' | 'import type',
+    ): Promise<void> => {
+      const { errorLines } = await lintPlanted(file, targets, kind);
+      expect(errorLines.size).toBe(0);
+    };
+    const flagged = async (
+      file: string,
+      targets: { to: string; file: string }[],
+      kind?: 'import' | 'import type',
+    ): Promise<void> => {
+      const { errorLines } = await lintPlanted(file, targets, kind);
+      expect(errorLines.size).toBe(targets.length);
+    };
+
+    it.each([unitsTest, unitsMock])(
+      '%s may import its own layer, domain, ports, config, @testing and any mock file',
+      async (file) => {
+        await clean(file, [
+          { to: 'units', file: TARGET_FILES.units },
+          { to: 'domain', file: TARGET_FILES.domain },
+          { to: 'ports', file: TARGET_FILES.ports },
+          { to: 'config', file: TARGET_FILES.config },
+          { to: 'testing', file: TARGET_FILES.testing },
+          ...Object.entries(MOCKS).map(([to, f]) => ({ to, file: f })),
+        ]);
+      },
+    );
+
+    it.each([unitsTest, unitsMock, queriesTest, interfaceTest])(
+      '%s must not import real modules of another layer',
+      async (file) => {
+        const own = file.includes('/units/')
+          ? 'units'
+          : file.includes('/queries/')
+            ? 'queries'
+            : 'interface';
+        const others = ['coordinators', 'queries', 'units', 'useCases']
+          .filter((t) => t !== own)
+          .map((to) => ({ to, file: TARGET_FILES[to] }));
+        await flagged(file, others);
+      },
+    );
+
+    it('must not import legacy code', async () => {
+      await flagged(unitsTest, [{ to: 'legacy', file: TARGET_FILES.legacy }]);
+    });
+
+    it.each(['import', 'import type'] as const)(
+      'must not use `%s` to reach infrastructure from a non-infrastructure test',
+      async (kind) => {
+        await flagged(
+          unitsTest,
+          [{ to: 'infrastructure', file: TARGET_FILES.infrastructure }],
+          kind,
+        );
+        await flagged(
+          unitsMock,
+          [{ to: 'infrastructure', file: TARGET_FILES.infrastructure }],
+          kind,
+        );
+      },
+    );
+
+    it('allows `import type` of other layers (types erase at build time)', async () => {
+      await clean(
+        unitsTest,
+        [
+          { to: 'queries', file: TARGET_FILES.queries },
+          { to: 'useCases', file: TARGET_FILES.useCases },
+          { to: 'interface', file: TARGET_FILES.interface },
+        ],
+        'import type',
+      );
+    });
+
+    it("lets infrastructure's own tests import infrastructure", async () => {
+      await clean(infraTest, [
+        { to: 'infrastructure', file: TARGET_FILES.infrastructure },
+      ]);
+    });
+
+    it('limits a use-case test to its own use-case folder', async () => {
+      const own = TARGET_FILES.useCases.replace(
+        /[^/]+$/,
+        '__boundaryProbe.test.ts',
+      );
+      await clean(own, [{ to: 'useCases', file: TARGET_FILES.useCases }]);
+      await flagged(own, [{ to: 'useCases', file: OTHER_USE_CASE_FILE }]);
+    });
+
+    it('leaves production files under the old table', async () => {
+      // A production unit may still import a query; only tests are narrowed.
+      await clean(`${HEX}/application/units/__boundaryProbe.ts`, [
+        { to: 'queries', file: TARGET_FILES.queries },
+      ]);
+    });
   });
 
   it('still bans relative imports in the hexagon', async () => {

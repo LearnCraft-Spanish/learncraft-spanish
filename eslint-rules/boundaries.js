@@ -298,3 +298,125 @@ export const testSupportFiles = [
   '**/*.spec.{ts,tsx}',
   `${HEX}/testing/**`,
 ];
+
+// ---------------------------------------------------------------------------
+// Test and mock files
+// ---------------------------------------------------------------------------
+//
+// Decided 2026-12-18 (#492). A test or mock file may import:
+//   - its subject, approximated as any real module in its own element type
+//     (its own layer folder; for use cases, its own use-case folder);
+//   - domain, config and ports (types and pure code; see SHARED_CONTRACTS);
+//   - any `import type`, except of infrastructure (types erase at build time);
+//   - the `*.mock` files of any layer;
+//   - `@testing`.
+// It must not import real modules of another layer, and never infrastructure
+// unless it is itself infrastructure's own test or mock.
+//
+// The element list for test files adds a `<type>Mock` twin of every element
+// type, matching only mock files (`*.mock.ts(x)`, `*mock.ts`), placed before
+// the real elements so a mock file is told apart from real code.
+
+/** The mock-file twin of an element pattern, or null when it has none. */
+function mockPattern(pattern) {
+  if (pattern.endsWith('/**')) return `${pattern}/*mock.{ts,tsx}`;
+  if (pattern.endsWith('*')) return `${pattern}mock.{ts,tsx}`;
+  return null;
+}
+
+const MOCK_TWINS = boundaryElements
+  .filter((e) => !['testing', 'config', 'legacy'].includes(e.type))
+  .map((e) => {
+    const patterns = [e.pattern].flat().map(mockPattern);
+    if (patterns.includes(null)) return null;
+    return { ...e, type: `${e.type}Mock`, pattern: patterns };
+  })
+  .filter(Boolean);
+
+const MOCK_TYPES = MOCK_TWINS.map((e) => e.type);
+
+export const testBoundaryElements = [
+  boundaryElements[0], // testing (the `@testing` layer, always allowed)
+  ...MOCK_TWINS,
+  ...boundaryElements.slice(1),
+];
+
+/**
+ * Real modules any test or mock file may import besides its own layer: domain
+ * (types, schemas, pure functions, used to build test data), config, and the
+ * ports (the contracts adapter mocks implement). Imports of these point
+ * inward, so they hide no behaviour the test should be mocking.
+ */
+const SHARED_CONTRACTS = ['domain', 'config', 'ports'];
+
+const TEST_ALL_TYPES = testBoundaryElements.map((e) => e.type);
+
+const TEST_MESSAGE =
+  'test and mock files may import their subject (the same layer folder), any `*.mock` file and @testing, not other real modules across layers, and never infrastructure outside its own tests (see testing/BOUNDARIES.md).';
+
+const testRules = HEXAGON_TYPES.filter(
+  (t) => !['testing', 'config'].includes(t),
+).map((from) => {
+  const allowed = new Set([
+    'testing',
+    ...SHARED_CONTRACTS,
+    ...MOCK_TYPES,
+    from,
+  ]);
+  // Use cases: own folder only, expressed by the allow rules below.
+  if (USE_CASES.includes(from)) allowed.delete(from);
+  const fromTypes = [from, `${from}Mock`].filter((t) =>
+    TEST_ALL_TYPES.includes(t),
+  );
+  return {
+    from: fromTypes,
+    disallow: TEST_ALL_TYPES.filter((t) => !allowed.has(t)),
+    // `import type` is not restricted: it erases at build time and couples
+    // nothing at run time. Infrastructure is the exception, below.
+    importKind: 'value',
+    message: TEST_MESSAGE,
+  };
+});
+
+// Infrastructure is off limits in every form, even as a type, except in
+// infrastructure's own tests and mocks.
+testRules.push({
+  from: [...HEXAGON_TYPES, ...MOCK_TYPES].filter(
+    (t) => t !== 'infrastructure' && t !== 'infrastructureMock',
+  ),
+  disallow: ['infrastructure'],
+  message:
+    "only infrastructure's own tests and mocks may import infrastructure (see testing/BOUNDARIES.md).",
+});
+
+testRules.push(
+  {
+    from: [
+      ['useCases', { useCase: '*' }],
+      ['useCasesMock', { useCase: '*' }],
+    ],
+    // eslint-disable-next-line no-template-curly-in-string -- plugin template
+    allow: [['useCases', { useCase: '${from.useCase}' }]],
+  },
+  {
+    from: ['useCasesRoot', 'useCasesRootMock'],
+    allow: ['useCasesRoot'],
+  },
+  {
+    from: [...HEXAGON_TYPES, ...MOCK_TYPES],
+    disallow: ['legacy'],
+    message:
+      'the hexagon must not import legacy code (src/{components,hooks,sections,types,functions}). Move what you need into the hexagon.',
+  },
+);
+
+export const testBoundariesElementTypesRule = [
+  'error',
+  { default: 'allow', rules: testRules },
+];
+
+/** Test and mock files inside the hexagon, outside the testing layer itself. */
+export const hexagonTestFiles = [
+  `${HEX}/**/*.{test,spec}.{ts,tsx}`,
+  `${HEX}/**/*mock.{ts,tsx}`,
+];

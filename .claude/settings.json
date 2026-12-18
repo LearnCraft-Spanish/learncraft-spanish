@@ -14,6 +14,15 @@
     ]
   },
   "permissions": {
+    "deny": [
+      "Bash(pnpm mutate*)",
+      "Bash(pnpm run mutate*)",
+      "Bash(npx stryker*)",
+      "Bash(npx @stryker-mutator/*)",
+      "Bash(pnpm exec stryker*)",
+      "Bash(pnpm stryker*)",
+      "Bash(pnpm dlx stryker*)"
+    ],
     "ask": [
       "Bash(doppler secrets:*)",
       "Bash(doppler secrets get:*)",
