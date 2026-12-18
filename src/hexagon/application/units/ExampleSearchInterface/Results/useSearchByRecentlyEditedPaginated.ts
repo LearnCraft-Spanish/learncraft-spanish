@@ -1,3 +1,5 @@
+import type { QueryPaginationState } from '@application/units/Pagination/useQueryPagination';
+import type { ExampleTechnical } from '@learncraft-spanish/shared';
 import { useExamplesByRecentlyModified } from '@application/queries/ExampleQueries/useExamplesByRecentlyModified';
 import { useQueryPagination } from '@application/units/Pagination/useQueryPagination';
 import { useCallback, useState } from 'react';
@@ -9,9 +11,16 @@ export interface UseSearchByRecentlyEditedPaginatedParams {
   vocabularyComplete?: boolean;
 }
 
+export interface UseSearchByRecentlyEditedPaginatedResult {
+  examples: ExampleTechnical[];
+  isLoading: boolean;
+  error: Error | null;
+  paginationState: QueryPaginationState;
+}
+
 export function useSearchByRecentlyEditedPaginated({
   vocabularyComplete,
-}: UseSearchByRecentlyEditedPaginatedParams = {}) {
+}: UseSearchByRecentlyEditedPaginatedParams = {}): UseSearchByRecentlyEditedPaginatedResult {
   const [queryPage, setQueryPage] = useState(1);
 
   const changeQueryPage = useCallback((page: number) => {

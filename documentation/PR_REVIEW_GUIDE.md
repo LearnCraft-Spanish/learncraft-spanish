@@ -75,7 +75,7 @@ See [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md) for full conventions.
 ### 3.2 TypeScript
 
 - [ ] No `any` types (each must be justified or removed)
-- [ ] All hooks have explicit return types (no inference, no `ReturnType<>`)
+- [ ] Hooks have explicit return types (enforced by `pnpm lint`)
 - [ ] No `@ts-ignore`
 - [ ] Proper null handling with optional chaining
 

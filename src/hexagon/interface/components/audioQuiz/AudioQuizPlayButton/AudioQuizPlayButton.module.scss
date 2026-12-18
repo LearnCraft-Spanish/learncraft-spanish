@@ -18,9 +18,9 @@
 
   /* Force Tabler stroke to Celestial Blue — inherit alone can wash out at 2×. */
   svg {
-    color: var(--lcs-color-action) !important;
-    stroke: var(--lcs-color-action) !important;
-    fill: none !important;
+    color: var(--lcs-color-action);
+    stroke: var(--lcs-color-action);
+    fill: none;
   }
 }
 

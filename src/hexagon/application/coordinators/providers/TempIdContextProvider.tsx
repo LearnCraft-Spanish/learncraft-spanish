@@ -6,7 +6,7 @@ export default function TempIdContextProvider({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}): React.JSX.Element {
   // Arbitrary number to start at, avoids zero
   const START_NUMBER = -5;
   const lastTempIdRef = useRef<number>(START_NUMBER);

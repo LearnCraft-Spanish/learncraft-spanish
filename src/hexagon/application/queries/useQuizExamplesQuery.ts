@@ -1,5 +1,13 @@
+import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
 import { useOfficialQuizAdapter } from '@application/adapters/officialQuizAdapter';
 import { useQuery } from '@tanstack/react-query';
+
+export interface UseQuizExamplesQueryResult {
+  quizExamples: ExampleWithVocabulary[] | undefined;
+  isLoading: boolean;
+  isFetching: boolean;
+  error: Error | null;
+}
 
 export function useQuizExamplesQuery({
   courseCode,
@@ -9,7 +17,7 @@ export function useQuizExamplesQuery({
   courseCode: string;
   quizNumber: number;
   ignoreCache?: boolean;
-}) {
+}): UseQuizExamplesQueryResult {
   const { getOfficialQuizExamples } = useOfficialQuizAdapter();
   const quizExamplesQuery = useQuery({
     queryKey: ['quizExamples', courseCode, quizNumber],

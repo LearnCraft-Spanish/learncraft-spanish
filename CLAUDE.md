@@ -6,7 +6,7 @@ Instructions for AI agents working in this repository, the frontend: the web app
 
 - **`BOUNDARIES.md` files are the authority on architecture.** `pnpm lint` enforces the import rules between layers, and a new violation fails CI; the `BOUNDARIES.md` of each layer you touch explains the rules and the reasons. Violations that already existed are recorded in `eslint-suppressions.json`: do not add to it, and run `pnpm lint:prune` after you fix some. Only the codebase owner edits `BOUNDARIES.md`, `DECISIONS.md` and ADRs.
 - **Dependencies flow inward only**: Domain → Application → Infrastructure/Interface → Composition. This keeps business rules independent of the UI and the API.
-- **Hooks have explicit return types** (no inference, no `typeof`, no `ReturnType<>`), so a hook's contract reads from its signature.
+- **Hooks have explicit return types**, so a hook's contract reads from its signature. `pnpm lint` enforces it (`@typescript-eslint/explicit-function-return-type` in `application/`), and `pnpm lint:styles` bans `!important`.
 - **One use case per page.** An interface page calls exactly one use case hook, so each page has one place that composes its data.
 - **New code goes in `src/hexagon/`.** Do not extend the legacy code outside it.
 - **Every PR description starts with a `Tickets:` line**, such as `Tickets: #123, LearnCraft-Spanish/lcs-ops#2`. The AI Review check reads those tickets to judge the PR. See [PR_STANDARDS](./documentation/PR_STANDARDS.md#tickets-line-and-ai-review).
@@ -18,6 +18,7 @@ Instructions for AI agents working in this repository, the frontend: the web app
 - Work in a git worktree (`.claude/worktrees/`), not in the shared checkout.
 - Tickets usually come from the `lcs-ops` hub, as sub-issues here. Read the ticket's acceptance criteria before you start.
 - In cloud sessions `gh issue` and `gh pr` fail, because the GitHub proxy blocks GraphQL. Use `gh api` (REST) with the full repo path; [issue-tracker.md](./documentation/agents/issue-tracker.md) has the commands.
+- `.claude/settings.json` makes agents ask before commands that print secrets (`doppler secrets`, `printenv`, `env`), so a secret never lands in a transcript unseen.
 - `pnpm start` loads env vars with `doppler run`, which needs network access and the Doppler CLI. Cloud sessions have no Doppler: `.claude/hooks/cloud-install.sh` installs dependencies there (it needs `GH_PACKAGE_KEY`), and the app runs with placeholder values, as below.
 
 ```bash

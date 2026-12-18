@@ -1,13 +1,22 @@
+import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
 import { useOfficialQuizzesQuery } from '@application/queries/useOfficialQuizzesQuery';
 import { useQuizExamplesQuery } from '@application/queries/useQuizExamplesQuery';
 import { useMemo } from 'react';
+export interface UseOfficialQuizResult {
+  quizExamples: ExampleWithVocabulary[] | undefined;
+  isLoading: boolean;
+  error: Error | null;
+  quizTitle: string | undefined;
+  officialQuizId: number | undefined;
+}
+
 export function useOfficialQuiz({
   courseCode,
   quizNumber,
 }: {
   courseCode: string;
   quizNumber: number;
-}) {
+}): UseOfficialQuizResult {
   const { quizGroups } = useOfficialQuizzesQuery();
   const { quizExamples, isLoading, error } = useQuizExamplesQuery({
     courseCode,

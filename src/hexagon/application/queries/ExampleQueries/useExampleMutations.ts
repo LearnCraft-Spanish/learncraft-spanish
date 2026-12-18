@@ -1,9 +1,29 @@
+import type {
+  CreateExamplesCommand,
+  UpdateExamplesCommand,
+} from '@learncraft-spanish/shared';
 import type { ExampleWithVocabulary } from '@learncraft-spanish/shared/dist/domain/example/core-types';
 import { useExampleAdapter } from '@application/adapters/exampleAdapter';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 
-export const useExampleMutations = () => {
+export interface UseExampleMutationsResult {
+  createExamples: (
+    exampleCreates: CreateExamplesCommand,
+  ) => Promise<ExampleWithVocabulary[]>;
+  examplesCreating: boolean;
+  examplesCreatingError: Error | null;
+  updateExamples: (
+    exampleEdits: UpdateExamplesCommand,
+  ) => Promise<ExampleWithVocabulary[]>;
+  examplesUpdating: boolean;
+  examplesUpdatingError: Error | null;
+  deleteExamples: (exampleIds: number[]) => Promise<number[]>;
+  examplesDeleting: boolean;
+  examplesDeletingError: Error | null;
+}
+
+export const useExampleMutations = (): UseExampleMutationsResult => {
   const queryClient = useQueryClient();
   const { createExamples, updateExamples, deleteExamples } =
     useExampleAdapter();
