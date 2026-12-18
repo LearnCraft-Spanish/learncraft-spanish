@@ -19,20 +19,15 @@ Instructions for AI agents working in this repository, the frontend: the web app
 - Tickets usually come from the `lcs-ops` hub, as sub-issues here. Read the ticket's acceptance criteria before you start.
 - In cloud sessions `gh issue` and `gh pr` fail, because the GitHub proxy blocks GraphQL. Use `gh api` (REST) with the full repo path; [issue-tracker.md](./documentation/agents/issue-tracker.md) has the commands.
 - `.claude/settings.json` makes agents ask before commands that print secrets (`doppler secrets`, `printenv`, `env`), so a secret never lands in a transcript unseen.
-- `pnpm start` loads env vars with `doppler run`, which needs network access and the Doppler CLI. Cloud sessions have no Doppler: `.claude/hooks/cloud-install.sh` installs dependencies there (it needs `GH_PACKAGE_KEY`), and the app runs with placeholder values, as below.
+- `pnpm start` loads env vars with `doppler run`, which needs network access and the Doppler CLI. Cloud sessions have no Doppler: `.claude/hooks/cloud-install.sh` installs dependencies there (it needs `GH_PACKAGE_KEY`), and the app runs with placeholder values.
 
 ```bash
 pnpm validate:ai          # lint + format + typecheck; run before pushing
 pnpm test:hexagon:ai      # hexagon tests, once, mocked; no backend needed
 pnpm build
-
-# Run the app without Doppler (renders the logged-out screen only):
-export VITE_API_AUDIENCE=https://api.learncraftspanish.com VITE_AUTH0_DOMAIN=dev-placeholder.us.auth0.com \
-  VITE_AUTH0_CLIENTID=placeholderClientId VITE_BACKEND_DOMAIN=http://localhost:3000/ VITE_ENVIRONMENT=development VITE_PORT=5173
-pnpm exec vite --host 0.0.0.0 --port 5173
 ```
 
-All scripts are in [SCRIPTS](./documentation/SCRIPTS.md).
+Cloud sessions have no Doppler; the placeholder env block that runs the app without it is in [SECRETS](./documentation/SECRETS.md#run-without-doppler). All scripts are in [SCRIPTS](./documentation/SCRIPTS.md).
 
 ## Read this when
 

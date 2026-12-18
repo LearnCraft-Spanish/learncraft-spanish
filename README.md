@@ -19,11 +19,11 @@ git clone <repository-url>
 cd learncraft-spanish
 doppler login && doppler setup # env vars come from Doppler; see documentation/SECRETS.md
 pnpm setup:npm-auth            # GitHub Packages token into ~/.npmrc
-pnpm install:local
-pnpm start                     # http://localhost:5173
+pnpm install:ci
+pnpm start                     # port from VITE_PORT
 ```
 
-**Prerequisites**: Node.js >= 24, pnpm >= 7, Git, Doppler CLI.
+**Prerequisites**: Node.js 24.x (`.nvmrc`), pnpm 11.x (from `packageManager`, via `corepack enable`), Git, Doppler CLI. `engineStrict` is on, so other versions fail the install.
 
 ---
 

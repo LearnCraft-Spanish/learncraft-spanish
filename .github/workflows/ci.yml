@@ -2,8 +2,8 @@
 name: Continuous Integration
 
 on:
-  # master branch will not accept if any failed
-  # development branch will accept regardless of the status of the jobs
+  # Targets: staging (where PRs go), main (releases) and development (kept
+  # "just in case", not in use). All three run the same jobs and checks.
   # pull_request: validate PR branch before merge (required for PR checks).
   # push: validate when commits land on protected branches (merge + direct push).
   # Omit pull_request "closed" so merge does not double-run with push to the same branch.
