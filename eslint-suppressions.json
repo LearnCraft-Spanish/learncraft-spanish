@@ -309,31 +309,6 @@
       "count": 1
     }
   },
-  "src/hexagon/interface/components/Nav/Nav.test.tsx": {
-    "boundaries/element-types": {
-      "count": 1
-    }
-  },
-  "src/hexagon/interface/components/Quizzing/general/FlashcardDisplay/FlashcardDisplay.tsx": {
-    "boundaries/element-types": {
-      "count": 1
-    }
-  },
-  "src/hexagon/interface/components/Tables/ExampleTable.tsx": {
-    "boundaries/element-types": {
-      "count": 1
-    }
-  },
-  "src/hexagon/interface/components/Tables/units/CopyAllExamplesToClipboard.test.tsx": {
-    "boundaries/element-types": {
-      "count": 2
-    }
-  },
-  "src/hexagon/interface/components/Tables/units/CopyAllExamplesToClipboard.tsx": {
-    "boundaries/element-types": {
-      "count": 2
-    }
-  },
   "src/hexagon/interface/components/Tables/units/functions.ts": {
     "boundaries/element-types": {
       "count": 1
@@ -375,11 +350,6 @@
     }
   },
   "src/hexagon/interface/pages/FlashcardFinder/FlashcardFinderV2.tsx": {
-    "boundaries/element-types": {
-      "count": 1
-    }
-  },
-  "src/hexagon/interface/pages/ReviewMyFlashcards/ReviewMyFlashcardsV1.test.tsx": {
     "boundaries/element-types": {
       "count": 1
     }

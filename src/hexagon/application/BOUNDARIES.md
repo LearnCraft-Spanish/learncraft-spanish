@@ -40,15 +40,15 @@ This is the one table of import rules for the application layer. The folder `BOU
 
 Every row may also import `domain/` and its own folder. A use case may import only files in its **own** use-case folder (`useCases/ExampleSearch/` may import `useCases/ExampleSearch/`, not `useCases/TextQuiz/`).
 
-| From             | May import                                                                                              | May not import                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `useCases`       | units, coordinators, queries, adapters                                                                  | another use case                                                                   |
-| `units`          | units, queries, coordinators, and the non-data adapters (auth, localStorage, audio, errorReporting)     | data adapters (vocabulary, quiz, and so on): go through a query instead. Use cases |
-| `queries`        | adapters, coordinators                                                                                  | units, use cases                                                                   |
-| `coordinators`   | queries, adapters, `composition/context/` (the existing exception, see the coordinators `DECISIONS.md`) | units, use cases, interface                                                        |
-| `adapters`       | ports, infrastructure                                                                                   | everything else in application                                                     |
-| `ports`          | domain, `@learncraft-spanish/shared`                                                                    | other application folders, infrastructure                                          |
-| `utils`, `types` | domain, each other                                                                                      | the other application folders                                                      |
+| From             | May import                                                                                                  | May not import                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `useCases`       | units, coordinators, queries, adapters                                                                      | another use case                                                                   |
+| `units`          | units, queries, coordinators, and the non-data adapters (auth, localStorage, cookie, audio, errorReporting) | data adapters (vocabulary, quiz, and so on): go through a query instead. Use cases |
+| `queries`        | adapters, coordinators                                                                                      | units, use cases                                                                   |
+| `coordinators`   | queries, adapters, `composition/context/` (the existing exception, see the coordinators `DECISIONS.md`)     | units, use cases, interface                                                        |
+| `adapters`       | ports, infrastructure                                                                                       | everything else in application                                                     |
+| `ports`          | domain, `@learncraft-spanish/shared`                                                                        | other application folders, infrastructure                                          |
+| `utils`, `types` | domain, each other                                                                                          | the other application folders                                                      |
 
 The application layer as a whole never imports `interface/`. Types that both layers need move inward into the application layer; `EditableTableUseCaseProps` in `useCases/types.ts` is the pattern. `useCases/types.ts` may be imported by use cases and by interface.
 

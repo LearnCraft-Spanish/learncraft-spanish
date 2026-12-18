@@ -49,7 +49,7 @@ function firstFile(
 }
 
 const NON_DATA_ADAPTER =
-  /\/(?:auth|localStorage|audio|errorReporting)Adapter\.tsx?$/;
+  /\/(?:auth|localStorage|cookie|audio|errorReporting)Adapter\.tsx?$/;
 
 /** A real file for each element type (the thing a planted import points at). */
 const TARGET_FILES: Record<string, string> = {
@@ -260,6 +260,11 @@ describe('hexagon boundary lint', () => {
       ['units', 'interface'],
       ['queries', 'interface'],
       ['domain', 'units'],
+      ['composition', 'units'],
+      ['composition', 'useCases'],
+      ['composition', 'queries'],
+      ['composition', 'adaptersData'],
+      ['composition', 'infrastructure'],
     ];
     const MUST_PASS: [string, string][] = [
       ['units', 'adaptersNonData'],
@@ -277,6 +282,8 @@ describe('hexagon boundary lint', () => {
       ['interface', 'units'],
       ['interface', 'coordinators'],
       ['interface', 'useCasesRoot'],
+      ['composition', 'coordinators'],
+      ['composition', 'interface'],
     ];
 
     it.each(MUST_FAIL)('%s must not import %s', async (from, to) => {

@@ -12,6 +12,6 @@
 
 **Context**: Something needs to wire together providers, the root render, and route-level composition. This wiring doesn't belong in any business layer.
 
-**Decision**: Composition is the entry point that assembles the root application. It composes providers and exports provider-accessing hooks. It imports from `interface/` (to compose pages) and from React/routing libraries. It does not import from `domain/`, `infrastructure/`, or `application/`.
+**Decision**: Composition is the entry point that assembles the root application. It composes providers and exports provider-accessing hooks. It imports from `interface/` (to compose pages) and from React/routing libraries. It may import coordinator providers from `application/coordinators/` (for example `MainProvider`) and nothing else from `application/`. It does not import `infrastructure/`, queries, adapters or legacy code.
 
 **Consequences**: Composition is static — no business logic, no conditionals, no effects. If dynamic behavior is needed, it belongs in a coordinator or use case, not here.

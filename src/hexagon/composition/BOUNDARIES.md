@@ -68,9 +68,9 @@ composition/
 
 - ✅ `interface/` - To compose pages and components
 - ✅ React and routing libraries
-- ✅ `application/coordinators/` (`MainProvider`), units, use cases, `domain/`, `@config`, and the helper folders, as the lint allows
+- ✅ Coordinator providers from `application/coordinators/` (for example `MainProvider`), and nothing else from `application/`
+- ✅ `domain/` and `@config`
 - ❌ `infrastructure/`, queries, adapters and legacy code (lint enforces this)
-- Open question for the owner: `composition/DECISIONS.md` still says composition does not import application, but `Providers.tsx` imports `MainProvider`
 
 **Composition is used by:**
 

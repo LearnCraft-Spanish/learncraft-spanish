@@ -36,4 +36,4 @@ Reusable, focused functionality:
 
 See the [allowed-imports table](../BOUNDARIES.md#allowed-imports) in `application/BOUNDARIES.md`; the lint enforces it.
 
-In short: a unit may import other units, queries, coordinators and the non-data adapters (auth, localStorage, audio, errorReporting). It goes through a query for anything from a data adapter, and never imports a use case.
+In short: a unit may import other units, queries, coordinators and the non-data adapters (auth, localStorage, cookie, audio, errorReporting). It goes through a query for anything from a data adapter, and never imports a use case.

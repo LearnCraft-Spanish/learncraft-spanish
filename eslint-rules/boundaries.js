@@ -41,7 +41,7 @@ export const boundaryElements = [
   {
     type: 'adaptersNonData',
     mode: 'full',
-    pattern: `${APP}/adapters/@(auth|localStorage|audio|errorReporting)Adapter*`,
+    pattern: `${APP}/adapters/@(auth|localStorage|cookie|audio|errorReporting)Adapter*`,
   },
   { type: 'adaptersData', mode: 'full', pattern: `${APP}/adapters/**` },
 
@@ -190,11 +190,6 @@ export const ALLOWED_IMPORTS = {
     'compositionContext',
     'interface',
     'coordinators',
-    'units',
-    ...USE_CASES,
-    'useCaseTypes',
-    'utils',
-    'types',
   ],
 };
 ALLOWED_IMPORTS.useCasesRoot = ALLOWED_IMPORTS.useCases;
@@ -229,7 +224,7 @@ const MESSAGES = {
   compositionContext:
     'composition/context hooks may import only React and domain (see composition/BOUNDARIES.md).',
   composition:
-    'composition must not import infrastructure, queries or adapters (see composition/BOUNDARIES.md).',
+    'composition may import interface, coordinator providers, domain and config only, not infrastructure, queries, adapters or legacy (see composition/BOUNDARIES.md).',
 };
 
 // Per-type adjustments that are not a plain allow-list.
