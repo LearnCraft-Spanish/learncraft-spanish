@@ -1,6 +1,5 @@
 import type { JSX } from 'react';
 import { useOfficialQuizPage } from '@application/useCases/useOfficialQuizPage/useOfficialQuizPage';
-import { useStudentUiVersion } from '@application/useCases/useStudentUiVersion';
 import { PageShell } from '@interface/components/general/PageShell/PageShell';
 import { Loading } from '@interface/components/Loading';
 import { RegularTextQuiz } from '@interface/components/Quizzing/TextQuiz';
@@ -8,17 +7,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import NotFoundPage from 'src/NotFoundPage';
 
 /**
- * Gating lives here (same pattern as `RegularTextQuiz` / setup routes) so the
- * data hook stays alone on the content branch. V2 covers the fetch with
- * `PageShell` so the legacy paper texture does not flash after leaving the
- * setup menu.
+ * The fetch states sit inside `PageShell` so the legacy paper texture does
+ * not flash after leaving the setup menu.
  */
 export function OfficialQuiz(): JSX.Element {
-  const { version } = useStudentUiVersion();
-  return <OfficialQuizContent v2={version === 'v2'} />;
-}
-
-function OfficialQuizContent({ v2 }: { v2: boolean }): JSX.Element {
   const location = useLocation();
 
   // ["", "officialquizzes", "courseCode", "quizNumber"]
@@ -36,8 +28,11 @@ function OfficialQuizContent({ v2 }: { v2: boolean }): JSX.Element {
   const navigate = useNavigate();
 
   if (isLoading) {
-    const loading = <Loading message="Loading Quiz..." />;
-    return v2 ? <PageShell>{loading}</PageShell> : loading;
+    return (
+      <PageShell>
+        <Loading message="Loading Quiz..." />
+      </PageShell>
+    );
   }
 
   if (error) {
@@ -47,8 +42,11 @@ function OfficialQuizContent({ v2 }: { v2: boolean }): JSX.Element {
       return <NotFoundPage />;
     }
     console.error(error);
-    const message = <h2 className="error">Error Loading Official Quiz</h2>;
-    return v2 ? <PageShell>{message}</PageShell> : message;
+    return (
+      <PageShell>
+        <h2 className="error">Error Loading Official Quiz</h2>
+      </PageShell>
+    );
   }
 
   if (quizExamples) {
@@ -65,6 +63,9 @@ function OfficialQuizContent({ v2 }: { v2: boolean }): JSX.Element {
     );
   }
 
-  const empty = <div>Error Loading Official Quiz</div>;
-  return v2 ? <PageShell>{empty}</PageShell> : empty;
+  return (
+    <PageShell>
+      <div>Error Loading Official Quiz</div>
+    </PageShell>
+  );
 }

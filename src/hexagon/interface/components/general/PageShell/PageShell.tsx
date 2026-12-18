@@ -13,9 +13,8 @@ interface PageShellProps {
 }
 
 /**
- * Outermost element of a v2 surface. `UiScope` is `display: contents` and
- * cannot paint, so this is what establishes the page background, the centered
- * measure, and the v2 font.
+ * Outermost element of a student surface. It establishes the page background,
+ * the centered measure, and the v2 font.
  */
 export function PageShell({
   children,

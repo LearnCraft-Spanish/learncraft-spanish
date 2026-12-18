@@ -3,7 +3,6 @@ import { useFlushFlashcardUpdatesOnLoad } from '@application/units/flushFlashcar
 import { useFlushQuizSessionsOnLoad } from '@application/units/quizSession/useFlushQuizSessionsOnLoad';
 import { AppHeader } from '@interface/components/AppHeader';
 import { PrimaryNav } from '@interface/components/AppHeader/PrimaryNav';
-import { UiScope } from '@interface/components/general/UiScope/UiScope';
 import { LoadingScreen } from '@interface/components/Loading';
 import { LoggedOut } from '@interface/components/LoggedOut';
 import { PageTransition } from '@interface/components/PageTransition/PageTransition';
@@ -43,9 +42,7 @@ export const App: React.FC = () => {
             <AppRoutes />
           </PageTransition>
         ) : (
-          <UiScope>
-            <LoggedOut onLogIn={login} />
-          </UiScope>
+          <LoggedOut onLogIn={login} />
         )}
       </div>
 

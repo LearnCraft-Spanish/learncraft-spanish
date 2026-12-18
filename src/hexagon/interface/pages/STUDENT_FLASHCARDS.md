@@ -2,7 +2,7 @@
 
 Architecture note for the first student redesign phase: **Flashcard Manager** and **Flashcard Finder**. Visual design comes later. This file is the nearby-docs source of truth for how to start that work without contaminating other surfaces.
 
-Related: [`interface/styles/README.md`](../styles/README.md) (cascade layers, tokens, `UiScope`), [`interface/DECISIONS.md`](../DECISIONS.md), [`interface/BOUNDARIES.md`](../BOUNDARIES.md).
+Related: [`interface/styles/README.md`](../styles/README.md) (cascade layers, tokens), [`interface/DECISIONS.md`](../DECISIONS.md), [`interface/BOUNDARIES.md`](../BOUNDARIES.md).
 
 ---
 
@@ -67,7 +67,7 @@ flowchart TB
 
 **Treat Manager and Finder as one redesign surface.** Students move between them (`Find More Matching Flashcards`, `Use these filters on my flashcards` via `?enableFiltering=true`). They share filter chrome and list-item chrome.
 
-**v2 vs v1 is per-user, not per-surface.** v2 is now rolled out to every visitor, so everyone gets v2 on every student surface; the v1 branches remain until they are deleted. The two pages remain one redesign _surface_ — they share the same primitives and the same filter coordinator.
+**v2 is the only UI** (the v1 branches have been deleted). The two pages remain one redesign _surface_ — they share the same primitives and the same filter coordinator.
 
 Do not wrap Custom Quiz or Review My Flashcards under a separate version gate; they follow the same per-user rule.
 
@@ -115,7 +115,7 @@ CSS foundation (already shipped). See [`styles/README.md`](../styles/README.md).
 
 - Layers: `legacy` < `tokens` < `primitives` < `features`
 - New student UI: CSS Modules + tokens (`var(--color-*)`, `var(--space-*)`, …)
-- Opt-in: [`useStudentUiVersion`](../../application/useCases/useStudentUiVersion.ts) + [`UiScope`](../components/general/UiScope/UiScope.tsx) (`display: contents`, `data-ui="v1"` or `data-ui="v2"`)
+- v2 is the only UI; there is no version switch or `UiScope` wrapper.
 - Do not edit `App.css` or shared global classes for a single surface ([`DECISIONS.md`](../DECISIONS.md))
 
 **Unsafe to restyle in place** (other live surfaces depend on the same global classes):
@@ -140,7 +140,7 @@ Dead leftover: [`Filters/FlashcardFinder.scss`](../components/Filters/FlashcardF
 
 Follow the CSS README recipe, scoped to this surface:
 
-1. Wrap **both** route elements in [`AppRoutes.tsx`](../../../routes/AppRoutes.tsx) with `<UiScope>`.
+1. (Historical: routes were once wrapped in `UiScope`; it no longer exists.)
 2. Do **not** restyle existing FilterPanel / ExampleListItem / App.css. Build new feature CSS Modules that only mount under these pages.
 3. Keep [`useFlashcardFinder`](../../application/useCases/useFlashcardFinder/useFlashcardFinder.ts) and [`useFlashcardManager`](../../application/useCases/useFlashcardManager/useFlashcardManager.ts). This is an interface redesign, not new application behavior.
 4. New v2 filter section is **presentational**: props from the page use case (Finder already has the data; Manager should expose the same filter fields when the toggle is on). Old `FilterPanel` stays for quiz/review.
@@ -161,7 +161,7 @@ interface/pages/FlashcardManager/
   FlashcardManager.module.scss
 ```
 
-Promote to [`interface/components/general/`](../components/general/) (`@layer primitives`) only when a control is truly generic. Today the only redesign primitives are [`Button`](../components/general/Buttons/Button/Button.tsx) and [`UiScope`](../components/general/UiScope/UiScope.tsx). Pagination, ToggleSwitch, TagFilter, LessonRangeSelector, and FilterPanel are still global SCSS in `@layer legacy`. Do not convert those in a big bang; that would restyle quiz and admin. Version them as primitives when this surface needs a v2 look, used only from the new feature components.
+Promote to [`interface/components/general/`](../components/general/) (`@layer primitives`) only when a control is truly generic. Today the redesign primitives live in [`interface/components/general/`](../components/general/), for example [`Button`](../components/general/Buttons/Button/Button.tsx). Pagination, ToggleSwitch, TagFilter, LessonRangeSelector, and FilterPanel are still global SCSS in `@layer legacy`. Do not convert those in a big bang; that would restyle quiz and admin. Version them as primitives when this surface needs a v2 look, used only from the new feature components.
 
 Breakpoints stay **480px** and **768px** (not CSS variables).
 
@@ -189,8 +189,8 @@ Out of scope for this surface: Custom Quiz, Review My Flashcards (shares `Closea
 
 When the visual design exists, ship small PRs in this order:
 
-1. `UiScope` wrap on both routes (no visual change for v1 students).
-2. Page shell modules (heading, layout) using tokens; children still v1.
+1. (Done: v2 is the only UI; the `UiScope` wrap and v1 branches are gone.)
+2. Page shell modules (heading, layout) using tokens.
 3. v2 `FilterSection` presentational, wired through existing use cases / coordinator.
 4. v2 `ResultsTable` + `ExampleRow` (Finder add/remove, Manager bulk remove + menus).
 5. Replace Pagination/Toggle/Tag chips with primitives only as those land in the new tree.

@@ -1,4 +1,3 @@
-import AddPendingRemove from '@interface/components/ExampleListItem/units/AddPendingRemove';
 import ExampleText from '@interface/components/ExampleListItem/units/ExampleText';
 import {
   formatEnglishText,
@@ -7,10 +6,4 @@ import {
 
 import SelectButton from '@interface/components/ExampleListItem/units/SelectButton';
 
-export {
-  AddPendingRemove,
-  ExampleText,
-  formatEnglishText,
-  formatSpanishText,
-  SelectButton,
-};
+export { ExampleText, formatEnglishText, formatSpanishText, SelectButton };

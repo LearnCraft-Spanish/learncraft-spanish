@@ -12,12 +12,12 @@ Reserved in `index.html` (must load before any Vite-injected CSS):
 
 Later names win, regardless of selector specificity.
 
-| Layer        | What goes here                                                         | How it is assigned                                           |
-| ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `legacy`     | All existing global `.css` / `.scss` under `src/`                      | Local PostCSS plugin (`postcss-plugins/assign-css-layer.js`) |
-| `tokens`     | `:root` custom properties in `tokens.css`                              | File declares `@layer tokens` itself                         |
-| `primitives` | CSS Modules under `interface/components/general/` (Button, UiScope, …) | Plugin, by path                                              |
-| `features`   | Other CSS Modules (pages and feature components)                       | Plugin, by path                                              |
+| Layer        | What goes here                                                      | How it is assigned                                           |
+| ------------ | ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `legacy`     | All existing global `.css` / `.scss` under `src/`                   | Local PostCSS plugin (`postcss-plugins/assign-css-layer.js`) |
+| `tokens`     | `:root` custom properties in `tokens.css`                           | File declares `@layer tokens` itself                         |
+| `primitives` | CSS Modules under `interface/components/general/` (Button, Card, …) | Plugin, by path                                              |
+| `features`   | Other CSS Modules (pages and feature components)                    | Plugin, by path                                              |
 
 Do not add a second `@import … layer(legacy)` for files that are already imported from JS. That would emit an unlayered copy, which beats every layer.
 
@@ -52,9 +52,9 @@ The two scales are independent and intentionally different:
 
 The design specified Avenir, but Avenir is not licensed for the web and only resolves as a system font on macOS and iOS. Listing it ahead of Nunito Sans meant Mac and iPhone users saw a different typeface from everyone else, so it was removed. v2 is Nunito Sans on every platform, loaded from the Google Fonts link in `index.html`.
 
-## Student v1 vs v2
+## Student UI
 
-v2 is rolled out to every visitor, logged in or not (`CURRENT_UI_VERSION` in `domain/uiVersion.ts`). The v1 branches remain in the tree until they are deleted, reachable only by tests that mock `useStudentUiVersion` to `v1`. `UiScope` wraps each student route, uses `display: contents`, and sets `data-ui="v1"` or `data-ui="v2"`. Author v2 styles as a `*.module.scss` file. Target `[data-ui='v2']` only when a v1/v2 split exists in the same tree.
+v2 is the only UI. The v1 code paths, `useStudentUiVersion` and `UiScope` have been deleted. Author student styles as a `*.module.scss` file.
 
 The first major student surface is Flashcard Finder. Architecture, isolation rules, and the start sequence live in [`pages/STUDENT_FLASHCARDS.md`](../pages/STUDENT_FLASHCARDS.md). Get Help is the help hub at `/get-help` (vocab lookup + video walkthroughs); the vocab search itself remains at `/get-help/vocab`.
 
