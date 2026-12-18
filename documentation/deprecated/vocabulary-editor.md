@@ -1,6 +1,6 @@
 # Deprecated: the vocabulary editor
 
-> Marked deprecated by [#447](https://github.com/LearnCraft-Spanish/learncraft-spanish/issues/447), part of [lcs-ops#27](https://github.com/LearnCraft-Spanish/lcs-ops/issues/27). Nothing here was deleted and no behaviour changed. The marking only exists so one search finds all of this code.
+> Marked deprecated by [#447](https://github.com/LearnCraft-Spanish/learncraft-spanish/issues/447). Nothing here was deleted and no behaviour changed. The marking only exists so one search finds all of this code.
 
 Find all of it with:
 
@@ -102,7 +102,7 @@ Infrastructure and testing:
 
 ## lcs-api endpoints it called
 
-Paths and scopes come from `@learncraft-spanish/shared` (0.28.0 in this repo), through the infrastructure functions above.
+Paths and scopes come from `@learncraft-spanish/shared` (the version in `package.json`), through the infrastructure functions above.
 
 | Call                         | Endpoint                                                         | Scope          | From                                         |
 | ---------------------------- | ---------------------------------------------------------------- | -------------- | -------------------------------------------- |
@@ -117,7 +117,7 @@ Paths and scopes come from `@learncraft-spanish/shared` (0.28.0 in this repo), t
 
 ## What a rebuild must handle
 
-The vocabulary schema has moved on since this editor was written. Plan: [kc-project, noun tags and spellings, "Later: app changes"](https://github.com/LearnCraft-Spanish/kc-project/blob/main/docs/plans/noun-tags-and-spellings.md#later-app-changes). Types: [lcs-shared#18](https://github.com/LearnCraft-Spanish/lcs-shared/issues/18). Read the CHECK constraints in lcs-api `postgres/schema/vocab_quiz_db/` on `feature/vocabulary-before-kcs`; they win over this summary.
+The vocabulary schema has moved on since this editor was written. The backend's current vocabulary schema wins over this summary; check it before building.
 
 - **Noun gender** on nouns: `masculine`, `feminine`, `ambiguous`, `feminine_el`, `common`, `inflecting`. A `masculine` or `feminine` noun's spellings carry its gender; `feminine_el` spellings carry `feminine`; `common` and `ambiguous` carry none; every spelling of an `inflecting` noun carries one. The database doesn't enforce this, so the editor should check it.
 - **Adjective agreement**: `four_forms`, `number_only`, `invariable`, or none.
@@ -128,4 +128,4 @@ The vocabulary schema has moved on since this editor was written. Plan: [kc-proj
   - The usage note is optional English text, never blank.
 - **Constraints on spellings**: a spelling is unique within its item (exact and case-sensitive) and trimmed and not blank. The same string may belong to several items. A spelling that an example links to can't be deleted on its own; deleting the item still cascades.
 - **Example links** now carry an optional spelling, and an example links to an item either with no spelling or through spellings, never both. That is the Example editor's concern, but delete and spelling-edit flows must surface the conflict.
-- Creation goes through the API's create endpoint with the new optional `nounGender`, `adjectiveAgreement`, `tagIds` and per-spelling fields. Vocabulary batches are frozen (kc-project ADR 0004).
+- Creation goes through the API's create endpoint with the new optional `nounGender`, `adjectiveAgreement`, `tagIds` and per-spelling fields. Vocabulary batches are frozen.
