@@ -7,7 +7,6 @@ node_modules/
 .pnp.js
 .shared-local-mode
 .local-shared-staging
-lockfiles/local/*
 
 # testing
 /coverage

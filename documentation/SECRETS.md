@@ -46,7 +46,7 @@ Tests, `pnpm typecheck`, `pnpm lint` and `pnpm gauntlet:preview` need no Doppler
 
 ## Cloud sessions
 
-Claude Code cloud sessions have no Doppler. Set `GH_PACKAGE_KEY` (a GitHub Packages `read:packages` token) in the cloud environment's variables. [`.claude/hooks/cloud-install.sh`](../.claude/hooks/cloud-install.sh) runs at session start: it exits with an error if the key is missing, writes the token to `~/.npmrc`, and runs `pnpm install:ci` when `package.json` or `lockfiles/ci/` changed. The hook expects Node 24 and pnpm under `/opt/node24`, which the environment's setup script provides.
+Claude Code cloud sessions have no Doppler. Set `GH_PACKAGE_KEY` (a GitHub Packages `read:packages` token) in the cloud environment's variables. [`.claude/hooks/cloud-install.sh`](../.claude/hooks/cloud-install.sh) runs at session start: it exits with an error if the key is missing, writes the token to `~/.npmrc`, and runs `pnpm install:ci` when `package.json` or `pnpm-lock.yaml` changed. The hook expects Node 24 and pnpm under `/opt/node24`, which the environment's setup script provides.
 
 ## Run without Doppler
 

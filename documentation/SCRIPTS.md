@@ -9,13 +9,13 @@ _The scripts people and agents use, grouped by task. [`package.json`](../package
 | Script                   | What it does                                                                                                       |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | `pnpm setup:npm-auth`    | Writes the GitHub Packages token from Doppler into `~/.npmrc`. Run it after `doppler setup`.                       |
-| `pnpm install:ci`        | **Default install.** `pnpm install --frozen-lockfile --lockfile-dir=lockfiles/ci`, with the published `shared`.    |
+| `pnpm install:ci`        | **Default install.** `pnpm install --frozen-lockfile` from the root lockfile, with the published `shared`.         |
 | `pnpm install:local`     | `install:ci`, then builds the sibling `../lcs-shared` (or `$LCS_SHARED_PATH`) and links its `dist/` over `shared`. |
 | `pnpm install:published` | Undoes `install:local`: removes `.shared-local-mode` and reinstalls the published `shared`.                        |
 
 `install:local` fails without a `../lcs-shared` checkout. Run `pnpm install:published` before you open a PR, or the PR is checked against your local `shared`.
 
-_Lockfile handling is under review (#495), so the `install:*` and `update-shared` scripts may change._ `pnpm install:ci:regenerate` and `pnpm update-shared` rewrite `lockfiles/ci/`; leave them to a dependency-update PR.
+There is one lockfile, the root `pnpm-lock.yaml`. CI, cloud sessions, Netlify and every `install:*` script read it, and none of them write it. `pnpm update-shared <version>` takes an exact version (never `@latest`) and updates it; `pnpm install:ci:regenerate` re-resolves every dependency from scratch. Leave both to a dependency-update PR. `pnpm check:lockfile` runs the CI guard (job "Lockfile guard"): it fails if `package.json` or the lockfile points `shared` at anything but a published version, if `.shared-local-mode`, `.local-shared-staging/` or a `lockfiles/` folder is tracked, or if a second `pnpm-lock.yaml` exists.
 
 ## Run and build
 
