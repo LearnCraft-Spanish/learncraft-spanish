@@ -1,162 +1,50 @@
 # PR Review Guide
 
-_In-depth steps for conducting thorough pull request reviews._
+_What a reviewer (an agent or the codebase owner) checks. Process, size and description rules live in [`PR_STANDARDS.md`](./PR_STANDARDS.md); this guide does not restate them._
 
-Expands on the checklist in [`PR_STANDARDS.md`](./PR_STANDARDS.md). For code patterns, see [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md). For testing rules, see [`TESTING_STANDARDS.md`](./TESTING_STANDARDS.md).
+Review in this order. Cite the rule you apply instead of restating it. Mark each comment **Blocking** (fix before merge), **Suggestion** or **Question**.
 
----
+## 1. Scope
 
-## 1. Initial Assessment
+- The PR does what its tickets' acceptance criteria ask, and nothing unrelated. The AI Review check covers the ticket match; confirm what it cannot see from the diff.
+- Size and description follow [`PR_STANDARDS.md`](./PR_STANDARDS.md#size).
+- CI is green.
 
-### 1.1 PR Description
+## 2. Tests
 
-- [ ] Clear title following convention (`feat:`, `fix:`, `refactor:`)
-- [ ] Explains what changed and why
-- [ ] How to test
-- [ ] Breaking changes called out
-- [ ] Screenshots for UI changes
+Review against [`TESTING_STANDARDS.md`](./TESTING_STANDARDS.md): the blocking rules, the mocking standard and test quality.
 
-**Red flags**: Vague title, empty description, UI changes without screenshots.
+## 3. Architecture
 
-### 1.2 PR Size
+`BOUNDARIES.md` files (`src/hexagon/**/BOUNDARIES.md`) are authoritative, not the linter. For each changed file, read the `BOUNDARIES.md` of its layer and subfolder.
 
-- [ ] Focused on a single concern
-- [ ] Preferably < 500 lines (exceptions: test updates, import changes)
-- [ ] No unrelated changes mixed in
+Lint catches import direction. Check by hand what it cannot:
 
-**Red flags**: >1000 lines without justification, mixing reformatting with features, debugging code left in.
+- Business logic in components instead of the domain.
+- Orchestration in components instead of use cases.
+- Branching or transformation in infrastructure adapters.
+- Semantic violations that pass the import rules.
 
-### 1.3 CI Status
+Also check:
 
-- [ ] All checks passing (build, tests, lint, typecheck)
+- Pages call exactly one use case hook, and hooks have explicit return types.
+- Server data goes through TanStack Query, and mutations invalidate related queries ([`DATA_FLOW.md`](./DATA_FLOW.md)).
+- No new entries in `eslint-suppressions.json`.
 
----
+## 4. Code quality
 
-## 2. Testing Review
+- Names and structure follow [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md).
+- No `any` or `@ts-ignore` without a stated reason.
+- Async work has error handling, and the UI shows loading and error states.
+- Comments explain why; no commented-out code or debug output.
+- `DOMAIN_GLOSSARY.md` is updated when the PR introduces a domain concept.
 
-Review tests against [`TESTING_STANDARDS.md`](./TESTING_STANDARDS.md): it holds the four blocking rules, the mocking standard and the test-quality expectations. Do not restate them in review comments; cite the rule.
+## 5. Security and performance
 
----
+- No secrets, and user input is validated; no `eval`, `innerHTML` or `dangerouslySetInnerHTML` without a reason.
+- Protected routes require authentication.
+- Expensive work is memoized, queries have a sensible `staleTime`, and long lists are virtualized.
 
-## 3. Code Quality
+## 6. Decide
 
-### 3.1 Naming
-
-- [ ] Files: camelCase for hooks, PascalCase for components
-- [ ] Variables/functions: descriptive camelCase
-- [ ] Constants: SCREAMING_SNAKE_CASE
-- [ ] Types: PascalCase
-
-See [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md) for full conventions.
-
-### 3.2 TypeScript
-
-- [ ] No `any` types (each must be justified or removed)
-- [ ] Hooks have explicit return types (enforced by `pnpm lint`)
-- [ ] No `@ts-ignore`
-- [ ] Proper null handling with optional chaining
-
-### 3.3 Complexity
-
-- [ ] Functions do one thing
-- [ ] Maximum ~3 levels of nesting
-- [ ] No duplicated code blocks
-- [ ] Clear logic flow
-
-### 3.4 Error Handling
-
-- [ ] Async operations have error handling
-- [ ] UI shows loading and error states
-- [ ] No empty catch blocks or swallowed errors
-
----
-
-## 4. Architecture Review
-
-**CRITICAL: `BOUNDARIES.md` files are authoritative, NOT the linter.** Passing lint does not mean the architecture is correct.
-
-### 4.1 Layer Boundaries
-
-- [ ] Code is in the correct layer for its responsibility
-- [ ] Dependencies flow inward only
-- [ ] No circular dependencies
-
-**For each changed file, verify against the relevant `BOUNDARIES.md`:**
-
-- `src/hexagon/domain/BOUNDARIES.md`
-- `src/hexagon/application/BOUNDARIES.md`
-- `src/hexagon/infrastructure/BOUNDARIES.md`
-- `src/hexagon/interface/BOUNDARIES.md`
-- Subdirectory `BOUNDARIES.md` files
-
-**What the linter catches**: Import direction violations, importing from wrong layers.
-
-**What the linter CAN'T catch** (you must review manually):
-
-- Business logic placed in components instead of domain
-- Orchestration logic in components instead of use cases
-- Branching/transformation logic in infrastructure adapters
-- Semantic boundary violations that technically pass import rules
-
-### 4.2 Use Case Pattern
-
-- [ ] Pages call exactly one use case hook
-- [ ] Use cases have explicit return type interfaces
-- [ ] Business logic is in domain functions, not in use cases
-- [ ] Use cases compose units/queries/coordinators
-
-### 4.3 Data Flow
-
-- [ ] TanStack Query for all server data
-- [ ] Mutations invalidate related queries
-- [ ] State at the right level (local vs context vs query)
-
-See [`DATA_FLOW.md`](./DATA_FLOW.md) for patterns.
-
----
-
-## 5. Documentation
-
-- [ ] Exported functions have JSDoc
-- [ ] Complex logic has comments explaining _why_
-- [ ] No commented-out code
-- [ ] No outdated comments
-- [ ] `DOMAIN_GLOSSARY.md` updated if new concepts introduced
-
----
-
-## 6. Security
-
-- [ ] No hardcoded secrets or API keys
-- [ ] User input validated
-- [ ] Protected routes require authentication
-- [ ] No `eval`, `innerHTML`, or `dangerouslySetInnerHTML` without justification
-
----
-
-## 7. Performance
-
-- [ ] Expensive computations memoized
-- [ ] Appropriate `staleTime` on queries
-- [ ] Large lists use virtualization
-- [ ] No unnecessary re-renders from unstable references
-
----
-
-## 8. Giving Feedback
-
-Use severity prefixes:
-
-- **Blocking**: Must fix before merge
-- **Suggestion**: Nice to have, not blocking
-- **Question**: Asking for clarification
-
-Be specific, explain the impact, offer alternatives, and acknowledge good work.
-
-### Approve When
-
-All checklist items satisfied, tests comprehensive and passing, architecture boundaries respected.
-
-### Request Changes When
-
-Blocking issues, missing tests, architecture violations, security concerns.
+Approve when the acceptance criteria are met, CI is green and no Blocking comment is open. Request changes otherwise.

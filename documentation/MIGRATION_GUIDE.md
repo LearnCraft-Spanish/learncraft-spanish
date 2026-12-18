@@ -11,12 +11,17 @@ For code patterns, see [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md). For archite
 ```
 src/
 ├── hexagon/              # Modern architecture (target)
+├── routes/               # Legacy routing (AppRoutes.tsx, Sentry routes)
+├── sections/             # Legacy sections (to migrate)
 ├── components/           # Legacy components (to migrate)
 ├── hooks/                # Legacy hooks (to migrate)
-├── sections/             # Legacy sections (to migrate)
 ├── types/                # Legacy types (to migrate)
-└── functions/            # Legacy utilities (to migrate)
+├── assets/               # Static assets (stay)
+├── App.tsx, index.tsx    # App entry points (stay)
+└── *.scss, *.css         # Global styles
 ```
+
+The hexagon still imports some legacy code. The boundary backlog tickets (#481 to #489 in this repo) track that remaining hexagon-to-legacy work.
 
 ---
 
