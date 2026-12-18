@@ -41,7 +41,7 @@ All scripts are in [SCRIPTS](./documentation/SCRIPTS.md).
 | start in this repo              | [ONBOARDING](./documentation/ONBOARDING.md), the map of every doc                                                                                                              |
 | edit under `src/hexagon/`       | [`src/hexagon/CLAUDE.md`](./src/hexagon/CLAUDE.md), then the layer's `BOUNDARIES.md`                                                                                           |
 | build a feature                 | [FEATURE_WORKFLOW](./documentation/FEATURE_WORKFLOW.md) (inside-out: Domain, Application, Infrastructure, Interface) and [COMMON_PATTERNS](./documentation/COMMON_PATTERNS.md) |
-| write tests                     | [TESTING_STANDARDS](./documentation/TESTING_STANDARDS.md)                                                                                                                      |
+| write tests                     | [TESTING_STANDARDS](./documentation/TESTING_STANDARDS.md) (policy), then the `write-hexagon-test` skill (how-to)                                                               |
 | review or open a PR             | [PR_STANDARDS](./documentation/PR_STANDARDS.md) and [PR_REVIEW_GUIDE](./documentation/PR_REVIEW_GUIDE.md)                                                                      |
 | judge an architecture question  | [ENGINEERING_DOCTRINE](./documentation/ENGINEERING_DOCTRINE.md) and [ARCHITECTURE](./src/hexagon/ARCHITECTURE.md)                                                              |
 | touch legacy code               | [MIGRATION_GUIDE](./documentation/MIGRATION_GUIDE.md)                                                                                                                          |
@@ -55,6 +55,7 @@ In `.claude/skills/`:
 
 - `standards-audit`: manual; reports architecture drift in `src/hexagon/`, changes nothing.
 - `visual-gauntlet`: manual; Auth0-free screenshots of redesign specimens. The rules live in the skill, the harness in [`.gauntlet/README.md`](./.gauntlet/README.md).
+- `write-hexagon-test`: how to write a hexagon test or `.mock.ts`: choosing the mock, `override*()`, factories, running one file.
 - `orchestrate-test-slices`: manual; runs a wave of test-slice tickets through writer and reviewer agents.
 - `migrate-legacy-table-to-hexagon`: manual; moves one legacy table hook into the hexagon.
 - `explain-for-non-developers`: answers questions about the app in plain language, with no code.

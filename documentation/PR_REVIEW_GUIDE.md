@@ -34,30 +34,7 @@ Expands on the checklist in [`PR_STANDARDS.md`](./PR_STANDARDS.md). For code pat
 
 ## 2. Testing Review
 
-### 2.1 Coverage
-
-- [ ] New files have colocated `.test.ts` files
-- [ ] Tests cover both happy path and error cases
-- [ ] Critical paths tested
-
-**Red flags**: New files without tests, only happy-path tests, tests that don't assert meaningful behavior.
-
-### 2.2 Test Quality
-
-- [ ] Test names describe behavior being verified
-- [ ] Tests are deterministic (no timing dependencies)
-- [ ] Mocks are properly reset between tests
-- [ ] No skipped tests without explanation
-
-**Red flags**: Tests named "test 1", hardcoded timeouts, tests passing regardless of implementation.
-
-### 2.3 Mock Files
-
-- [ ] Every data-returning hook has a `.mock.ts` file
-- [ ] Mocks use `createOverrideableMock` pattern
-- [ ] Default implementation provides sensible values
-
-See [`TESTING_STANDARDS.md`](./TESTING_STANDARDS.md) for mock rules.
+Review tests against [`TESTING_STANDARDS.md`](./TESTING_STANDARDS.md): it holds the four blocking rules, the mocking standard and the test-quality expectations. Do not restate them in review comments; cite the rule.
 
 ---
 
