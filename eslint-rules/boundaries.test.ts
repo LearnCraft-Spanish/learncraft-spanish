@@ -338,6 +338,13 @@ describe('hexagon boundary lint', () => {
       ]);
       expect(errorLines.size).toBe(1);
     });
+
+    it('treats src/routes as legacy', async () => {
+      const { errorLines } = await lintPlanted(PROBE_FILES.units, [
+        { to: 'legacy', file: firstFile('src/routes') },
+      ]);
+      expect(errorLines.size).toBe(1);
+    });
   });
 
   describe('testing layer', () => {

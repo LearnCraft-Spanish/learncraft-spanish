@@ -18,7 +18,7 @@ Dependencies point inward. Which folder may import which is one table, in [`appl
 ## Import rules that apply everywhere
 
 - **Aliases only.** Import through the path aliases (`@domain/*`, `@application/*`, and so on), never through relative paths or `src/hexagon/...`. Stylesheets are the exception.
-- **Legacy is one-way.** Legacy code (`src/{components,hooks,sections,types,functions}`) may import the hexagon. The hexagon must not import legacy. If the hexagon needs something from legacy, move it into the hexagon.
+- **Legacy is one-way.** Legacy code (`src/{components,hooks,routes,sections,types}`) may import the hexagon. The hexagon must not import legacy. If the hexagon needs something from legacy, move it into the hexagon.
 - **Production code does not import `testing/`.** Only test files (`*.test.ts(x)`) and mock files (`*.mock.ts(x)`) may.
 - **Barrels are allowed.** An `index.ts` may re-export with `export *`.
 - **v2 is the only UI.** The v1 code paths are on their way out. Do not build on them.
