@@ -32,7 +32,7 @@ Hexagon tests run on the global mocks in [`setupTests.ts`](../src/hexagon/testin
 
 ### What a test may import
 
-A test may import its subject, any layer's `*.mock` files, and `@testing`. It does not import other real modules across layers. It never imports infrastructure, except in infrastructure's own tests.
+The rule is in [`testing/BOUNDARIES.md`](../src/hexagon/testing/BOUNDARIES.md#what-test-and-mock-files-may-import) and enforced by lint.
 
 ### What each layer tests
 

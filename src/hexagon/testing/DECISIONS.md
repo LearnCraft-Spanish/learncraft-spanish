@@ -58,7 +58,7 @@
 **Decision** (Blake, 2026-12-18):
 
 - **Mocking standard**: the global mocks in `setupTests.ts` plus `override*()`, applied as a ratchet. New tests use it. `vi.mock` stays allowed for third-party libraries. The existing local `vi.mock`s of app modules stay; a new one blocks the PR.
-- **Test imports**: a test may import its subject, any layer's `*.mock` files and `@testing`. It does not import other real modules across layers, and imports infrastructure only in infrastructure's own tests.
+- **Test imports**: a test may import its subject, any layer's `*.mock` files, `@testing`, domain, `@config` and ports, and may use `import type` from any layer except infrastructure. It does not import other real modules across layers, and imports infrastructure only in infrastructure's own tests. The same applies to mock files.
 - **`no-untyped-mocks`** covers mock files (`*.mock.ts`, `*.mock.tsx`), not test files.
 - **`.mock.ts` files** are required for hooks other layers' tests mock: adapters, queries and coordinators. Units and use cases add one when a consumer's test needs it. No backfill; review checks new hooks.
 - **No coverage threshold** (decided 2026-12-16). The docs drop the "coverage should never decrease" and "100%" claims.
