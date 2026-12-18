@@ -444,8 +444,8 @@ describe('flashcard manager v2 results wiring', () => {
     // Manager passes `remove` so every row gets always-visible Remove (not
     // the Finder's Owned ↔ hover-Remove). Same mutation; different labelMode.
     expect(results).toHaveAttribute('data-row-action', 'remove');
-    // STUDENT_FLASHCARDS.md requires the results row to reflow below 768px
-    // rather than scroll sideways.
+    // The results row reflows below 768px rather than scrolling sideways
+    // (see studentFlashcards/README.md).
     expect(results).toHaveAttribute('data-mobile-layout', 'true');
     expect(results).toHaveAttribute(
       'data-caption',

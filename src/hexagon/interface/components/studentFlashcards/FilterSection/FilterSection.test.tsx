@@ -383,7 +383,7 @@ describe('filter section', () => {
    * was traced to an account-role artifact (student-admin fixtures /
    * `authAdapter.mock.ts` defaulting `isAdmin: true`), not a code leak.
    * `FilterSection` is the shared component behind both the Flashcard Finder
-   * and the Flashcard Manager (see STUDENT_FLASHCARDS.md), so this one
+   * and the Flashcard Manager (see studentFlashcards/README.md), so this one
    * component-level test is the regression guard for both pages — see
    * `FlashcardManager.test.tsx` for the integration-level check that the
    * page threads `exampleFilter.isAdmin` through to this component

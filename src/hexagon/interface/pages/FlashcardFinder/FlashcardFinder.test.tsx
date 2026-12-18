@@ -195,8 +195,8 @@ describe('flashcard finder page', () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId('filter-section')).toBeInTheDocument();
     expect(screen.getByTestId('results-section')).toBeInTheDocument();
-    // STUDENT_FLASHCARDS.md requires the results row to reflow below 768px
-    // rather than scroll sideways.
+    // The results row reflows below 768px rather than scrolling sideways
+    // (see studentFlashcards/README.md).
     expect(screen.getByTestId('results-section')).toHaveAttribute(
       'data-mobile-layout',
       'true',
