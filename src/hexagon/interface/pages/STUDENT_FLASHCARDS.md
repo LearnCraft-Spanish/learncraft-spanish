@@ -2,7 +2,7 @@
 
 Architecture note for the first student redesign phase: **Flashcard Manager** and **Flashcard Finder**. Visual design comes later. This file is the nearby-docs source of truth for how to start that work without contaminating other surfaces.
 
-Related: [`interface/styles/README.md`](../styles/README.md) (cascade layers, tokens, `UiScope`), [`interface/DECISIONS.md`](../DECISIONS.md), [`interface/BOUNDARIES.md`](../BOUNDARIES.md).
+Related: [`interface/styles/README.md`](../styles/README.md) (cascade layers, tokens), [`interface/DECISIONS.md`](../DECISIONS.md), [`interface/BOUNDARIES.md`](../BOUNDARIES.md).
 
 ---
 
@@ -161,7 +161,7 @@ interface/pages/FlashcardManager/
   FlashcardManager.module.scss
 ```
 
-Promote to [`interface/components/general/`](../components/general/) (`@layer primitives`) only when a control is truly generic. Today the only redesign primitives are [`Button`](../components/general/Buttons/Button/Button.tsx) and [`UiScope`](../components/general/UiScope/UiScope.tsx). Pagination, ToggleSwitch, TagFilter, LessonRangeSelector, and FilterPanel are still global SCSS in `@layer legacy`. Do not convert those in a big bang; that would restyle quiz and admin. Version them as primitives when this surface needs a v2 look, used only from the new feature components.
+Promote to [`interface/components/general/`](../components/general/) (`@layer primitives`) only when a control is truly generic. Today the redesign primitives live in [`interface/components/general/`](../components/general/), for example [`Button`](../components/general/Buttons/Button/Button.tsx). Pagination, ToggleSwitch, TagFilter, LessonRangeSelector, and FilterPanel are still global SCSS in `@layer legacy`. Do not convert those in a big bang; that would restyle quiz and admin. Version them as primitives when this surface needs a v2 look, used only from the new feature components.
 
 Breakpoints stay **480px** and **768px** (not CSS variables).
 
@@ -189,8 +189,8 @@ Out of scope for this surface: Custom Quiz, Review My Flashcards (shares `Closea
 
 When the visual design exists, ship small PRs in this order:
 
-1. `UiScope` wrap on both routes (no visual change for v1 students).
-2. Page shell modules (heading, layout) using tokens; children still v1.
+1. (Done: v2 is the only UI; the `UiScope` wrap and v1 branches are gone.)
+2. Page shell modules (heading, layout) using tokens.
 3. v2 `FilterSection` presentational, wired through existing use cases / coordinator.
 4. v2 `ResultsTable` + `ExampleRow` (Finder add/remove, Manager bulk remove + menus).
 5. Replace Pagination/Toggle/Tag chips with primitives only as those land in the new tree.
