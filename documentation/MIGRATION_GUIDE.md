@@ -54,12 +54,10 @@ Read the legacy code and classify each piece:
 Follow the same inside-out process as new features (see [`FEATURE_WORKFLOW.md`](./FEATURE_WORKFLOW.md)):
 
 1. Extract pure functions → Domain
-2. Define port interface → Application
-3. Implement adapter → Infrastructure
-4. Create queries/mutations → Application
-5. Build use case → Application
-6. Move/rebuild components → Interface
-7. Write tests at every step
+2. Define the port, queries/mutations and use case → Application
+3. Implement the adapter → Infrastructure
+4. Move/rebuild components → Interface
+5. Write tests at every step
 
 ### Step 3: Switch Over
 
