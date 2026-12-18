@@ -28,7 +28,7 @@ Lint catches import direction. Check by hand what it cannot:
 Also check:
 
 - Pages call exactly one use case hook, and hooks have explicit return types.
-- Server data goes through TanStack Query, and mutations invalidate related queries ([`DATA_FLOW.md`](./DATA_FLOW.md)).
+- Server data goes through TanStack Query, and mutations invalidate related queries ([`ARCHITECTURE.md`](../src/hexagon/ARCHITECTURE.md#how-a-request-flows)).
 - No new entries in `eslint-suppressions.json`.
 
 ## 4. Code quality

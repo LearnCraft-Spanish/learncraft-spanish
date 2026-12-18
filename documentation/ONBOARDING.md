@@ -133,8 +133,7 @@ Understanding the domain is essential — code should use the same terminology t
 
 These docs cover how to write code day-to-day:
 
-- [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md) — Naming conventions, file organization, TypeScript patterns, React patterns, import rules
-- [`DATA_FLOW.md`](./DATA_FLOW.md) — State management (TanStack Query for server state, Context for global UI, local state for components), data flow through layers, cache invalidation
+- [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md) — Where to copy each pattern from: adapter, query, use case, page, mock, plus naming, imports and barrels
 - [`TESTING_STANDARDS.md`](./TESTING_STANDARDS.md) — What to test per layer, mocking rules, mock patterns, cleanup, progressive improvement
 - [`SCRIPTS.md`](./SCRIPTS.md) — The scripts people and agents use, by task
 

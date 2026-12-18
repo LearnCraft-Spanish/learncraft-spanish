@@ -24,6 +24,8 @@ interface/
 ├── components/  - Reusable UI components
 ├── pages/       - Route-level page components
 ├── hooks/       - UI-specific hooks (visual only, no business logic)
+├── functions/   - Pure UI helpers (no React state)
+├── navigation/  - Mobile navigation helpers (`studentMobileStack.ts`)
 └── styles/      - Shared stylesheets (tokens, cascade-layer docs)
 ```
 
@@ -39,7 +41,7 @@ interface/
 - Handle UI events and call application hooks
 - Use composition layer providers via React context
 - Write **new** student styles as colocated `*.module.scss` (CSS Modules)
-- Use design tokens from `interface/styles/tokens.css` (`var(--color-*)`, `var(--space-*)`, etc.)
+- Use design tokens from `interface/styles/tokens.css` (`var(--lcs-*)`)
 
 ### ❌ DON'T
 

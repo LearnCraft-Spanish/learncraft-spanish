@@ -31,7 +31,7 @@ coordinators/
 - Manage truly shared state (used across multiple features)
 - Provide React context for state sharing
 - Use explicit return types for all hooks
-- Import provider-accessing hooks from `composition/context/` (exception to dependency rule - see ARCHITECTURE.md)
+- Import provider-accessing hooks from `composition/context/` (exception to dependency rule - see `DECISIONS.md`)
 
 ### ❌ DON'T
 

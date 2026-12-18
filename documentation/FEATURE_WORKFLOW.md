@@ -2,7 +2,7 @@
 
 _How to build a feature, from ticket to PR._
 
-Patterns: [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md). Architecture: [`ARCHITECTURE.md`](../src/hexagon/ARCHITECTURE.md). Data flow: [`DATA_FLOW.md`](./DATA_FLOW.md).
+Patterns: [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md). Architecture: [`ARCHITECTURE.md`](../src/hexagon/ARCHITECTURE.md).
 
 ## Before you start
 
