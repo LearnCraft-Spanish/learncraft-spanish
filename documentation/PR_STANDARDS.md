@@ -46,7 +46,11 @@ Three reviewers run after definition of done. Each is a Claude Code subagent fil
 
 ## Size
 
-One soft limit: over about 500 changed lines, excluding lockfiles and `eslint-suppressions.json`, the PR body explains why the PR is one piece, or you split it. Keep each PR to one concern.
+Keep each PR to one concern. Changed lines are additions plus deletions (`git diff --shortstat origin/staging...HEAD`), excluding lockfiles and `eslint-suppressions.json`.
+
+- **Soft limit: 1,000 changed lines.** Up to 1,100 (10% over) is fine without a reason.
+- **Over 1,100:** split the PR. If it cannot be split, the PR body has a `## Why this is not split` section that says why.
+- **An agent never merges a PR over 1,100 lines**, even with that section. It stops, tells the codebase owner in its conversation, with the PR link, and a human merges it.
 
 ## Checks before you open the PR
 
