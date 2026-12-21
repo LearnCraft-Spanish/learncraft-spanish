@@ -57,6 +57,16 @@ const defaultMockResult: UseExampleEditorResult = {
     onAudioError: () => {},
     onAudioSuccess: () => {},
   },
+  vocabularyLinks: {
+    vocabularyList: [],
+    linksByRowId: {},
+    addVocabulary: () => {},
+    removeVocabulary: () => {},
+    setLinkSpelling: () => {},
+    chooseSpelling: () => {},
+    cancelSpellingChoice: () => {},
+    dismissLinkNotice: () => {},
+  },
 };
 
 export const {

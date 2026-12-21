@@ -1216,13 +1216,10 @@ describe('useExampleEditor', () => {
       return { view, rowId };
     }
 
+    const validLinks = '[{"vocabularyId":4,"spellingId":null}]';
+
     it.each([
       ['is not an array', '{"id":1}', 'Related vocabulary must be an array'],
-      [
-        'has ids that are not numbers',
-        '[1,"x"]',
-        'All vocabulary IDs must be valid numbers',
-      ],
       [
         'is not valid JSON',
         'not-json',
@@ -1245,11 +1242,14 @@ describe('useExampleEditor', () => {
 
     it.each([
       ['is not an array', '{"id":1}'],
-      ['has ids that are not numbers', '[1,"x"]'],
-      ['has an empty id', '[1,null]'],
+      ['has an entry that is not a link', '[1]'],
+      [
+        'links one item twice',
+        '[{"vocabularyId":1,"spellingId":null},{"vocabularyId":1,"spellingId":2}]',
+      ],
       ['is not valid JSON', 'not-json'],
     ])(
-      'is invalid, and cannot be saved, when the related vocabulary %s',
+      'cannot be saved when the related vocabulary %s',
       async (_label, value) => {
         const updateExamples = vi.fn(async () => []);
         overrideExampleMutations({ updateExamples });
@@ -1281,7 +1281,7 @@ describe('useExampleEditor', () => {
         view.result.current.tableProps.onCellChange(
           rowId,
           'relatedVocabulary',
-          '[4]',
+          validLinks,
         );
       });
       await waitFor(() => {
@@ -1290,7 +1290,7 @@ describe('useExampleEditor', () => {
       expect(view.result.current.tableProps.validationErrors).toEqual({});
     });
 
-    it('saves a changed related vocabulary list and a toggled vocabularyComplete flag', async () => {
+    it('saves a toggled vocabularyComplete flag', async () => {
       const updateExamples = vi.fn(async () => []);
       overrideExampleMutations({ updateExamples });
       const examples = createMockExampleTechnicalList(1, {
@@ -1299,7 +1299,7 @@ describe('useExampleEditor', () => {
       });
       const { view } = await editRow(
         0,
-        { relatedVocabulary: '[7,8]', vocabularyComplete: 'true' },
+        { vocabularyComplete: 'true' },
         examples,
       );
       expect(view.result.current.tableProps.hasUnsavedChanges).toBe(true);
@@ -1310,11 +1310,7 @@ describe('useExampleEditor', () => {
 
       expect(updateExamples).toHaveBeenCalledTimes(1);
       expect(updateExamples).toHaveBeenCalledWith([
-        expect.objectContaining({
-          exampleId: 31,
-          relatedVocabulary: [7, 8],
-          vocabularyComplete: true,
-        }),
+        expect.objectContaining({ exampleId: 31, vocabularyComplete: true }),
       ]);
     });
   });

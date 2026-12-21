@@ -1,7 +1,4 @@
-import mockUseVocabulary, {
-  overrideMockUseVocabulary,
-  resetMockUseVocabulary,
-} from '@application/units/useVocabulary/useVocabulary.mock';
+import type { RowVocabularyLinks } from '@application/useCases/useExampleEditor';
 import {
   createMockExampleEditorRow,
   mockExampleEditorColumns,
@@ -11,7 +8,10 @@ import {
 } from '@application/useCases/useExampleEditor/useExampleEditor.mock';
 import { ExampleEditor } from '@interface/components/ExampleEditorInterface/ExampleEditor';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createMockVocabulary } from '@testing/factories/vocabularyFactories';
+import {
+  createMockSpelling,
+  createMockVocabulary,
+} from '@testing/factories/vocabularyFactories';
 import MockAllProviders from 'mocks/Providers/MockAllProviders';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,33 +19,8 @@ vi.mock('@application/useCases/useExampleEditor', () => ({
   useExampleEditor: () => mockUseExampleEditor(),
 }));
 
-vi.mock('@application/units/useVocabulary/useVocabulary', () => ({
-  default: () => mockUseVocabulary,
-}));
-
 const spanishAudioUrl = 'https://example.com/ex1la.mp3';
 const englishAudioUrl = 'https://example.com/ex1en.mp3';
-
-const vocabulary = [
-  createMockVocabulary({
-    id: 1,
-    word: 'hablar',
-    descriptor: 'to speak',
-    type: 'nonverb',
-  }),
-  createMockVocabulary({
-    id: 2,
-    word: 'comer',
-    descriptor: 'to eat',
-    type: 'nonverb',
-  }),
-  createMockVocabulary({
-    id: 3,
-    word: 'casa',
-    descriptor: 'house',
-    type: 'nonverb',
-  }),
-];
 
 /** Overrides the use case with the given rows and a recording cell-change handler. */
 function setRows(rows: ReturnType<typeof createMockExampleEditorRow>[]) {
@@ -78,18 +53,9 @@ function renderEditor(
   );
 }
 
-function addVocabulary(searchText: string, descriptor: string) {
-  fireEvent.change(screen.getByPlaceholderText('Search vocabulary...'), {
-    target: { value: searchText },
-  });
-  fireEvent.click(screen.getByText(descriptor));
-}
-
 describe('exampleEditor', () => {
   beforeEach(() => {
     resetMockUseExampleEditor();
-    resetMockUseVocabulary();
-    overrideMockUseVocabulary({ vocabulary });
   });
 
   describe('table', () => {
@@ -281,131 +247,154 @@ describe('exampleEditor', () => {
   });
 
   describe('related vocabulary column', () => {
-    it('shows the words for the related vocabulary ids of each example', () => {
-      setRows([
-        createMockExampleEditorRow(1, { relatedVocabulary: '[1,3]' }),
-        createMockExampleEditorRow(2, { relatedVocabulary: '[2]' }),
-      ]);
-      renderEditor();
-
-      expect(screen.getByText('hablar')).toBeInTheDocument();
-      expect(screen.getByText('casa')).toBeInTheDocument();
-      expect(screen.getByText('comer')).toBeInTheDocument();
+    const amigos = createMockSpelling({ id: 11, value: 'amigos' });
+    const amiga = createMockSpelling({ id: 12, value: 'amiga' });
+    const amigo = createMockVocabulary({
+      id: 1,
+      word: 'amigo',
+      descriptor: 'friend',
+      type: 'nonverb',
+      spellings: [amigos, amiga],
+    });
+    const casa = createMockVocabulary({
+      id: 3,
+      word: 'casa',
+      descriptor: 'house',
+      type: 'nonverb',
+      spellings: [],
     });
 
-    it('adds a picked vocabulary item to the ones already related', () => {
-      const onCellChange = setRows([
-        createMockExampleEditorRow(1, { relatedVocabulary: '[1,2]' }),
-      ]);
+    function linksFor(
+      vocabulary: ReturnType<typeof createMockVocabulary>,
+      spellingId: number | null,
+    ): RowVocabularyLinks {
+      return {
+        vocabularyIds: [vocabulary.id],
+        links: [
+          {
+            vocabularyId: vocabulary.id,
+            spellingId,
+            vocabulary,
+            spellingOptions: vocabulary.spellings,
+            hasUnknownSpelling: false,
+            warning: null,
+          },
+        ],
+        pendingChoice: null,
+        notice: null,
+      };
+    }
+
+    /** Two rows: row-1 links "amigo" through "amigos", row-2 links "casa". */
+    function setTwoRowsWithLinks() {
+      const addVocabulary = vi.fn();
+      const removeVocabulary = vi.fn();
+      const setLinkSpelling = vi.fn();
+      setRows([createMockExampleEditorRow(1), createMockExampleEditorRow(2)]);
+      overrideMockUseExampleEditor({
+        vocabularyLinks: {
+          ...mockUseExampleEditor().vocabularyLinks,
+          vocabularyList: [amigo, casa],
+          linksByRowId: {
+            'row-1': linksFor(amigo, 11),
+            'row-2': linksFor(casa, null),
+          },
+          addVocabulary,
+          removeVocabulary,
+          setLinkSpelling,
+        },
+      });
+      return { addVocabulary, removeVocabulary, setLinkSpelling };
+    }
+
+    it('shows each example’s own links', () => {
+      setTwoRowsWithLinks();
       renderEditor();
 
-      addVocabulary('cas', 'house');
-
-      expect(onCellChange).toHaveBeenCalledTimes(1);
-      expect(onCellChange).toHaveBeenCalledWith(
-        'row-1',
-        'relatedVocabulary',
-        '[1,2,3]',
+      expect(screen.getAllByRole('combobox', { name: 'amigo' })).toHaveLength(
+        1,
       );
+      expect(screen.getAllByRole('combobox', { name: 'casa' })).toHaveLength(1);
+      expect(
+        screen.getAllByRole('button', { name: 'Remove vocabulary' }),
+      ).toHaveLength(2);
     });
 
-    it('adds the first vocabulary item to an example with none', () => {
-      const onCellChange = setRows([
-        createMockExampleEditorRow(1, { relatedVocabulary: '' }),
-      ]);
-      renderEditor();
-
-      addVocabulary('cas', 'house');
-
-      expect(onCellChange).toHaveBeenCalledWith(
-        'row-1',
-        'relatedVocabulary',
-        '[3]',
-      );
-    });
-
-    it('adds vocabulary to the example whose cell was used', () => {
-      const onCellChange = setRows([
-        createMockExampleEditorRow(1, { relatedVocabulary: '[1]' }),
-        createMockExampleEditorRow(2, { relatedVocabulary: '[2]' }),
-      ]);
+    it('adds a picked vocabulary item to the example whose cell was used', () => {
+      const { addVocabulary } = setTwoRowsWithLinks();
       renderEditor();
 
       const [, secondSearch] = screen.getAllByPlaceholderText(
         'Search vocabulary...',
       );
-      fireEvent.change(secondSearch, { target: { value: 'cas' } });
-      fireEvent.click(screen.getByText('house'));
+      fireEvent.change(secondSearch, { target: { value: 'ami' } });
+      fireEvent.click(screen.getByText('friend'));
 
-      expect(onCellChange).toHaveBeenCalledWith(
-        'row-2',
-        'relatedVocabulary',
-        '[2,3]',
-      );
-    });
-
-    it('does not change the example when the picked vocabulary is already related', () => {
-      const onCellChange = setRows([
-        createMockExampleEditorRow(1, { relatedVocabulary: '[3]' }),
-      ]);
-      renderEditor();
-
-      addVocabulary('cas', 'house');
-
-      expect(onCellChange).not.toHaveBeenCalled();
-    });
-
-    it('removes only the vocabulary item whose remove button was clicked', () => {
-      const onCellChange = setRows([
-        createMockExampleEditorRow(1, { relatedVocabulary: '[1,2,3]' }),
-      ]);
-      renderEditor();
-
-      fireEvent.click(
-        screen.getAllByRole('button', { name: 'Remove vocabulary' })[1],
-      );
-
-      expect(onCellChange).toHaveBeenCalledTimes(1);
-      expect(onCellChange).toHaveBeenCalledWith(
-        'row-1',
-        'relatedVocabulary',
-        '[1,3]',
-      );
+      expect(addVocabulary).toHaveBeenCalledTimes(1);
+      expect(addVocabulary).toHaveBeenCalledWith('row-2', 1);
     });
 
     it('removes vocabulary from the example whose tag was clicked', () => {
-      const onCellChange = setRows([
-        createMockExampleEditorRow(1, { relatedVocabulary: '[1]' }),
-        createMockExampleEditorRow(2, { relatedVocabulary: '[1,2]' }),
-      ]);
+      const { removeVocabulary } = setTwoRowsWithLinks();
       renderEditor();
 
       fireEvent.click(
         screen.getAllByRole('button', { name: 'Remove vocabulary' })[1],
       );
 
-      expect(onCellChange).toHaveBeenCalledWith(
-        'row-2',
-        'relatedVocabulary',
-        '[2]',
-      );
+      expect(removeVocabulary).toHaveBeenCalledTimes(1);
+      expect(removeVocabulary).toHaveBeenCalledWith('row-2', 3);
     });
 
-    it('leaves an empty list when the last vocabulary item is removed', () => {
-      const onCellChange = setRows([
-        createMockExampleEditorRow(1, { relatedVocabulary: '[2]' }),
-      ]);
+    it('changes the Matched Spelling of the example whose picker was used', () => {
+      const { setLinkSpelling } = setTwoRowsWithLinks();
       renderEditor();
 
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Remove vocabulary' }),
-      );
+      fireEvent.change(screen.getByRole('combobox', { name: 'amigo' }), {
+        target: { value: '12' },
+      });
 
-      expect(onCellChange).toHaveBeenCalledWith(
-        'row-1',
-        'relatedVocabulary',
-        '[]',
-      );
+      expect(setLinkSpelling).toHaveBeenCalledTimes(1);
+      expect(setLinkSpelling).toHaveBeenCalledWith('row-1', 1, 12);
+    });
+
+    it('hands a spelling choice for a row to the use case', () => {
+      const chooseSpelling = vi.fn();
+      const cancelSpellingChoice = vi.fn();
+      setRows([createMockExampleEditorRow(1)]);
+      overrideMockUseExampleEditor({
+        vocabularyLinks: {
+          ...mockUseExampleEditor().vocabularyLinks,
+          vocabularyList: [amigo],
+          linksByRowId: {
+            'row-1': {
+              ...linksFor(amigo, null),
+              links: [],
+              vocabularyIds: [],
+              pendingChoice: {
+                rowId: 'row-1',
+                vocabularyId: 1,
+                word: 'amigo',
+                candidates: [amigos, amiga],
+                sentence: [
+                  { text: 'amigos', spellingId: 11 },
+                  { text: ' y ', spellingId: null },
+                  { text: 'amiga', spellingId: 12 },
+                ],
+              },
+            },
+          },
+          chooseSpelling,
+          cancelSpellingChoice,
+        },
+      });
+      renderEditor();
+
+      fireEvent.click(screen.getByRole('button', { name: 'amiga' }));
+      expect(chooseSpelling).toHaveBeenCalledWith(12);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(cancelSpellingChoice).toHaveBeenCalledTimes(1);
     });
   });
 });
