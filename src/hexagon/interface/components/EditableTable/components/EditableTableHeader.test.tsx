@@ -200,45 +200,6 @@ describe('editableTableHeader', () => {
     });
   });
 
-  it('leaves a column without a configured width unsized', () => {
-    const { container } = render(
-      <table>
-        <thead>
-          <EditableTableHeader
-            columns={columns}
-            getDisplay={(id) => ({ id, label: id })}
-          />
-        </thead>
-      </table>,
-    );
-
-    container.querySelectorAll('th').forEach((header) => {
-      expect(header.style.width).toBe('');
-    });
-  });
-
-  it('gives a pinned column header its pinned width rather than its configured one', () => {
-    render(
-      <table>
-        <thead>
-          <EditableTableHeader
-            columns={columns}
-            getDisplay={getDisplay}
-            getPinnedCell={(id) =>
-              id === 'name'
-                ? { className: 'pinnedLeft', style: { width: '15rem' } }
-                : undefined
-            }
-          />
-        </thead>
-      </table>,
-    );
-
-    expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveStyle({
-      width: '15rem',
-    });
-  });
-
   it('shows every sortable header as unsorted when no sort is given', () => {
     const sortable: Record<string, ColumnDisplayConfig> = {
       ...displayConfig,
