@@ -11,12 +11,17 @@ For code patterns, see [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md). For archite
 ```
 src/
 ├── hexagon/              # Modern architecture (target)
+├── routes/               # Legacy routing (AppRoutes.tsx, Sentry routes)
+├── sections/             # Legacy sections (to migrate)
 ├── components/           # Legacy components (to migrate)
 ├── hooks/                # Legacy hooks (to migrate)
-├── sections/             # Legacy sections (to migrate)
 ├── types/                # Legacy types (to migrate)
-└── functions/            # Legacy utilities (to migrate)
+├── assets/               # Static assets (stay)
+├── App.tsx, index.tsx    # App entry points (stay)
+└── *.scss, *.css         # Global styles
 ```
+
+The hexagon still imports some legacy code. The boundary backlog tickets (#481 to #489 in this repo) track that remaining hexagon-to-legacy work.
 
 ---
 
@@ -49,12 +54,10 @@ Read the legacy code and classify each piece:
 Follow the same inside-out process as new features (see [`FEATURE_WORKFLOW.md`](./FEATURE_WORKFLOW.md)):
 
 1. Extract pure functions → Domain
-2. Define port interface → Application
-3. Implement adapter → Infrastructure
-4. Create queries/mutations → Application
-5. Build use case → Application
-6. Move/rebuild components → Interface
-7. Write tests at every step
+2. Define the port, queries/mutations and use case → Application
+3. Implement the adapter → Infrastructure
+4. Move/rebuild components → Interface
+5. Write tests at every step
 
 ### Step 3: Switch Over
 

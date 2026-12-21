@@ -29,7 +29,7 @@ export function BannerDisplayProvider({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}): React.JSX.Element {
   const location = useLocation();
   const cookieAdapter = CookieAdapter();
 

@@ -3,12 +3,14 @@ import { useCoachAdapter } from '@application/adapters/coachAdapter';
 import { useQuery } from '@tanstack/react-query';
 
 export interface UseAllCoachesByStudentReturnType {
-  data: CoachCallCount[];
+  data: CoachCallCount[] | undefined;
   isLoading: boolean;
   error: Error | null;
 }
 
-export function useAllCoachesByStudent(studentId: number) {
+export function useAllCoachesByStudent(
+  studentId: number,
+): UseAllCoachesByStudentReturnType {
   const coachAdapter = useCoachAdapter();
   const { data, isLoading, error } = useQuery({
     queryKey: ['allCoachesByStudent', studentId],

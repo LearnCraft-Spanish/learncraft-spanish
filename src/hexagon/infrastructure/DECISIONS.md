@@ -15,7 +15,7 @@ ports/VocabularyPort.ts    →       vocabularyInfrastructure.ts
 
 The application layer's `adapters/` directory wraps infrastructure implementations into React hooks that match the ports. See `application/adapters/DECISIONS.md` for why that indirection exists.
 
-**Consequences**: Infrastructure stays pure (no React). Adapters handle the React/non-React boundary. Ports define the contract that both sides agree on.
+**Consequences**: Infrastructure is plain factories, except the hooks that wrap browser APIs or React-only SDKs (`audioInfrastructure.ts`, `authInfrastructure.ts`). Adapters handle the React/non-React boundary. Ports define the contract that both sides agree on.
 
 ## Infrastructure May Import Domain
 

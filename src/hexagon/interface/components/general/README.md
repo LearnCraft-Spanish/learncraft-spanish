@@ -11,9 +11,9 @@ Two populations share this folder.
 A file in this folder is a v2 primitive only if all of the following hold.
 
 - **Tokens only.** Every color, space, radius, shadow, duration, and font size comes from a `--lcs-*` custom property. No hardcoded hex, no raw px for anything on the scale. The exceptions are values that are genuinely one-off geometry (a 22px checkbox, an 18px knob travel) and the two breakpoints, which must be literal `480px` / `768px` — `@media (max-width: var(--x))` is invalid CSS.
-- **Props only.** No application hooks, no coordinators, no adapters. A primitive that needs data is not a primitive. The single exception `interface/DECISIONS.md` permits is a local interface hook for strictly visual concerns — popover dismissal, focus management, positioning.
+- **Props only.** No application hooks, no coordinators, no adapters. A primitive that needs data is not a primitive. The one exception `interface/DECISIONS.md` permits is a local interface hook for strictly visual concerns — popover dismissal, focus management, positioning.
 - **Explicit return types.** `JSX.Element` on components, a named interface on any hook. No inference, no `typeof`, no `ReturnType<>`.
-- **Colocated tests at 100%.** `Foo.tsx`, `Foo.module.scss`, `Foo.test.tsx`, `index.ts` in a `Foo/` directory.
+- **Colocated tests at 100%.** `Foo.tsx`, `Foo.module.scss`, `Foo.test.tsx`, `index.ts` in a `Foo/` directory. The one nesting exception is `Buttons/Button/`, which has no `index.ts`; import it from `Buttons`.
 - **Focus is never removed.** Every interactive primitive carries `outline: var(--lcs-focus-ring); outline-offset: var(--lcs-focus-offset)` on `:focus-visible`.
 - **Motion is opacity and transform only**, at `--lcs-motion-micro` or `--lcs-motion-panel`, and honors `prefers-reduced-motion: reduce`.
 
@@ -22,6 +22,7 @@ A file in this folder is a v2 primitive only if all of the following hold.
 |          |                                                                                                             |
 | -------- | ----------------------------------------------------------------------------------------------------------- |
 | Layout   | `PageShell`, `FixedBottomStack`, `TabBar`, `Card` + `CardSection` + `CardSectionHeader` + `CardFooterStrip` |
+| Brand    | `BrandMark`                                                                                                 |
 | Type     | `Eyebrow`, `Badge`                                                                                          |
 | Icons    | `Icon`, `IconButton`, `IconTile`                                                                            |
 | Controls | `Button`, `Field`, `Select`, `Combobox`, `TextInput`, `Checkbox`, `Toggle`                                  |
@@ -45,6 +46,8 @@ mobileLayout={{
 ```
 
 There is no `density` prop. The prototype had `comfortable | compact`; production does not need it, so rows are a fixed ≥56px.
+
+`index.ts` in this folder re-exports the primitives, but it does not list `BrandMark` or `TabBar`. Import those from their own folder.
 
 ## Promotion rule
 

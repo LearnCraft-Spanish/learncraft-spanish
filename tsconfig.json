@@ -35,7 +35,8 @@
     "tests",
     "vite-env.d.ts",
     "mocks",
-    "eslint-rules/no-untyped-mocks.ts"
+    "eslint-rules/no-untyped-mocks.ts",
+    "eslint-rules/boundaries.test.ts"
   ],
   "exclude": ["node_modules", "src/components/Coaching/old/**/*"]
 }

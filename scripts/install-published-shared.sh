@@ -6,7 +6,7 @@ cd "$ROOT"
 
 rm -f .shared-local-mode
 
-echo "Installing published @learncraft-spanish/shared from CI lockfile..."
-pnpm install --frozen-lockfile --lockfile-dir=lockfiles/ci
+echo "Installing published @learncraft-spanish/shared from the root lockfile..."
+pnpm install --frozen-lockfile
 
 echo "Published shared mode enabled."

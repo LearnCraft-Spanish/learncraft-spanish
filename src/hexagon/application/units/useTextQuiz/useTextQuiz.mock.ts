@@ -36,6 +36,7 @@ export function createMockFlashcardForDisplay(
       removeFlashcard: vi.fn<() => void>(),
       updateFlashcardInterval: vi.fn<() => void>(),
       vocabulary: example.vocabulary,
+      vocabularyLinks: example.vocabularyLinks,
       vocabComplete: example.vocabularyComplete,
     },
     exampleIsCollected: false,

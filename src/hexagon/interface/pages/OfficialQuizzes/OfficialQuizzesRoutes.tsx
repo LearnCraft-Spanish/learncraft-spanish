@@ -1,9 +1,7 @@
 import type { JSX } from 'react';
 import { useOfficialQuizzes } from '@application/useCases/useOfficialQuizzes/useOfficialQuizzes';
-import { useStudentUiVersion } from '@application/useCases/useStudentUiVersion';
 import { LoadingScreen } from '@interface/components/Loading';
 import { OfficialQuiz } from '@interface/components/Quizzing/OfficialQuiz';
-import { OfficialQuizSetupMenu } from '@interface/pages/OfficialQuizzes/OfficialQuizSetupMenu';
 import { OfficialQuizSetupMenuV2 } from '@interface/pages/OfficialQuizzes/OfficialQuizSetupMenuV2';
 import {
   Navigate,
@@ -28,7 +26,6 @@ export default function OfficialQuizzesRoutes(): JSX.Element {
   const navigate = useNavigate();
   const { isLoading, error, quizGroups, quizSetupMenuProps, isLoggedIn } =
     useOfficialQuizzes();
-  const { version } = useStudentUiVersion();
 
   return (
     <Routes>
@@ -54,13 +51,11 @@ export default function OfficialQuizzesRoutes(): JSX.Element {
             <LoadingScreen message="Loading Official Quizzes..." />
           ) : error ? (
             <h2>Error Loading Official Quizzes</h2>
-          ) : version === 'v2' ? (
+          ) : (
             <OfficialQuizSetupMenuV2
               {...quizSetupMenuProps}
               onLeave={() => navigate('/')}
             />
-          ) : (
-            <OfficialQuizSetupMenu {...quizSetupMenuProps} />
           )
         }
       />

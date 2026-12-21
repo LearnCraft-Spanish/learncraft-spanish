@@ -1,6 +1,7 @@
 # Optional local overrides — copy to .npmrc only if you need to customize registry settings.
 # Local shared development uses `pnpm install:local` (symlinks ../lcs-shared).
-# CI and published installs use `pnpm install:ci` / `pnpm install:published`.
+# CI, Netlify and published installs all read the root pnpm-lock.yaml
+# (`pnpm install:ci` / `pnpm install:published`); local mode never writes a lockfile.
 #
 # pnpm 11 reads only auth, registry, TLS and proxy settings from .npmrc; everything
 # else lives in pnpm-workspace.yaml. It also refuses ${VAR} tokens in a project

@@ -1,6 +1,7 @@
 import type { AudioQuizProps } from '@application/units/AudioQuiz/useAudioQuiz';
 import type { UseCombinedFiltersReturnType } from '@application/units/Filtering/useCombinedFilters';
 import type { UseTextQuizProps } from '@application/units/useTextQuiz/useTextQuiz';
+import type { QuizSessionDescriptor } from '@domain/quizSession/quizSession';
 import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
 import { useAudioAdapter } from '@application/adapters/audioAdapter';
 import { useAuthAdapter } from '@application/adapters/authAdapter';
@@ -19,6 +20,7 @@ import {
   availableQuizLengths,
   snapQuizLength,
 } from '@domain/functions/quizLength';
+import { describeCustomQuiz } from '@domain/quizSession/quizSessionDescriptor';
 import { canCollectFlashcards } from '@domain/studentAccess';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import silence1s from 'src/assets/audio/1s.mp3';
@@ -100,6 +102,10 @@ export function useCustomQuizV2(): UseCustomQuizV2Return {
   const [quizReady, setQuizReady] = useState(false);
 
   const staticExamples = useRef<ExampleWithVocabulary[]>([]);
+  // What the quiz is, snapshotted when it starts, for its Quiz Session.
+  const quizSessionRecording = useRef<QuizSessionDescriptor | undefined>(
+    undefined,
+  );
   const hasLoadedBefore = useRef(false);
   const lastQuizableCount = useRef(0);
 
@@ -171,8 +177,21 @@ export function useCustomQuizV2(): UseCustomQuizV2Return {
       0,
       quizLength,
     );
+    quizSessionRecording.current = describeCustomQuiz({
+      audioQuizType: isAudioQuiz ? audioQuizType : null,
+      lessonRange: {
+        courseId: exampleFilter.courseId,
+        fromLesson: exampleFilter.fromLessonNumber,
+        toLesson: exampleFilter.toLessonNumber,
+      },
+      targetFilters: {
+        skillTagKeys: exampleFilter.selectedSkillTags.map((tag) => tag.key),
+        filterPreset: exampleFilter.filterPreset,
+      },
+    });
     setQuizReady(true);
   }, [
+    audioQuizType,
     exampleFilter,
     recordLastStudiedLesson,
     quizLength,
@@ -183,6 +202,7 @@ export function useCustomQuizV2(): UseCustomQuizV2Return {
 
   const cleanupQuiz = useCallback((): void => {
     staticExamples.current = [];
+    quizSessionRecording.current = undefined;
     setQuizReady(false);
   }, []);
 
@@ -191,6 +211,7 @@ export function useCustomQuizV2(): UseCustomQuizV2Return {
     startWithSpanish,
     cleanupFunction: cleanupQuiz,
     canCollect,
+    quizSessionRecording: quizReady ? quizSessionRecording.current : undefined,
   };
 
   const audioQuizProps: AudioQuizProps = {
@@ -200,6 +221,7 @@ export function useCustomQuizV2(): UseCustomQuizV2Return {
     ready: quizReady,
     cleanupFunction: cleanupQuiz,
     canCollect,
+    quizSessionRecording: quizReady ? quizSessionRecording.current : undefined,
   };
 
   return {

@@ -1,164 +1,39 @@
-# EditableTable Composition Pattern
+# EditableTable
 
-## Overview
+`EditableTable` renders an editable grid. It owns no data and no business rules. A use case supplies the rows and the handlers, and the page adds how things look.
 
-`EditableTable` uses a layered composition pattern where different concerns are provided by different layers. The pattern uses **explicit contracts** to define what each layer must provide.
+## The contracts
 
-## The Contracts
+**`EditableTableUseCaseProps`** is what a use case must provide. It is defined in [`application/useCases/types.ts`](../../../application/useCases/types.ts) and re-exported from [`types.ts`](./types.ts) in this folder.
 
-### EditableTableUseCaseProps
+- Data: `rows`, `columns`
+- State: `dirtyRowIds`, `validationErrors`, `isLoading`, `isSaving`, `isValid`, and optionally `hasUnsavedChanges` and `sort`
+- Actions: `onCellChange`, plus optional `onPaste`, `onSave`, `onDiscard`, `onSortColumn`
+- Focus: optional `setActiveCellInfo` and `clearActiveCellInfo`
 
-**Contract for the use case layer** - defines what a use case must provide:
+**`EditableTableProps`** (in [`types.ts`](./types.ts)) extends it with what only the interface knows: `displayConfig` (column labels, widths), `renderCell` and an optional `className`.
 
-- **Data**: `rows`, `columns`
-- **State**: `dirtyRowIds`, `validationErrors`, `isLoading`, `isSaving`, `isValid`, `sort`
-- **Actions**: `onCellChange`, `onPaste`, `onSave`, `onDiscard`, `onSortColumn`
-- **Focus Management**: `setActiveCellInfo`, `clearActiveCellInfo`
-- **UI State**: `hasUnsavedChanges`
+## Who provides what
 
-### EditableTableProps
+| Layer     | File                                                                                                                                                                                                 | Provides                                                                                                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit hook | [`useEditTableState`](../../../application/units/pasteTable/useEditTableState.ts)                                                                                                                    | Rows merged with the unsaved edits, `dirtyRowIds`, `hasUnsavedChanges`, `updateCell`, `handlePaste`, `discardChanges`, the active-cell setters. It does not save, map or validate. |
+| Use case  | [`useExampleEditor`](../../../application/useCases/useExampleEditor/useExampleEditor.ts), [`useCoachCapacityReport`](../../../application/useCases/useCoachCapacityReport/useCoachCapacityReport.ts) | Mapping, validation, loading and saving state. Each returns a ready-made `tableProps: EditableTableUseCaseProps`.                                                                  |
+| Interface | [`ExampleEditor`](../ExampleEditorInterface/ExampleEditor.tsx), [`CoachCapacityTable`](../CoachCapacity/CoachCapacityTable.tsx)                                                                      | `displayConfig` and `renderCell`, spread together with `tableProps` into `<EditableTable>`.                                                                                        |
 
-**Complete contract for the interface component** - extends `EditableTableUseCaseProps` with presentation concerns:
+The use case builds `tableProps` before it returns, so the page only adds the presentation props:
 
-- All props from `EditableTableUseCaseProps`
-- **Presentation**: `displayConfig` (column labels, widths)
-- **Presentation**: `renderCell` (cell renderer function)
-- **Presentation**: `className` (optional styling)
+```tsx
+const { tableProps } = useExampleEditor();
 
-## Layer Responsibilities
-
-### 1. Unit Hook (`useEditTable`)
-
-**Location**: `@application/units/pasteTable/useEditTable`
-
-**Provides**:
-
-- Core table state management (diffs, dirty tracking)
-- Basic validation state
-- Cell update operations
-- Paste handling
-- Focus tracking
-- `data.rows`, `data.columns`
-- `dirtyRowIds`
-- `hasUnsavedChanges`
-- `updateCell`, `handlePaste`
-- `setActiveCellInfo`, `clearActiveCellInfo`
-- `applyChanges`, `discardChanges`
-
-**Does NOT provide**:
-
-- `displayConfig` (presentation concern)
-- `renderCell` (presentation concern)
-- `isLoading`, `isSaving` (use case concern)
-- Extended validation (use case concern)
-
-### 2. Use Case (`useExampleEditor`)
-
-**Location**: `@application/useCases/useExampleEditor`
-
-**Responsibilities**:
-
-- Orchestrates unit hooks and business logic
-- Adds use-case-specific validation (e.g., audio errors, custom field validation)
-- Merges validation states from multiple sources
-- Manages loading/saving state from React Query mutations
-- Provides error handling
-- Wraps `onApplyChanges` with validation checks
-
-**Provides**:
-
-- `tableProps` - Pre-composed object that satisfies `EditableTableUseCaseProps` contract
-  - Composes data from `editTable` (unit hook)
-  - Adds `isLoading`, `isSaving` (from React Query)
-  - Merges validation states (unit hook + use case validations)
-- `saveError` - Error from save operation
-- `audioErrorHandlers` - Handlers for audio-specific concerns
-
-**Contract**: Returns `tableProps: EditableTableUseCaseProps` - explicitly defines what the use case provides
-
-**Does NOT provide**:
-
-- `displayConfig` (interface layer concern)
-- `renderCell` (interface layer concern)
-
-### 3. Interface Component (`ExampleEditor`)
-
-**Location**: `@interface/components/ExampleEditorInterface/ExampleEditor`
-
-**Responsibilities**:
-
-- Defines presentation configuration (`displayConfig`)
-- Defines cell rendering logic (`renderCell`)
-- Composes all props to satisfy `EditableTableProps` contract
-- Handles interface-specific concerns (e.g., vocabulary list for custom cells)
-
-**Provides**:
-
-- `displayConfig` (column labels, widths, placeholders)
-- `renderCell` (which component to render for each cell type)
-- Spreads `tableProps` from use case to complete `EditableTableProps` contract
-
-## Composition Flow
-
-```
-┌─────────────────────────────────────────────────────────┐
-│ Interface Component (ExampleEditor)                      │
-│ - displayConfig (presentation)                           │
-│ - renderCell (presentation)                               │
-│ - Composes all props → EditableTable                     │
-└────────────────────┬──────────────────────────────────────┘
-                     │
-                     ▼
-┌─────────────────────────────────────────────────────────┐
-│ Use Case (useExampleEditor)                              │
-│ - Business logic                                          │
-│ - Extended validation                                    │
-│ - Loading/saving state                                   │
-│ - Composes tableProps: EditableTableUseCaseProps        │
-│ - Returns: { tableProps, saveError, audioErrorHandlers }│
-└────────────────────┬──────────────────────────────────────┘
-                     │
-                     ▼
-┌─────────────────────────────────────────────────────────┐
-│ Unit Hook (useEditTable)                                 │
-│ - Core table state (diffs, dirty tracking)              │
-│ - Basic validation                                       │
-│ - Cell operations                                        │
-│ - Returns: data, updateCell, handlePaste, etc.           │
-└─────────────────────────────────────────────────────────┘
-```
-
-## Example: ExampleEditor
-
-```typescript
-// Interface layer - presentation concerns
-const exampleDisplayConfig: ColumnDisplayConfig[] = [
-  { id: 'id', label: 'ID', width: '80px' },
-  { id: 'spanish', label: 'Spanish', width: '2fr' },
-  // ...
-];
-
-const renderCellWithSpecialHandlers = (props: CellRenderProps) => {
-  const { column } = props;
-  // Custom cell rendering logic
-  if (column.id === 'spanishAudio') {
-    return <AudioPlaybackCell {...props} />;
-  }
-  return <StandardCell {...props} />;
-};
-
-// Use case provides pre-composed tableProps (satisfies EditableTableUseCaseProps)
-const { tableProps, saveError, audioErrorHandlers } = useExampleEditor();
-
-// Interface layer adds presentation concerns to complete EditableTableProps
 <EditableTable
-  {...tableProps}                        // ← All use case props (satisfies EditableTableUseCaseProps)
-  displayConfig={exampleDisplayConfig}   // ← Interface layer adds presentation
-  renderCell={renderCellWithSpecialHandlers} // ← Interface layer adds presentation
-/>
+  {...tableProps}
+  displayConfig={exampleDisplayConfig}
+  renderCell={renderCellWithSpecialHandlers}
+/>;
 ```
 
-**Key Point**: The use case composes `tableProps` before returning, following the codebase pattern. The interface layer only needs to add presentation concerns (`displayConfig`, `renderCell`) to complete the contract.
+Saving is the use case's job. The unit hook has no `applyChanges`: `useExampleEditor` wraps its own save handler with the validation check and passes it as `onSave`.
 
 ## Pinned Columns
 
@@ -176,19 +51,8 @@ Set `sortable: true` on a column's `ColumnDisplayConfig` to make its header a bu
 
 Coach Capacity marks Committed Hours and Booked % sortable; `useCoachCapacityReport` holds the sort and `sortCoachCapacityRows` applies it.
 
-## Key Principles
+## Why this shape
 
-1. **Explicit Contracts**: `EditableTableUseCaseProps` explicitly defines what the use case must provide
-2. **Contract Composition**: `EditableTableProps` extends the use case contract with interface-layer concerns
-3. **Compose Before Returning**: Use cases compose props before returning (following codebase pattern)
-4. **Layered Responsibilities**: Each layer owns specific concerns
-5. **Use Case Orchestration**: The use case coordinates between unit hooks and interface needs
-6. **Interface Customization**: Interface layer controls presentation (`displayConfig`, `renderCell`)
-
-## Why This Pattern?
-
-- **Separation of Concerns**: State management, business logic, and presentation are clearly separated
-- **Reusability**: Unit hooks can be reused across different use cases
-- **Testability**: Each layer can be tested independently
-- **Flexibility**: Interface layer can customize rendering without modifying core logic
-- **Composability**: Different use cases can provide different validations while using the same unit hook
+- Unit hooks hold state and are reused by different use cases.
+- Use cases decide what is valid and what saving does, so those rules stay out of the component.
+- The interface changes how cells look without touching either.

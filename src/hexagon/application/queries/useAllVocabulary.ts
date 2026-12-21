@@ -31,7 +31,7 @@ export function useAllVocabulary(): UseAllVocabularyResult {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['vocabulary'],
     queryFn: () => getVocabulary(),
-    ...queryDefaults.referenceData,
+    ...queryDefaults.liveReferenceData,
   });
 
   return {

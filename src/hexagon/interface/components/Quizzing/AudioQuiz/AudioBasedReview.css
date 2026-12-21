@@ -29,7 +29,7 @@ button:disabled {
   justify-content: center;
   /* overflow: hidden; */
   text-align: center;
-  /* color: var(--light) !important; */
+  /* color: var(--light); */
   background-color: var(--dark);
   max-width: 640px;
   width: 80vw;
@@ -68,7 +68,7 @@ button:disabled {
 }
 
 .audioFlashcardText {
-  color: var(--light) !important;
+  color: var(--light);
   font-weight: bold;
   font-size: 1.25rem;
   margin: 0;

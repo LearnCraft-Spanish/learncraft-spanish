@@ -529,4 +529,83 @@ describe('useCustomQuizV2', () => {
       'examples failed',
     );
   });
+  describe('quiz session recording', () => {
+    it('hands the quiz nothing to record until the quiz starts', () => {
+      const { result } = renderCustomQuiz();
+
+      expect(result.current.textQuizProps.quizSessionRecording).toBeUndefined();
+      expect(
+        result.current.audioQuizProps.quizSessionRecording,
+      ).toBeUndefined();
+    });
+
+    it('records a text quiz as custom, text, regular and untargeted with its lesson range', async () => {
+      serveExamples(30);
+      const { result } = renderCustomQuiz();
+      await waitFor(() => expect(result.current.quizLength).toBe(20));
+
+      await act(async () => {
+        result.current.readyQuiz();
+      });
+
+      expect(result.current.textQuizProps.quizSessionRecording).toEqual({
+        source: 'custom',
+        format: 'text',
+        audioMode: null,
+        reviewMode: 'regular',
+        officialQuizId: null,
+        courseId: lcspCourse.id,
+        fromLesson: 2,
+        toLesson: 10,
+        skillTagKeys: [],
+        preset: null,
+      });
+    });
+
+    it.each([
+      [AudioQuizType.Speaking, 'speaking'],
+      [AudioQuizType.Listening, 'listening'],
+    ] as const)(
+      'records an audio quiz in %s mode',
+      async (audioQuizType, audioMode) => {
+        serveExamples(30);
+        const { result } = renderCustomQuiz();
+        await act(async () => {
+          result.current.setQuizType(CustomQuizType.Audio);
+          result.current.setAudioQuizType(audioQuizType);
+        });
+        await waitFor(() => expect(result.current.quizLength).toBe(20));
+
+        await act(async () => {
+          result.current.readyQuiz();
+        });
+
+        expect(
+          result.current.audioQuizProps.quizSessionRecording,
+        ).toMatchObject({
+          source: 'custom',
+          format: 'audio',
+          audioMode,
+          reviewMode: 'regular',
+          skillTagKeys: [],
+          preset: null,
+        });
+      },
+    );
+
+    it('stops recording once the quiz is left', async () => {
+      serveExamples(30);
+      const { result } = renderCustomQuiz();
+      await waitFor(() => expect(result.current.quizLength).toBe(20));
+      await act(async () => {
+        result.current.readyQuiz();
+      });
+
+      await act(async () => {
+        result.current.textQuizProps.cleanupFunction();
+      });
+
+      expect(result.current.textQuizProps.quizSessionRecording).toBeUndefined();
+    });
+  });
 });

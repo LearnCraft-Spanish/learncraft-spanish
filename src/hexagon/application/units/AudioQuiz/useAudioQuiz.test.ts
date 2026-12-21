@@ -1,20 +1,29 @@
 import type { AudioQuizReturn } from '@application/units/AudioQuiz/useAudioQuiz';
-import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
+import type {
+  ExampleWithVocabulary,
+  QuizSession,
+} from '@learncraft-spanish/shared';
 import {
   mockAudioAdapter,
   overrideMockAudioAdapter,
   resetMockAudioAdapter,
 } from '@application/adapters/audioAdapter.mock';
 import { overrideMockAuthAdapter } from '@application/adapters/authAdapter.mock';
+import { mockLocalStorageAdapter } from '@application/adapters/localStorageAdapter.mock';
+import { mockUseQuizSessionsMutation } from '@application/queries/useQuizSessionsMutation.mock';
 import { useAudioQuiz } from '@application/units/AudioQuiz/useAudioQuiz';
 import {
+  createMockParsedAudioQuizExample,
   mockUseAudioQuizMapper,
   resetMockUseAudioQuizMapper,
 } from '@application/units/useAudioQuizMapper.mock';
 import { overrideMockUseStudentFlashcards } from '@application/units/useStudentFlashcards.mock';
 import { AudioQuizStep, AudioQuizType } from '@domain/audioQuizzing';
+import { describeCustomQuiz } from '@domain/quizSession/quizSessionDescriptor';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { createMockExampleWithVocabularyList } from '@testing/factories/exampleFactory';
+import { overrideAuthAndAppUser } from '@testing/utils/overrideAuthAndAppUser';
+import { getAuthUserFromEmail } from 'mocks/data/serverlike/userTable';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Mock audio adapter
@@ -753,6 +762,160 @@ describe('useAudioQuiz', () => {
 
       expect(result.current.currentStep).toBe(AudioQuizStep.Answer);
       expect(mockAudioAdapter.play).toHaveBeenCalled();
+    });
+  });
+  describe('quiz session recording', () => {
+    const recording = describeCustomQuiz({
+      audioQuizType: AudioQuizType.Listening,
+      lessonRange: { courseId: 2, fromLesson: 1, toLesson: 10 },
+      targetFilters: { skillTagKeys: [], filterPreset: 'None' },
+    });
+    const SESSIONS_KEY = 'lcs-quiz-sessions:6';
+    const saveQuizSessions = mockUseQuizSessionsMutation.saveQuizSessions;
+    const recordedProps = {
+      ...defaultProps,
+      audioQuizType: AudioQuizType.Listening,
+      quizSessionRecording: recording,
+    };
+
+    function cachedSessions(): QuizSession[] {
+      return mockLocalStorageAdapter.getItem<QuizSession[]>(SESSIONS_KEY) ?? [];
+    }
+
+    beforeEach(() => {
+      overrideAuthAndAppUser(
+        {
+          authUser: getAuthUserFromEmail('student-lcsp@fake.not')!,
+          isAuthenticated: true,
+          isStudent: true,
+        },
+        { isOwnUser: true },
+      );
+    });
+
+    it('records an audio session in the quiz’s audio mode when it starts', () => {
+      renderHook(() => useAudioQuiz(recordedProps));
+
+      expect(cachedSessions()).toEqual([
+        expect.objectContaining({
+          source: 'custom',
+          format: 'audio',
+          audioMode: 'listening',
+          length: 3,
+          furthestCardReached: 1,
+          completed: false,
+        }),
+      ]);
+    });
+
+    it('follows the student through the quiz and never lowers the furthest card', async () => {
+      const { result } = renderHook(() => useAudioQuiz(recordedProps));
+      await waitFor(() => expect(result.current.nextExampleReady).toBe(true));
+
+      act(() => result.current.nextExample());
+      await waitFor(() => expect(result.current.nextExampleReady).toBe(true));
+      act(() => result.current.nextExample());
+      await waitFor(() =>
+        expect(result.current.previousExampleReady).toBe(true),
+      );
+      act(() => result.current.previousExample());
+
+      expect(result.current.currentExampleNumber).toBe(2);
+      expect(cachedSessions()[0].furthestCardReached).toBe(3);
+    });
+
+    it('completes the session and sends it at the end screen', async () => {
+      const { result } = renderHook(() => useAudioQuiz(recordedProps));
+      for (let card = 1; card < mockExamples.length; card++) {
+        await waitFor(() => expect(result.current.nextExampleReady).toBe(true));
+        act(() => result.current.nextExample());
+      }
+
+      act(() => result.current.nextExample());
+
+      expect(result.current.isQuizComplete).toBe(true);
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+      expect(saveQuizSessions).toHaveBeenCalledWith([
+        expect.objectContaining({
+          completed: true,
+          furthestCardReached: 3,
+          length: 3,
+        }),
+      ]);
+    });
+
+    it('makes a new session when the quiz restarts', async () => {
+      const { result } = renderHook(() => useAudioQuiz(recordedProps));
+      const { id: first } = cachedSessions()[0];
+      await waitFor(() => expect(result.current.nextExampleReady).toBe(true));
+      act(() => result.current.nextExample());
+
+      act(() => result.current.restartQuiz());
+
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+      expect(saveQuizSessions).toHaveBeenCalledWith([
+        expect.objectContaining({ id: first, furthestCardReached: 2 }),
+      ]);
+      expect(cachedSessions()).toHaveLength(1);
+      expect(cachedSessions()[0].id).not.toBe(first);
+      expect(cachedSessions()[0].furthestCardReached).toBe(1);
+    });
+
+    it('sends the session when the quiz is left part way', async () => {
+      const { unmount } = renderHook(() => useAudioQuiz(recordedProps));
+
+      unmount();
+
+      await waitFor(() => expect(saveQuizSessions).toHaveBeenCalledTimes(1));
+      expect(saveQuizSessions).toHaveBeenCalledWith([
+        expect.objectContaining({ furthestCardReached: 1, completed: false }),
+      ]);
+    });
+
+    it('counts the quiz at the length left after an example with bad audio is dropped', async () => {
+      const examples = mockExamples.map((example, index) => ({
+        ...example,
+        id: index + 1,
+      }));
+      const badExampleId = examples[1].id;
+      const parse = mockUseAudioQuizMapper.parseExampleForQuiz;
+      vi.mocked(parse).mockImplementation((example) =>
+        example.id === badExampleId
+          ? Promise.reject(new Error('audio could not be loaded'))
+          : Promise.resolve(createMockParsedAudioQuizExample(example)),
+      );
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { result } = renderHook(() =>
+        useAudioQuiz({ ...recordedProps, examplesToQuiz: examples }),
+      );
+      expect(cachedSessions()[0].length).toBe(3);
+
+      await waitFor(() => expect(result.current.quizLength).toBe(2));
+
+      await waitFor(() => expect(cachedSessions()[0].length).toBe(2));
+      expect(cachedSessions()[0].furthestCardReached).toBeLessThanOrEqual(2);
+    });
+
+    it('records nothing for a quiz that is not recorded', () => {
+      renderHook(() => useAudioQuiz(defaultProps));
+
+      expect(cachedSessions()).toEqual([]);
+    });
+
+    it('records nothing for a coach or admin using the app as a student', () => {
+      overrideAuthAndAppUser(
+        {
+          authUser: getAuthUserFromEmail('admin-empty-role@fake.not')!,
+          isAdmin: true,
+        },
+        { isOwnUser: false },
+      );
+
+      const { unmount } = renderHook(() => useAudioQuiz(recordedProps));
+      unmount();
+
+      expect(mockLocalStorageAdapter.setItem).not.toHaveBeenCalled();
+      expect(saveQuizSessions).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { UseSubcategoriesResult } from '@application/queries/useSubcategories/useSubcategories';
 import { createMockSubcategoryList } from '@testing/factories/subcategoryFactories';
 import { createOverrideableMock } from '@testing/utils/createOverrideableMock';
@@ -11,6 +14,7 @@ const defaultMockResult: UseSubcategoriesResult = {
 };
 
 // Create an overrideable mock with the default implementation
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export const {
   mock: mockUseSubcategories,
   override: overrideMockUseSubcategories,
@@ -18,4 +22,5 @@ export const {
 } = createOverrideableMock<UseSubcategoriesResult>(defaultMockResult);
 
 // Export default for global mocking
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export default mockUseSubcategories;

@@ -17,8 +17,8 @@ fi
 
 SHARED_REPO="$(cd "$SHARED_REPO" && pwd)"
 
-echo "Installing published dependencies from CI lockfile..."
-pnpm install --frozen-lockfile --lockfile-dir=lockfiles/ci
+echo "Installing published dependencies from the root lockfile..."
+pnpm install --frozen-lockfile
 
 echo "Building local @learncraft-spanish/shared..."
 (cd "$SHARED_REPO" && pnpm install && pnpm build)

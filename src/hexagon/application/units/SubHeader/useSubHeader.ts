@@ -1,8 +1,28 @@
+import type { UseActiveStudentReturnType } from '@application/coordinators/hooks/types';
+import type { Dispatch, SetStateAction } from 'react';
 import { useAuthAdapter } from '@application/adapters/authAdapter';
 import { useActiveStudent } from '@application/coordinators/hooks/useActiveStudent';
 import { useMemo, useState } from 'react';
 
-export default function useSubHeader() {
+export interface UseSubHeaderResult {
+  authLoading: boolean;
+  isAuthenticated: boolean;
+  isAdmin: boolean;
+  isCoach: boolean;
+  appUser: UseActiveStudentReturnType['appUser'];
+  isOwnUser: boolean;
+  activeStudentLoading: boolean;
+  studentSelectorOpen: boolean;
+  setStudentSelectorOpen: Dispatch<SetStateAction<boolean>>;
+  clearSelection: () => void;
+  freeUser: boolean;
+  notLoggedIn: boolean;
+  loggingIn: boolean;
+  studentUser: boolean | null;
+  isCoachOrAdmin: boolean;
+}
+
+export default function useSubHeader(): UseSubHeaderResult {
   const {
     isLoading: authLoading,
     isAuthenticated,
@@ -19,7 +39,7 @@ export default function useSubHeader() {
 
   const [studentSelectorOpen, setStudentSelectorOpen] = useState(false);
 
-  function clearSelection() {
+  function clearSelection(): void {
     // Clear active student selection
     changeActiveStudent(null);
     setStudentSelectorOpen(false);
