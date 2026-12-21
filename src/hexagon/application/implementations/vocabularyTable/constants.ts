@@ -1,6 +1,10 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { CellType, ColumnDefinition } from '@domain/PasteTable';
 
 // Column configuration with labels and widths
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export const SCHEMA_FIELD_CONFIG: Record<
   string,
   { label: string; width: string; type: CellType; min?: number; max?: number }
@@ -19,6 +23,8 @@ export const SCHEMA_FIELD_CONFIG: Record<
 
 /**
  * Column definitions for the vocabulary table (domain only).
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 export const VOCABULARY_COLUMNS: ColumnDefinition[] = Object.keys(
   SCHEMA_FIELD_CONFIG,

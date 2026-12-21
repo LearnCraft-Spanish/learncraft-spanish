@@ -1,7 +1,14 @@
 import type { ExampleWithVocabulary } from '@learncraft-spanish/shared/dist/domain/example/core-types';
 import { useSelectedExamplesContext } from '@application/coordinators/hooks/useSelectedExamplesContext';
 import { useCallback, useMemo } from 'react';
-export function useBulkButton(examples: ExampleWithVocabulary[]) {
+export interface UseBulkButtonResult {
+  allAlreadySelected: boolean;
+  selectAllExamplesOnPage: () => void;
+}
+
+export function useBulkButton(
+  examples: ExampleWithVocabulary[],
+): UseBulkButtonResult {
   const { selectedExampleIds, updateSelectedExamples } =
     useSelectedExamplesContext();
   // function to select all examples on page

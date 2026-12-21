@@ -1,1 +1,1 @@
-export { default } from '@interface/pages/FlashcardFinder/FlashcardFinder';
+export { FlashcardFinderV2 as default } from '@interface/pages/FlashcardFinder/FlashcardFinderV2';

@@ -1,4 +1,5 @@
 import type { AdminReportsPort } from '@application/ports/AdminReports/adminReportsPort';
+import { createMockBlackFridayStudent } from '@testing/factories/adminReportsFactory';
 import { createOverrideableMock } from '@testing/utils/createOverrideableMock';
 
 const defaultMockAdminReportsAdapter: AdminReportsPort = {
@@ -20,6 +21,9 @@ const defaultMockAdminReportsAdapter: AdminReportsPort = {
   getCoachCapacityTodayReport: async () => [],
   getCoachCapacityTwoWeeksOutReport: async () => [],
   updateCoachCapacitySettings: async ({ settings }) => settings,
+  getBlackFridayStudentsReport: async () => [],
+  updateBlackFridayStudent: async (command) =>
+    createMockBlackFridayStudent(command),
 };
 
 export const {

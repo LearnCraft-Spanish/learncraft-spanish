@@ -27,7 +27,7 @@
     h3 {
       margin: 0.5rem;
       text-wrap: nowrap;
-      margin-right: 2rem !important;
+      margin-right: 2rem;
     }
 
     button {
@@ -75,8 +75,9 @@
   }
 }
 
-.viewRecordIconCell:hover {
-  background-color: lightgray !important;
+/* Beats `.body-container table tbody td` (Table.scss) by scoping under it. */
+.body-container table tbody td.viewRecordIconCell:hover {
+  background-color: lightgray;
 }
 
 .monthSelectorContainer {

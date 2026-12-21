@@ -1,10 +1,5 @@
-import type { OfficialQuizSetupMenuProps } from '@interface/pages/OfficialQuizzes/OfficialQuizSetupMenu';
+import type { OfficialQuizSetupMenuProps } from '@interface/pages/OfficialQuizzes/OfficialQuizSetupMenuV2';
 import type { QuizGroup } from '@learncraft-spanish/shared';
-import {
-  mockUseStudentUiVersion,
-  overrideMockUseStudentUiVersion,
-  resetMockUseStudentUiVersion,
-} from '@application/useCases/useStudentUiVersion.mock';
 import OfficialQuizzesRoutes from '@interface/pages/OfficialQuizzes/OfficialQuizzesRoutes';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMockQuizGroup } from '@testing/factories/quizFactory';
@@ -25,10 +20,6 @@ interface MockUseOfficialQuizzesReturn {
   isLoggedIn: boolean;
   quizSetupMenuProps: OfficialQuizSetupMenuProps;
 }
-
-vi.mock('@application/useCases/useStudentUiVersion', () => ({
-  useStudentUiVersion: mockUseStudentUiVersion,
-}));
 
 const mockUseOfficialQuizzes = vi.fn();
 
@@ -76,25 +67,11 @@ function renderRoutes(): ReturnType<typeof render> {
 
 describe('component OfficialQuizzesRoutes', () => {
   afterEach(() => {
-    resetMockUseStudentUiVersion();
     vi.clearAllMocks();
     cleanup();
   });
 
-  it('renders the legacy setup menu when the student UI is v1', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    setUseOfficialQuizzes();
-
-    renderRoutes();
-
-    expect(screen.getByText('Official Quizzes')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Begin Review' }),
-    ).toBeInTheDocument();
-  });
-
   it('renders the v2 setup menu when the student UI is v2', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     setUseOfficialQuizzes();
 
     renderRoutes();
@@ -106,7 +83,6 @@ describe('component OfficialQuizzesRoutes', () => {
   });
 
   it('the back affordance leaves for home', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     setUseOfficialQuizzes();
 
     renderRoutes();
@@ -117,7 +93,6 @@ describe('component OfficialQuizzesRoutes', () => {
   });
 
   it('shows a login message when the user is not logged in', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     setUseOfficialQuizzes({ isLoggedIn: false });
 
     renderRoutes();
@@ -128,7 +103,6 @@ describe('component OfficialQuizzesRoutes', () => {
   });
 
   it('shows a loading message while quizzes are loading', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     setUseOfficialQuizzes({ isLoading: true });
 
     renderRoutes();
@@ -136,19 +110,7 @@ describe('component OfficialQuizzesRoutes', () => {
     expect(screen.getByText('Loading Official Quizzes...')).toBeInTheDocument();
   });
 
-  it('does not wrap the v1 official-quiz loader in a page shell', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    setUseOfficialQuizzes({ isLoading: true });
-
-    renderRoutes();
-
-    expect(
-      screen.getByText('Loading Official Quizzes...').closest('.column'),
-    ).toBeNull();
-  });
-
   it('shows an error message when loading fails', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     setUseOfficialQuizzes({ error: new Error('boom') });
 
     renderRoutes();

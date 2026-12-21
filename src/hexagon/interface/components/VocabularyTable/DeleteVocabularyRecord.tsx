@@ -1,8 +1,11 @@
-import { useVocabularyAdapter } from '@application/adapters/vocabularyAdapter';
-import { useQuery } from '@tanstack/react-query';
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
+import useVocabularyDeletion from '@application/units/useVocabularyDeletion';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export default function DeleteVocabularyRecord({
   recordId,
 }: {
@@ -35,29 +38,30 @@ function DeleteVocabularyRecordModal({
   recordId: string;
   setIsModalOpen: (isModalOpen: boolean) => void;
 }) {
-  const { getRelatedRecords, deleteVocabulary } = useVocabularyAdapter();
-
   const {
-    data: relatedRecords,
-    isLoading: isRelatedRecordsLoading,
-    error: relatedRecordsError,
-  } = useQuery({
-    queryKey: ['vocabulary-related-records', recordId],
-    queryFn: () => getRelatedRecords(Number(recordId)),
-    enabled: !!recordId,
-    staleTime: Infinity,
-  });
+    relatedRecords,
+    relatedRecordsLoading: isRelatedRecordsLoading,
+    relatedRecordsError,
+    deleteVocabularyRecord,
+  } = useVocabularyDeletion(Number(recordId));
 
   const handleCancel = () => {
     setIsModalOpen(false);
   };
 
   const handleConfirm = () => {
-    const promise = deleteVocabulary([Number(recordId)]);
+    const promise = deleteVocabularyRecord();
     toast.promise(promise, {
       pending: 'Deleting vocabulary...',
       success: 'Vocabulary deleted successfully',
-      error: 'Failed to delete vocabulary',
+      // The API's own message, e.g. why it refused. The infrastructure
+      // already falls back to "Failed to delete vocabulary" when it sent none.
+      error: {
+        render: ({ data }) =>
+          data instanceof Error && data.message !== ''
+            ? data.message
+            : 'Failed to delete vocabulary',
+      },
     });
     setIsModalOpen(false);
   };

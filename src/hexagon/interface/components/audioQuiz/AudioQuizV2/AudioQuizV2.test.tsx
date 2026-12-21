@@ -4,7 +4,13 @@ import type { Vocabulary } from '@learncraft-spanish/shared';
 import type { ComponentProps } from 'react';
 import { AudioQuizStep, AudioQuizType } from '@domain/audioQuizzing';
 import { AudioQuizV2 } from '@interface/components/audioQuiz/AudioQuizV2/AudioQuizV2';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -146,6 +152,7 @@ function renderQuiz(overrides: AudioQuizV2TestProps = {}): {
     getHelpIsOpen: false,
     setGetHelpIsOpen,
     vocabulary: VOCABULARY,
+    vocabularyLinks: [{ vocabularyId: 101, spellingId: null }],
     vocabComplete: true,
     vocabInfoHook,
     addPendingRemoveProps: undefined,
@@ -405,6 +412,65 @@ describe('audioQuizV2 — help panel', () => {
     expect(
       screen.getByRole('dialog', { name: 'Details for sabré' }),
     ).toBeTruthy();
+  });
+});
+
+describe('audioQuizV2 — Matched Spelling', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  /** "sabré" with two Spellings; only "sabrá" has a usage note. */
+  function linkedThrough(spellingId: number | null): AudioQuizV2TestProps {
+    return {
+      currentStep: AudioQuizStep.Answer,
+      displayText: 'Lo sabré cuando ellos lo sepan.',
+      isSpanishText: true,
+      getHelpIsOpen: true,
+      vocabulary: [
+        {
+          ...VOCABULARY[0],
+          spellings: [
+            { id: 1, value: 'sabré', usageNote: null },
+            { id: 2, value: 'sabrá', usageNote: 'Third person' },
+          ],
+        } as unknown as Vocabulary,
+      ],
+      vocabularyLinks: [{ vocabularyId: 101, spellingId }],
+    };
+  }
+
+  it('shows the Spelling and its usage note in the desktop panel', async () => {
+    stubMobile(false);
+    renderQuiz(linkedThrough(2));
+
+    await userEvent.click(screen.getByRole('button', { name: 'sabré' }));
+
+    expect(screen.getByText('Spelling: sabrá')).toBeTruthy();
+    expect(screen.getByText('Usage note: Third person')).toBeTruthy();
+  });
+
+  it('leaves out the usage-note row in the mobile modal when there is none', async () => {
+    stubMobile(true);
+    renderQuiz(linkedThrough(1));
+
+    await userEvent.click(screen.getByRole('button', { name: 'sabré' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Details for sabré' });
+    expect(within(dialog).getByText('Spelling: sabré')).toBeTruthy();
+    expect(within(dialog).queryByText(/Usage note/)).toBeNull();
+  });
+
+  it('shows no spelling rows when the link has no spelling', async () => {
+    stubMobile(false);
+    renderQuiz(linkedThrough(null));
+
+    await userEvent.click(screen.getByRole('button', { name: 'sabré' }));
+
+    expect(screen.getByText(/LearnCraft Spanish lesson 88/)).toBeTruthy();
+    expect(screen.queryByText(/^Spelling:|No spelling selected/)).toBeNull();
+    expect(screen.queryByText(/Usage note/)).toBeNull();
   });
 });
 

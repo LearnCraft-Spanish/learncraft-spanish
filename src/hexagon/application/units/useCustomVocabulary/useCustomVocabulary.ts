@@ -5,11 +5,11 @@ export default function useCustomVocabulary(): UseCustomVocabularyResult {
   const [addManualVocabulary, setAddManualVocabulary] = useState(false);
   const [userAddedVocabulary, setUserAddedVocabulary] = useState('');
 
-  const enableManualVocabulary = () => {
+  const enableManualVocabulary = (): void => {
     setAddManualVocabulary(true);
   };
 
-  const disableManualVocabulary = () => {
+  const disableManualVocabulary = (): void => {
     setAddManualVocabulary(false);
   };
 

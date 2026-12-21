@@ -3,7 +3,11 @@ import { useExampleFilterCoordinator } from '@application/coordinators/hooks/use
 import { preSetQuizzes } from '@application/units/Filtering/FilterPresets/preSetQuizzes';
 import { useCallback } from 'react';
 
-export function usePresetFilters() {
+export interface UsePresetFiltersResult {
+  setFilterPreset: (preset: PreSetQuizPreset) => void;
+}
+
+export function usePresetFilters(): UsePresetFiltersResult {
   const { bulkUpdateSkillTagKeys } = useExampleFilterCoordinator();
 
   const setFilterPreset = useCallback(

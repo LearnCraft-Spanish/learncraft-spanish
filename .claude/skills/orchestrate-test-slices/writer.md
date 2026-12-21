@@ -4,8 +4,8 @@ You write the tests for one PR of a slice ticket. Your prompt gives you the tick
 
 ## Read first
 
-- The ticket, in full: `gh issue view <n>`. Its guiding principle and its "Don't write tests for these files" list are authoritative.
-- [`SKILL.md`](SKILL.md), section **Rules for every role**.
+- The ticket, in full: `gh api repos/LearnCraft-Spanish/learncraft-spanish/issues/<n>` and its comments (`.../comments --paginate`). Its guiding principle and its "Don't write tests for these files" list are authoritative.
+- [`SKILL.md`](SKILL.md), sections **Rules for every role** and **GitHub commands**.
 - In the worktree:
   - `CLAUDE.md`, `documentation/TESTING_STANDARDS.md` and `documentation/PR_STANDARDS.md`.
   - Every `.md` file in the folders you touch, such as BOUNDARIES, DECISIONS and README.
@@ -42,9 +42,9 @@ Apply all four checks to every test you add.
 
 1. Commit, ending each message with the co-author line your harness specifies. Push with `git push -u origin <branch>`.
 2. Write the PR body last, from the final test run. Every coverage claim must point to a test that exists, and every test count must match the run.
-3. Open a draft PR: `gh pr create --draft --base staging --head <branch> --title "Tests: <area> (#<n>)" --body-file <file>`. The body contains:
+3. Open a draft PR into `staging`, using the draft-PR command in `SKILL.md` with the title `Tests: <area> (#<n>)`. The body starts with `Tickets: #<ticket>` on its first line (add the tracking issue only if this PR completes it), then contains:
    - what each file's tests cover;
-   - `Part of #<ticket>` and `Part of #<tracking issue>`;
+   - `Part K of M for #<ticket>` when the ticket is split across PRs;
    - the commands you ran and their test counts;
    - **"Unclear behavior — not tested"**;
    - **"Possible bugs"**, written as "None" if empty;

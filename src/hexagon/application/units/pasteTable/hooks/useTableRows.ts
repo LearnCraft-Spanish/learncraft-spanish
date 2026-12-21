@@ -9,11 +9,32 @@ interface UseTableRowsProps<T> {
   includeGhostRow?: boolean;
 }
 
+export interface UseTableRowsResult {
+  rows: TableRow[];
+  updateCell: (
+    rowId: string,
+    columnId: string,
+    value: string,
+  ) => TableRow | undefined;
+  addRow: (newRow: TableRow, position?: 'start' | 'end' | number) => void;
+  convertGhostRow: (
+    rowId: string,
+    columnId: string,
+    value: string,
+  ) => string | null;
+  setRows: (
+    newRowsOrUpdater: TableRow[] | ((currentRows: TableRow[]) => TableRow[]),
+  ) => void;
+  resetRows: () => void;
+  generateRowId: () => string;
+  createEmptyRow: () => { id: string; cells: Record<string, never> };
+}
+
 export function useTableRows<T>({
   columns,
   initialData = [],
   includeGhostRow = true,
-}: UseTableRowsProps<T>) {
+}: UseTableRowsProps<T>): UseTableRowsResult {
   // Use ref for row ID counter to ensure uniqueness
   const rowIdCounter = useRef(0);
 

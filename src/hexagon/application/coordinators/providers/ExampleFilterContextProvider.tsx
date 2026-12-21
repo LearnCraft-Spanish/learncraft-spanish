@@ -9,7 +9,7 @@ export function ExampleFilterContextProvider({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}): React.JSX.Element {
   const [exampleFilters, setExampleFilters] =
     useState<ExampleFilterStateWithoutLesson>({
       excludeSpanglish: false,

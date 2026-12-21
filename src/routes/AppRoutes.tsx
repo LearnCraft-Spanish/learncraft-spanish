@@ -1,11 +1,9 @@
 import { useAuthAdapter } from '@application/adapters/authAdapter';
-import { useStudentUiVersion } from '@application/useCases/useStudentUiVersion';
 import { config } from '@config';
-import { UiScope } from '@interface/components/general/UiScope/UiScope';
 import { LoadingScreen } from '@interface/components/Loading';
 import { RequireStudentTools } from '@interface/components/RequireStudentTools';
 import { lazy, Suspense } from 'react';
-import { Navigate, Route } from 'react-router-dom';
+import { Route } from 'react-router-dom';
 import NotFoundPage from '../NotFoundPage';
 import SentryRoutes from './SentryRoutes';
 
@@ -57,7 +55,6 @@ const ExampleManagerRouter = lazy(
 export default function AppRoutes() {
   const { isAdmin, isCoach, isStudent, isLimited, isAuthenticated } =
     useAuthAdapter();
-  const { version } = useStudentUiVersion();
 
   return (
     <Suspense fallback={<LoadingScreen message="Loading..." />}>
@@ -68,9 +65,7 @@ export default function AppRoutes() {
           element={
             isAuthenticated && (
               <RequireStudentTools>
-                <UiScope>
-                  <ReviewMyFlashcards />
-                </UiScope>
+                <ReviewMyFlashcards />
               </RequireStudentTools>
             )
           }
@@ -79,23 +74,17 @@ export default function AppRoutes() {
           path="/manage-flashcards"
           element={
             <RequireStudentTools>
-              <UiScope>
-                <FlashcardManager />
-              </UiScope>
+              <FlashcardManager />
             </RequireStudentTools>
           }
         />
         <Route
           path="/quizzes"
           element={
-            !isAuthenticated ? null : version === 'v2' ? (
+            isAuthenticated && (
               <RequireStudentTools>
-                <UiScope>
-                  <QuizzesPage />
-                </UiScope>
+                <QuizzesPage />
               </RequireStudentTools>
-            ) : (
-              <Navigate to="/" replace />
             )
           }
         />
@@ -103,9 +92,7 @@ export default function AppRoutes() {
           path="/officialquizzes/*"
           element={
             <RequireStudentTools>
-              <UiScope>
-                <OfficialQuizzesRoutes />
-              </UiScope>
+              <OfficialQuizzesRoutes />
             </RequireStudentTools>
           }
         />
@@ -114,9 +101,7 @@ export default function AppRoutes() {
           element={
             (isLimited || isStudent || isCoach || isAdmin) && (
               <RequireStudentTools scope="catalog">
-                <UiScope>
-                  {isLimited ? <LimitedAudioQuiz /> : <CustomQuiz />}
-                </UiScope>
+                {isLimited ? <LimitedAudioQuiz /> : <CustomQuiz />}
               </RequireStudentTools>
             )
           }
@@ -126,9 +111,7 @@ export default function AppRoutes() {
           element={
             (isStudent || isAdmin || isCoach) && (
               <RequireStudentTools scope="catalog">
-                <UiScope>
-                  <FlashcardFinderPage />
-                </UiScope>
+                <FlashcardFinderPage />
               </RequireStudentTools>
             )
           }
@@ -139,34 +122,13 @@ export default function AppRoutes() {
         />
         <Route
           path="/get-help"
-          element={
-            (isStudent || isCoach || isAdmin) && (
-              <UiScope>
-                <GetHelpHub />
-              </UiScope>
-            )
-          }
+          element={(isStudent || isCoach || isAdmin) && <GetHelpHub />}
         />
         <Route
           path="/get-help/vocab"
-          element={
-            (isStudent || isCoach || isAdmin) && (
-              <UiScope>
-                <GetHelpVocab />
-              </UiScope>
-            )
-          }
+          element={(isStudent || isCoach || isAdmin) && <GetHelpVocab />}
         />
-        <Route
-          path="/settings"
-          element={
-            isAuthenticated && (
-              <UiScope>
-                <SettingsPage />
-              </UiScope>
-            )
-          }
-        />
+        <Route path="/settings" element={isAuthenticated && <SettingsPage />} />
         <Route
           path="/weeklyrecords"
           element={(isAdmin || isCoach) && <WeeksRecordsSection />}

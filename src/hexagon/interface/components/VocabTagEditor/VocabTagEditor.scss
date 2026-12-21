@@ -48,4 +48,21 @@
       color: var(--brand);
     }
   }
+
+  &__unknown {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    background-color: var(--light);
+    border: 2px dashed var(--error-text);
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--dark);
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--error-text);
+      color: var(--light);
+    }
+  }
 }

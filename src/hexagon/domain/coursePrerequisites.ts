@@ -16,7 +16,14 @@ export interface CourseWithPrerequisites {
 
 /**
  * Configuration for courses with prerequisites
- * This is the single source of truth for course dependency relationships
+ * This is the single source of truth for course dependency relationships.
+ *
+ * To add a prerequisite, add an entry here; nothing else needs to change.
+ * The lesson selectors (`interface/components/LessonSelector/`) show each
+ * prerequisite as a virtual lesson, and `transformToLessonRanges` turns the
+ * selection into one range per course for the vocabulary queries.
+ * Virtual lessons have negative IDs (see `generateVirtualLessonId`), which
+ * leaves room for 999 prerequisites per target course.
  */
 export const COURSES_WITH_PREREQUISITES: CourseWithPrerequisites[] = [
   {

@@ -4,6 +4,7 @@ import type { AudioQuizSetupReturn } from '@application/units/useAudioQuizSetup'
 import type { UseSkillTagSearchReturnType } from '@application/units/useSkillTagSearch';
 import type { UseTextQuizProps } from '@application/units/useTextQuiz';
 import type { TextQuizSetupReturn } from '@application/units/useTextQuizSetup';
+import type { QuizSessionDescriptor } from '@domain/quizSession/quizSession';
 import type { ExampleWithVocabulary } from '@learncraft-spanish/shared/dist/domain/example/core-types';
 import { useAudioAdapter } from '@application/adapters/audioAdapter';
 import { PreSetQuizPreset } from '@application/units/Filtering/FilterPresets/preSetQuizzes';
@@ -19,6 +20,7 @@ import {
   ctaLabel as buildCtaLabel,
 } from '@domain/functions/customQuizCopy';
 import { fisherYatesShuffle } from '@domain/functions/fisherYatesShuffle';
+import { describeMyFlashcardsQuiz } from '@domain/quizSession/quizSessionDescriptor';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import silence1s from 'src/assets/audio/1s.mp3';
 
@@ -73,6 +75,10 @@ export function useQuizMyFlashcards(
   // Static snapshots of examples taken when quiz starts to prevent live updates from affecting active quiz
   const staticTextExamples = useRef<ExampleWithVocabulary[]>([]);
   const staticAudioExamples = useRef<ExampleWithVocabulary[]>([]);
+  // What the quiz is, snapshotted when it starts, for its Quiz Session.
+  const quizSessionRecording = useRef<QuizSessionDescriptor | undefined>(
+    undefined,
+  );
 
   // Local state for the quiz ready state
   const [quizReady, setQuizReady] = useState(false);
@@ -196,8 +202,40 @@ export function useQuizMyFlashcards(
       );
     }
 
+    // A lesson range and skill tags only count when advanced filtering is on
+    quizSessionRecording.current = describeMyFlashcardsQuiz({
+      audioQuizType:
+        quizType === MyFlashcardsQuizType.Audio
+          ? audioQuizSetup.audioQuizType
+          : null,
+      isSrs: textQuizSetup.srsQuiz,
+      filtering: filterOwnedFlashcards
+        ? {
+            lessonRange: {
+              courseId: exampleFilter.courseId,
+              fromLesson: exampleFilter.fromLessonNumber,
+              toLesson: exampleFilter.toLessonNumber,
+            },
+            targetFilters: {
+              skillTagKeys: exampleFilter.selectedSkillTags.map(
+                (tag) => tag.key,
+              ),
+              filterPreset: exampleFilter.filterPreset,
+            },
+          }
+        : null,
+    });
+
     setQuizReady(true);
   }, [
+    audioQuizSetup.audioQuizType,
+    textQuizSetup.srsQuiz,
+    filterOwnedFlashcards,
+    exampleFilter.courseId,
+    exampleFilter.fromLessonNumber,
+    exampleFilter.toLessonNumber,
+    exampleFilter.selectedSkillTags,
+    exampleFilter.filterPreset,
     quizNotReady,
     setQuizReady,
     quizType,
@@ -212,6 +250,7 @@ export function useQuizMyFlashcards(
     // Clear static snapshots when quiz ends
     staticTextExamples.current = [];
     staticAudioExamples.current = [];
+    quizSessionRecording.current = undefined;
     setQuizReady(false);
   }, [setQuizReady]);
 
@@ -232,6 +271,7 @@ export function useQuizMyFlashcards(
     examples: textExamplesToQuiz,
     startWithSpanish,
     cleanupFunction: cleanupQuiz,
+    quizSessionRecording: quizReady ? quizSessionRecording.current : undefined,
   };
 
   // Destructure for the audio quiz props
@@ -252,6 +292,7 @@ export function useQuizMyFlashcards(
     autoplay,
     ready: quizReady,
     cleanupFunction: cleanupQuiz,
+    quizSessionRecording: quizReady ? quizSessionRecording.current : undefined,
   };
 
   const skillTagSearch: UseSkillTagSearchReturnType = useSkillTagSearch();

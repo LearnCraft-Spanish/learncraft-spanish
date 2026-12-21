@@ -10,7 +10,7 @@ export default function MainProvider({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}): React.JSX.Element {
   return (
     <BannerDisplayProvider>
       <TempIdContextProvider>
