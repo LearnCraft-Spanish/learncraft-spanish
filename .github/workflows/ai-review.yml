@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   ai-review:
-    uses: LearnCraft-Spanish/.github/.github/workflows/ai-review.yml@fix/review-comments-and-judgement
+    uses: LearnCraft-Spanish/.github/.github/workflows/ai-review.yml@main
     with:
       # Agent files: .claude/agents/. Advisory while on trial.
       reviewers: >-
