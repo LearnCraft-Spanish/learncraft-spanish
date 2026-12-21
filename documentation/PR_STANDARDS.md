@@ -9,7 +9,7 @@ _The rules for every PR to this repo. Each rule is stated here once; other docs 
 3. Run `pnpm validate:ai` before pushing. CI runs the tests.
 4. Open the PR against `staging`. Agents never target `main`, and never target `development` (the branch is kept, but it is not part of the flow).
 5. The **AI Review** check runs: definition of done first (see [below](#tickets-line-and-ai-review)), focused reviews (see [below](#focused-reviewers)).
-6. Review follows [`PR_REVIEW_GUIDE.md`](./PR_REVIEW_GUIDE.md). An agent may merge to `staging` once review passes and CI is green.
+6. Review follows [`PR_REVIEW_GUIDE.md`](./PR_REVIEW_GUIDE.md). An agent may merge to `staging` once review passes and CI is green, unless the PR is over the [size](#size) limit.
 7. Only the codebase owner merges `staging` into `main` ([`INTERNAL_PROD_CHECKLIST.md`](./INTERNAL_PROD_CHECKLIST.md)).
 
 ## PR description
@@ -18,6 +18,7 @@ The PR template (`.github/pull_request_template.md`) has the shape. Fill in:
 
 - `Tickets:` first line (rules below).
 - What changed and why.
+- `## Why this is not split`, when the PR is over 1,100 changed lines ([Size](#size)).
 - Breaking changes, and how to check the change, when either applies.
 - Screenshots for UI changes.
 
@@ -46,10 +47,10 @@ Three reviewers run after definition of done. Each is a Claude Code subagent fil
 
 ## Size
 
-Keep each PR to one concern. Changed lines are additions plus deletions (`git diff --shortstat origin/staging...HEAD`), excluding lockfiles and `eslint-suppressions.json`.
+Keep each PR to one concern. Changed lines are additions plus deletions (`git diff --shortstat origin/staging...HEAD`), excluding lockfiles (`pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`) and `eslint-suppressions.json`.
 
 - **Soft limit: 1,000 changed lines.** Up to 1,100 (10% over) is fine without a reason.
-- **Over 1,100:** split the PR. If it cannot be split, the PR body has a `## Why this is not split` section that says why.
+- **Over 1,100** (1,101 or more): split the PR. If it cannot be split, the PR body has a `## Why this is not split` section that says why.
 - **An agent never merges a PR over 1,100 lines**, even with that section. It stops, tells the codebase owner in its conversation, with the PR link, and a human merges it.
 
 ## Checks before you open the PR
