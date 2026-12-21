@@ -3,6 +3,7 @@ import type {
   ExampleWithVocabulary,
   Flashcard,
 } from '@learncraft-spanish/shared';
+import { tagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import VocabTagContainer from '@interface/components/VocabTagDetails/VocabTagContainer';
 import { useState } from 'react';
 
@@ -55,6 +56,10 @@ export default function MoreInfoViewExample({
                     lessonPopup={lessonPopup}
                     handleSelect={handleSelect}
                     isSelected={vocabTagSelected === vocab.id}
+                    matchedSpelling={tagMatchedSpelling(
+                      vocab,
+                      exampleWithVocabulary.vocabularyLinks ?? [],
+                    )}
                   />
                 ))}
               </div>

@@ -8,8 +8,8 @@ _Setup, then the guided path through everything you need to know._
 
 ### Prerequisites
 
-- **Node.js** >= 24 ([nvm](https://github.com/nvm-sh/nvm) recommended)
-- **pnpm** >= 7 (`npm install -g pnpm`)
+- **Node.js** 24.x (`nvm use` reads `.nvmrc`)
+- **pnpm** 11.x, taken from `packageManager` in `package.json`: run `corepack enable`. `engineStrict` is on, so other Node or pnpm versions fail the install.
 - **Git**
 - **Doppler CLI** (`brew install dopplerhq/cli/doppler`) and access to the LearnCraft Doppler workspace
 
@@ -21,10 +21,13 @@ cd learncraft-spanish
 doppler login
 doppler setup              # learncraft-spanish / dev, from .doppler.yaml
 pnpm setup:npm-auth        # GitHub Packages token into ~/.npmrc
-pnpm install:local
-pnpm start                 # http://localhost:5173
-pnpm test:hexagon          # verify tests pass
+pnpm install:ci            # default, from the root pnpm-lock.yaml; install:local needs ../lcs-shared (see SCRIPTS.md)
+pnpm start                 # port comes from VITE_PORT
+pnpm test:hexagon:ai       # verify tests pass (test:hexagon watches)
+pnpm validate:ai           # lint + styles + format + typecheck; run before pushing
 ```
+
+`pnpm validate` also runs, but it rewrites files with `lint:fix` and `format`. Cloud sessions and machines without Doppler: see [Run without Doppler](./SECRETS.md#run-without-doppler).
 
 Env vars come from Doppler, never `.env` files. See [`SECRETS.md`](./SECRETS.md), including the rule that only public values get a `VITE_` prefix.
 
@@ -93,18 +96,16 @@ Read the BOUNDARIES.md in each layer:
 
 ## 5. Hexagon vs Legacy
 
-The codebase has two worlds:
-
 ```
-src/hexagon/          ← Modern architecture. All new code goes here.
-src/components/       ← Legacy. Being migrated.
-src/hooks/            ← Legacy. Being migrated.
-src/sections/         ← Legacy. Being migrated.
-src/types/            ← Legacy. Being migrated.
-src/functions/        ← Legacy. Being migrated.
+src/hexagon/          ← The standard. All new code goes here.
+src/components/       ← Legacy, being retired.
+src/hooks/            ← Legacy, being retired.
+src/sections/         ← Legacy, being retired.
+src/types/            ← Legacy, being retired.
+src/functions/        ← Legacy, being retired.
 ```
 
-**Rule**: New features are always built in `src/hexagon/`. Legacy code outside `src/hexagon/` is never extended — it's either migrated or left alone until it can be.
+**Rule**: New features are built in `src/hexagon/`, and legacy code is not extended. The end goal is that everything lives in the hexagon and the legacy folders are gone; touching legacy code is a chance to move it.
 
 ---
 
@@ -132,10 +133,9 @@ Understanding the domain is essential — code should use the same terminology t
 
 These docs cover how to write code day-to-day:
 
-- [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md) — Naming conventions, file organization, TypeScript patterns, React patterns, import rules
-- [`DATA_FLOW.md`](./DATA_FLOW.md) — State management (TanStack Query for server state, Context for global UI, local state for components), data flow through layers, cache invalidation
+- [`COMMON_PATTERNS.md`](./COMMON_PATTERNS.md) — Where to copy each pattern from: adapter, query, use case, page, mock, plus naming, imports and barrels
 - [`TESTING_STANDARDS.md`](./TESTING_STANDARDS.md) — What to test per layer, mocking rules, mock patterns, cleanup, progressive improvement
-- [`SCRIPTS.md`](./SCRIPTS.md) — All pnpm scripts explained (`pnpm validate`, `pnpm test:hexagon:watch`, etc.)
+- [`SCRIPTS.md`](./SCRIPTS.md) — The scripts people and agents use, by task
 
 ---
 
@@ -151,7 +151,9 @@ When you're ready to build or review:
 
 ## 10. Reference
 
-- [`SCRIPTS.md`](./SCRIPTS.md) — All scripts and what they do
+- **Sites:** production is https://app.learncraftspanish.com (deployed from `main`); staging is https://staging--incomparable-twilight-7ef4a6.netlify.app/ (Netlify branch deploy of `staging`)
+- [`SCRIPTS.md`](./SCRIPTS.md) — Scripts by task; `package.json` is the full list
 - [`SECRETS.md`](./SECRETS.md) — Doppler configs, env vars, and how each environment gets them
-- [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md) — Common issues and solutions
+- [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md) — Repo-specific setup and test problems
 - [`INTERNAL_PROD_CHECKLIST.md`](./INTERNAL_PROD_CHECKLIST.md) — Production release process
+- [`deprecated/vocabulary-editor.md`](./deprecated/vocabulary-editor.md) — Index of the unrouted vocabulary editor code marked `DEPRECATED(vocabulary-editor)`, awaiting removal or rebuild

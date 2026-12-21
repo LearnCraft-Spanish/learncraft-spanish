@@ -1,10 +1,34 @@
+import type { CustomQuizFilterState } from '@application/units/CustomQuiz';
+import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
+import type { Dispatch, SetStateAction } from 'react';
 import { useAuthAdapter } from '@application/adapters/authAdapter';
 import { useExampleQuery } from '@application/queries/ExampleQueries/useExampleQuery';
 import { useCustomQuizFilterState } from '@application/units/CustomQuiz';
 import { fisherYatesShuffle } from '@domain/functions/fisherYatesShuffle';
 import { useMemo, useRef, useState } from 'react';
 
-export function useCustomQuiz() {
+export interface UseCustomQuizResult {
+  examplesToQuiz: ExampleWithVocabulary[];
+  customQuizType: 'custom-filters' | 'pre-set-quizzes';
+  setCustomQuizType: Dispatch<
+    SetStateAction<'custom-filters' | 'pre-set-quizzes'>
+  >;
+  filterState: CustomQuizFilterState;
+  availableQuizLengths: number[];
+  safeQuizLength: number;
+  setSelectedQuizLength: Dispatch<SetStateAction<number>>;
+  startWithSpanish: boolean;
+  setStartWithSpanish: Dispatch<SetStateAction<boolean>>;
+  isLoadingExamples: boolean;
+  totalCount: number | null;
+  customQuizReady: boolean;
+  setCustomQuizReady: Dispatch<SetStateAction<boolean>>;
+  startCustomQuiz: () => void;
+  presetQuizReady: boolean;
+  setPresetQuizReady: Dispatch<SetStateAction<boolean>>;
+}
+
+export function useCustomQuiz(): UseCustomQuizResult {
   const { isCoach, isAdmin } = useAuthAdapter();
   const { filterState } = useCustomQuizFilterState();
   const {
@@ -82,7 +106,7 @@ export function useCustomQuiz() {
   }, [filteredExamples, safeQuizLength]);
 
   // Function to handle starting the quiz with dynamic page size
-  const startCustomQuiz = () => {
+  const startCustomQuiz = (): void => {
     // If the selected quiz length is greater than 150, update the page size
     if (safeQuizLength > 150) {
       updatePageSize(safeQuizLength);

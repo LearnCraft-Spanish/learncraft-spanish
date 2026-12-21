@@ -997,7 +997,7 @@ describe('useExampleEditor', () => {
       ]);
       expect(
         JSON.parse(result.current.tableProps.rows[0].cells.relatedVocabulary),
-      ).toEqual(example.vocabulary.map((item) => item.id));
+      ).toEqual(example.vocabularyLinks);
 
       const rowId = result.current.tableProps.rows[0].id;
       act(() => {
@@ -1028,7 +1028,7 @@ describe('useExampleEditor', () => {
             'https://dbexamples.s3.us-east-2.amazonaws.com/dbexamples/ex15la.mp3',
           englishAudio:
             'https://dbexamples.s3.us-east-2.amazonaws.com/dbexamples/ex15en.mp3',
-          relatedVocabulary: example.vocabulary.map((item) => item.id),
+          relatedVocabulary: example.vocabularyLinks,
           vocabularyComplete: false,
         },
       ]);
@@ -1116,8 +1116,10 @@ describe('useExampleEditor', () => {
       return { view, rowId };
     }
 
-    it('accepts a JSON array of numbers', async () => {
-      const { view, rowId } = await editVocabulary('[1, 2]');
+    it('accepts a JSON array of links', async () => {
+      const { view, rowId } = await editVocabulary(
+        '[{"vocabularyId":1,"spellingId":5},{"vocabularyId":2,"spellingId":null}]',
+      );
       expect(view.result.current.tableProps.isValid).toBe(true);
       expect(
         view.result.current.tableProps.validationErrors[rowId],
@@ -1133,12 +1135,33 @@ describe('useExampleEditor', () => {
       ).toBe('Related vocabulary must be an array');
     });
 
-    it('rejects vocabulary ids that are not numbers', async () => {
-      const { view, rowId } = await editVocabulary('[1, "x"]');
+    it('rejects entries that are not links', async () => {
+      const { view, rowId } = await editVocabulary(
+        '[{"vocabularyId":1,"spellingId":null}, 2]',
+      );
       expect(
         view.result.current.tableProps.validationErrors[rowId]
           .relatedVocabulary,
-      ).toBe('All vocabulary IDs must be valid numbers');
+      ).toBe('Each link needs a vocabulary id and a spelling id or null');
+    });
+
+    it('rejects a link whose spelling id is missing', async () => {
+      const { view, rowId } = await editVocabulary('[{"vocabularyId":1}]');
+      expect(
+        view.result.current.tableProps.validationErrors[rowId]
+          .relatedVocabulary,
+      ).toBe('Each link needs a vocabulary id and a spelling id or null');
+    });
+
+    it('rejects linking one item twice', async () => {
+      const { view, rowId } = await editVocabulary(
+        '[{"vocabularyId":1,"spellingId":5},{"vocabularyId":1,"spellingId":null}]',
+      );
+      expect(view.result.current.tableProps.isValid).toBe(false);
+      expect(
+        view.result.current.tableProps.validationErrors[rowId]
+          .relatedVocabulary,
+      ).toBe('A vocabulary item can be linked only once');
     });
 
     it('rejects invalid JSON', async () => {
@@ -1162,7 +1185,7 @@ describe('useExampleEditor', () => {
       expect(
         view.result.current.tableProps.validationErrors[rowId]
           ?.relatedVocabulary,
-      ).not.toBe('All vocabulary IDs must be valid numbers');
+      ).not.toBe('Each link needs a vocabulary id and a spelling id or null');
     });
   });
 

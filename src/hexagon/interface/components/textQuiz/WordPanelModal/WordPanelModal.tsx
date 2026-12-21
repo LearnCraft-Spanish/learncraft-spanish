@@ -1,4 +1,5 @@
 import type { VocabInfo } from '@application/units/useVocabInfo';
+import type { TagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import type { Vocabulary } from '@learncraft-spanish/shared';
 import type { JSX } from 'react';
 import { IconButton } from '@interface/components/general/IconButton/IconButton';
@@ -12,6 +13,8 @@ interface WordPanelModalProps {
   /** `useVocabInfo` in production — passed through to `WordPanel`. */
   vocabInfoHook: (vocab: Vocabulary) => VocabInfo;
   onClose: () => void;
+  /** Passed through to `WordPanel`. */
+  matchedSpelling?: TagMatchedSpelling;
 }
 
 /**
@@ -28,6 +31,7 @@ export function WordPanelModal({
   vocabulary,
   vocabInfoHook,
   onClose,
+  matchedSpelling,
 }: WordPanelModalProps): JSX.Element {
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -78,6 +82,7 @@ export function WordPanelModal({
           key={vocabulary.id}
           vocabulary={vocabulary}
           vocabInfoHook={vocabInfoHook}
+          matchedSpelling={matchedSpelling}
         />
       </div>
     </div>,

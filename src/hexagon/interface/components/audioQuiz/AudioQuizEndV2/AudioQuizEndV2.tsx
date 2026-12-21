@@ -11,7 +11,11 @@ export interface AudioQuizEndV2Props {
   quizLength: number;
   restartQuiz: () => void;
   returnToQuizSetup: () => void;
-  /** Autoplay-on only. Renders the navy "Skipped this run" card when > 0. */
+  /**
+   * Autoplay-on only. Renders the navy "Skipped this run" card when > 0.
+   * No caller passes this or `addedCount` yet: `useAudioQuiz` does not expose
+   * either number, so the cards never show.
+   */
   skippedCount?: number;
   /** Autoplay-off only. Renders the "Added while quizzing" card when > 0. */
   addedCount?: number;

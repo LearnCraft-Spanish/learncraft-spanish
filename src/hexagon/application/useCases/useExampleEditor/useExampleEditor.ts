@@ -1,16 +1,27 @@
+import type { SentenceSegment } from '@domain/functions/matchedSpelling';
 import type { ColumnDefinition, TableRow } from '@domain/PasteTable';
 import type { ValidationState } from '@domain/PasteTable/validationTypes';
 import type { EditableTableUseCaseProps } from '@interface/components/EditableTable/types';
 import type {
   ExampleTechnical,
+  ExampleVocabularyLink,
+  Spelling,
   UpdateExampleCommand,
+  Vocabulary,
 } from '@learncraft-spanish/shared';
 import { useSelectedExamplesContext } from '@application/coordinators/hooks/useSelectedExamplesContext';
 import { useExampleMutations } from '@application/queries/ExampleQueries/useExampleMutations';
 import { useExamplesToEditQuery } from '@application/queries/ExampleQueries/useExamplesToEditQuery';
 import { useEditTableState } from '@application/units/pasteTable';
 import { useTableValidation } from '@application/units/pasteTable/hooks';
+import useVocabulary from '@application/units/useVocabulary';
 import { normalizeError } from '@application/utils/queryUtils';
+import {
+  linkSpellingWarning,
+  parseVocabularyLinks,
+  planVocabularyLink,
+  segmentSentenceBySpellings,
+} from '@domain/functions/matchedSpelling';
 import {
   mapTableRowToDomain,
   normalizeRowCells,
@@ -21,7 +32,10 @@ import {
   mapDomainToTableRows,
   mapTableRowsToDomain,
 } from '@domain/PasteTable/functions/mappers';
-import { updateExampleCommandSchema } from '@learncraft-spanish/shared';
+import {
+  exampleVocabularyLinkSchema,
+  updateExampleCommandSchema,
+} from '@learncraft-spanish/shared';
 import { useCallback, useMemo, useState } from 'react';
 import { z } from 'zod';
 
@@ -41,7 +55,8 @@ export interface ExampleEditRow extends Record<string, unknown> {
   hasAudio: boolean;
   spanishAudio?: string; // For audio playback (derived, display-only)
   englishAudio?: string; // For audio playback (derived, display-only)
-  relatedVocabulary: number[];
+  /** Every vocabulary link, each with its Matched Spelling (or null). */
+  relatedVocabulary: ExampleVocabularyLink[];
   vocabularyComplete: boolean;
 }
 
@@ -90,8 +105,10 @@ function computeDerivedFields(row: { cells: Record<string, string> }): {
 function mapExampleToEditRow(example: ExampleTechnical): ExampleEditRow {
   const hasAudio = !!(example.spanishAudio && example.englishAudio);
   const audioUrls = generateAudioUrls(hasAudio, example.id);
-  const relatedVocabulary = example.vocabulary.map(
-    (vocabulary) => vocabulary.id,
+  // The links, not `example.vocabulary`: each link carries its Matched
+  // Spelling, which saving must send back.
+  const relatedVocabulary = example.vocabularyLinks.map(
+    ({ vocabularyId, spellingId }) => ({ vocabularyId, spellingId }),
   );
 
   return {
@@ -102,7 +119,6 @@ function mapExampleToEditRow(example: ExampleTechnical): ExampleEditRow {
     // Audio URLs are derived from hasAudio boolean
     spanishAudio: audioUrls.spanishAudioLa,
     englishAudio: audioUrls.englishAudio,
-    // The ids of the vocabulary items that are related to this example
     relatedVocabulary,
     vocabularyComplete: example.vocabularyComplete,
   };
@@ -131,9 +147,69 @@ function mapEditRowToUpdateCommand(
     english: row.english,
     spanishAudio: audioUrls.spanishAudioLa,
     englishAudio: audioUrls.englishAudio,
-    relatedVocabulary: row.relatedVocabulary,
+    // Always the full link list, spellingId: null included. The API reads a
+    // missing list as "no links" and deletes them all.
+    relatedVocabulary: row.relatedVocabulary ?? [],
     vocabularyComplete: row.vocabularyComplete,
   };
+}
+
+/** One vocabulary link of an Example, ready to show. */
+export interface VocabularyLinkView {
+  vocabularyId: number;
+  /** The Matched Spelling's id, or null for "no spelling". */
+  spellingId: number | null;
+  /** Undefined when the item is not in the vocabulary list. */
+  vocabulary: Vocabulary | undefined;
+  /** The Spellings the person can switch the link to. */
+  spellingOptions: Spelling[];
+  /** The link's spelling is not one of the item's Spellings. */
+  hasUnknownSpelling: boolean;
+  /** A non-blocking warning about the link's spelling, or null. */
+  warning: string | null;
+}
+
+/** One Example row's vocabulary links. */
+export interface RowVocabularyLinks {
+  links: VocabularyLinkView[];
+  vocabularyIds: number[];
+  /** A spelling choice waiting on the person, for this row */
+  pendingChoice: PendingSpellingChoice | null;
+  /** Why the item the person tried to add to this row was not added */
+  notice: string | null;
+}
+
+/** Several Spellings appear in the sentence: the person picks one. */
+export interface PendingSpellingChoice {
+  rowId: string;
+  vocabularyId: number;
+  word: string;
+  candidates: Spelling[];
+  /** The Example's Spanish text, each candidate's place in it marked */
+  sentence: SentenceSegment[];
+}
+
+/** An explanation of why a vocabulary item was not added. */
+interface VocabularyLinkNotice {
+  rowId: string;
+  message: string;
+}
+
+/** Linking vocabulary to Examples, each link through its Matched Spelling. */
+export interface ExampleVocabularyLinksApi {
+  vocabularyList: Vocabulary[];
+  /** Keyed by table row id. */
+  linksByRowId: Record<string, RowVocabularyLinks>;
+  addVocabulary: (rowId: string, vocabularyId: number) => void;
+  removeVocabulary: (rowId: string, vocabularyId: number) => void;
+  setLinkSpelling: (
+    rowId: string,
+    vocabularyId: number,
+    spellingId: number | null,
+  ) => void;
+  chooseSpelling: (spellingId: number) => void;
+  cancelSpellingChoice: () => void;
+  dismissLinkNotice: () => void;
 }
 
 /**
@@ -149,6 +225,8 @@ export interface UseExampleEditorResult {
     onAudioError: (rowId: string, columnId: string) => void;
     onAudioSuccess: (rowId: string, columnId: string) => void;
   };
+  /** Vocabulary links and their Matched Spellings */
+  vocabularyLinks: ExampleVocabularyLinksApi;
 }
 
 /**
@@ -172,7 +250,7 @@ const exampleEditRowSchema = updateExampleCommandSchema
     spanish: z.string().min(1, 'Spanish text is required'),
     english: z.string().min(1, 'English translation is required'),
     hasAudio: z.coerce.boolean(),
-    relatedVocabulary: z.array(z.coerce.number()),
+    relatedVocabulary: z.array(exampleVocabularyLinkSchema),
     vocabularyComplete: z.coerce.boolean(),
   });
 
@@ -202,6 +280,37 @@ const exampleEditColumns: ColumnDefinition[] = [
 ];
 
 /**
+ * The validation error for a relatedVocabulary cell, or null. Empty means
+ * no links.
+ */
+function relatedVocabularyCellError(value: string): string | null {
+  if (!value.trim()) {
+    return null;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return 'Invalid format: must be a valid array';
+  }
+  if (!Array.isArray(parsed)) {
+    return 'Related vocabulary must be an array';
+  }
+  if (
+    !parsed.every((item) => exampleVocabularyLinkSchema.safeParse(item).success)
+  ) {
+    return 'Each link needs a vocabulary id and a spelling id or null';
+  }
+  const vocabularyIds = parsed.map(
+    (item: ExampleVocabularyLink) => item.vocabularyId,
+  );
+  if (new Set(vocabularyIds).size !== vocabularyIds.length) {
+    return 'A vocabulary item can be linked only once';
+  }
+  return null;
+}
+
+/**
  * Use case hook for editing examples using a paste table
  *
  * Features:
@@ -226,6 +335,16 @@ export function useExampleEditor(): UseExampleEditorResult {
     useExamplesToEditQuery(selectedExampleIds);
 
   const { updateExamples } = useExampleMutations();
+
+  const { vocabulary: vocabularyList } = useVocabulary();
+
+  // Several Spellings appear for an item being added: wait for the person
+  const [pendingSpellingChoice, setPendingSpellingChoice] =
+    useState<PendingSpellingChoice | null>(null);
+  // Why the last item the person tried to add was not added
+  const [linkNotice, setLinkNotice] = useState<VocabularyLinkNotice | null>(
+    null,
+  );
 
   // 1. Source data is always true and fresh (from server)
   // Map source examples to edit rows with initial derived field computation
@@ -333,40 +452,16 @@ export function useExampleEditor(): UseExampleEditorResult {
       });
     });
 
-    // Custom validation for relatedVocabulary: must be valid JSON array of numbers
+    // Custom validation for relatedVocabulary: a JSON array of links, at
+    // most one per vocabulary item
     let hasRelatedVocabularyErrors = false;
     editTableState.data.rows.forEach((row) => {
-      const value = row.cells.relatedVocabulary || '';
-      if (!value.trim()) {
-        // Empty is valid (no vocabulary selected)
-        return;
-      }
-
-      try {
-        const parsed = JSON.parse(value);
-        if (!Array.isArray(parsed)) {
-          if (!mergedErrors[row.id]) mergedErrors[row.id] = {};
-          mergedErrors[row.id].relatedVocabulary =
-            'Related vocabulary must be an array';
-          hasRelatedVocabularyErrors = true;
-          return;
-        }
-
-        // Validate all items are numbers
-        const invalidItems = parsed.filter(
-          (item) => typeof item !== 'number' || Number.isNaN(item),
-        );
-        if (invalidItems.length > 0) {
-          if (!mergedErrors[row.id]) mergedErrors[row.id] = {};
-          mergedErrors[row.id].relatedVocabulary =
-            'All vocabulary IDs must be valid numbers';
-          hasRelatedVocabularyErrors = true;
-        }
-      } catch {
-        // Invalid JSON
+      const error = relatedVocabularyCellError(
+        row.cells.relatedVocabulary || '',
+      );
+      if (error) {
         if (!mergedErrors[row.id]) mergedErrors[row.id] = {};
-        mergedErrors[row.id].relatedVocabulary =
-          'Invalid format: must be a valid array';
+        mergedErrors[row.id].relatedVocabulary = error;
         hasRelatedVocabularyErrors = true;
       }
     });
@@ -422,7 +517,193 @@ export function useExampleEditor(): UseExampleEditorResult {
     // exampleEditColumns is a constant, not a dependency
   ]);
 
-  // 9. Compose table props before returning (following codebase pattern)
+  // 9. Vocabulary links. Each link records its Matched Spelling: which of the
+  // item's Spellings the Spanish text contains.
+  const vocabularyById = useMemo(() => {
+    const byId = new Map<number, Vocabulary>();
+    // The examples carry their own items, in case the full list hasn't loaded
+    examplesToEdit?.forEach((example) =>
+      example.vocabulary.forEach((item) => byId.set(item.id, item)),
+    );
+    vocabularyList.forEach((item) => byId.set(item.id, item));
+    return byId;
+  }, [examplesToEdit, vocabularyList]);
+
+  const linksByRowId = useMemo(() => {
+    const byRow: Record<string, RowVocabularyLinks> = {};
+    editTableState.data.rows.forEach((row) => {
+      const spanish = row.cells.spanish || '';
+      const links = parseVocabularyLinks(row.cells.relatedVocabulary || '');
+      byRow[row.id] = {
+        vocabularyIds: links.map((link) => link.vocabularyId),
+        links: links.map((link) => {
+          const vocabulary = vocabularyById.get(link.vocabularyId);
+          const spellingOptions = vocabulary?.spellings ?? [];
+          return {
+            vocabularyId: link.vocabularyId,
+            spellingId: link.spellingId,
+            vocabulary,
+            spellingOptions,
+            hasUnknownSpelling:
+              link.spellingId !== null &&
+              !spellingOptions.some((s) => s.id === link.spellingId),
+            warning: linkSpellingWarning(spanish, link, vocabulary),
+          };
+        }),
+        pendingChoice:
+          pendingSpellingChoice?.rowId === row.id
+            ? pendingSpellingChoice
+            : null,
+        notice: linkNotice?.rowId === row.id ? linkNotice.message : null,
+      };
+    });
+    return byRow;
+  }, [
+    editTableState.data.rows,
+    vocabularyById,
+    pendingSpellingChoice,
+    linkNotice,
+  ]);
+
+  const { updateCell } = editTableState;
+  const rows = editTableState.data.rows;
+
+  /** Apply a change to one row's links and write them back to its cell. */
+  const updateRowLinks = useCallback(
+    (
+      rowId: string,
+      change: (links: ExampleVocabularyLink[]) => ExampleVocabularyLink[],
+    ) => {
+      const row = rows.find((r) => r.id === rowId);
+      if (!row) return;
+      const links = parseVocabularyLinks(row.cells.relatedVocabulary || '');
+      updateCell(rowId, 'relatedVocabulary', JSON.stringify(change(links)));
+    },
+    [rows, updateCell],
+  );
+
+  const addVocabulary = useCallback(
+    (rowId: string, vocabularyId: number) => {
+      const row = rows.find((r) => r.id === rowId);
+      if (!row) return;
+      setPendingSpellingChoice(null);
+      setLinkNotice(null);
+      const links = parseVocabularyLinks(row.cells.relatedVocabulary || '');
+      const vocabulary = vocabularyById.get(vocabularyId);
+      if (!vocabulary) {
+        // Not in the list, so its Spellings are unknown: link without one,
+        // unless it is already linked
+        if (!links.some((link) => link.vocabularyId === vocabularyId)) {
+          updateRowLinks(rowId, (current) => [
+            ...current,
+            { vocabularyId, spellingId: null },
+          ]);
+        }
+        return;
+      }
+      const plan = planVocabularyLink(
+        row.cells.spanish || '',
+        vocabulary,
+        links,
+      );
+      switch (plan.kind) {
+        case 'alreadyLinked':
+          setLinkNotice({ rowId, message: plan.message });
+          return;
+        case 'choose':
+          setPendingSpellingChoice({
+            rowId,
+            vocabularyId,
+            word: vocabulary.word,
+            candidates: plan.candidates,
+            sentence: segmentSentenceBySpellings(
+              row.cells.spanish || '',
+              plan.candidates,
+            ),
+          });
+          return;
+        case 'link':
+          updateRowLinks(rowId, (current) => [...current, plan.link]);
+      }
+    },
+    [rows, vocabularyById, updateRowLinks],
+  );
+
+  const removeVocabulary = useCallback(
+    (rowId: string, vocabularyId: number) => {
+      updateRowLinks(rowId, (links) =>
+        links.filter((link) => link.vocabularyId !== vocabularyId),
+      );
+    },
+    [updateRowLinks],
+  );
+
+  const setLinkSpelling = useCallback(
+    (rowId: string, vocabularyId: number, spellingId: number | null) => {
+      updateRowLinks(rowId, (links) =>
+        links.map((link) =>
+          link.vocabularyId === vocabularyId
+            ? { vocabularyId, spellingId }
+            : link,
+        ),
+      );
+    },
+    [updateRowLinks],
+  );
+
+  const chooseSpelling = useCallback(
+    (spellingId: number) => {
+      if (!pendingSpellingChoice) return;
+      const { rowId, vocabularyId } = pendingSpellingChoice;
+      setPendingSpellingChoice(null);
+      updateRowLinks(rowId, (links) =>
+        links.some((link) => link.vocabularyId === vocabularyId)
+          ? links
+          : [...links, { vocabularyId, spellingId }],
+      );
+    },
+    [pendingSpellingChoice, updateRowLinks],
+  );
+
+  const cancelSpellingChoice = useCallback(() => {
+    setPendingSpellingChoice(null);
+  }, []);
+
+  const dismissLinkNotice = useCallback(() => {
+    setLinkNotice(null);
+  }, []);
+
+  const { discardChanges } = editTableState;
+  const handleDiscard = useCallback(() => {
+    setPendingSpellingChoice(null);
+    setLinkNotice(null);
+    discardChanges();
+  }, [discardChanges]);
+
+  const vocabularyLinks = useMemo<ExampleVocabularyLinksApi>(
+    () => ({
+      vocabularyList,
+      linksByRowId,
+      addVocabulary,
+      removeVocabulary,
+      setLinkSpelling,
+      chooseSpelling,
+      cancelSpellingChoice,
+      dismissLinkNotice,
+    }),
+    [
+      vocabularyList,
+      linksByRowId,
+      addVocabulary,
+      removeVocabulary,
+      setLinkSpelling,
+      chooseSpelling,
+      cancelSpellingChoice,
+      dismissLinkNotice,
+    ],
+  );
+
+  // 10. Compose table props before returning (following codebase pattern)
   const tableProps = useMemo<EditableTableUseCaseProps>(
     () => ({
       rows: editTableState.data.rows,
@@ -435,7 +716,7 @@ export function useExampleEditor(): UseExampleEditorResult {
       clearActiveCellInfo: editTableState.clearActiveCellInfo,
       hasUnsavedChanges: editTableState.hasUnsavedChanges,
       onSave: handleApplyChanges,
-      onDiscard: editTableState.discardChanges,
+      onDiscard: handleDiscard,
       isSaving,
       isLoading: isLoadingExamplesToEdit,
       isValid: mergedValidationState.isValid,
@@ -449,7 +730,7 @@ export function useExampleEditor(): UseExampleEditorResult {
       editTableState.setActiveCellInfo,
       editTableState.clearActiveCellInfo,
       editTableState.hasUnsavedChanges,
-      editTableState.discardChanges,
+      handleDiscard,
       handleApplyChanges,
       mergedValidationState.errors,
       mergedValidationState.isValid,
@@ -465,5 +746,6 @@ export function useExampleEditor(): UseExampleEditorResult {
       onAudioError: registerAudioError,
       onAudioSuccess: clearAudioError,
     },
+    vocabularyLinks,
   };
 }
