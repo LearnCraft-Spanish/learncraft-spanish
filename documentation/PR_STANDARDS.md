@@ -41,7 +41,7 @@ Three reviewers run after definition of done. Each is a Claude Code subagent fil
 | tests        | `review-tests.md`        | Sonnet | `src/**`, `eslint-rules/**` | [`TESTING_STANDARDS.md`](./TESTING_STANDARDS.md) and the testing docs |
 | PR standards | `review-pr-standards.md` | Haiku  | every PR                    | this file                                                             |
 
-**Advisory during the trial.** All three are `"advisory": true` in the `reviewers` list of `.github/workflows/ai-review.yml`: they comment, but never fail **AI Review**. To make one blocking, remove its `"advisory": true`. Report a blocking finding that is not a clear rule break as a false block, so the reviewer file or the doc can be fixed.
+**Advisory during the trial.** All three are `"advisory": true` in the `reviewers` list of `.github/workflows/ai-review.yml`: they comment, but never fail **AI Review**. To make one blocking, remove its `"advisory": true`. Report a blocking finding that is not a clear rule break as a false block (a comment on the PR), so the reviewer file or the doc can be fixed.
 
 ## Size
 
