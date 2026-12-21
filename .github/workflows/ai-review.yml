@@ -1,5 +1,7 @@
 # AI review: calls the shared pipeline in LearnCraft-Spanish/.github.
-# Today it runs the definition-of-done gate and publishes the "AI Review" check.
+# It runs the definition-of-done gate, then the focused reviewers, and publishes the "AI Review" check.
+# The reviewers are advisory during the trial: they comment but never fail the check.
+# To make one blocking, remove its "advisory" flag (documentation/PR_STANDARDS.md#focused-reviewers).
 # Rules for the `Tickets:` and `AI review skipped:` lines: documentation/PR_STANDARDS.md
 name: AI Review
 
@@ -23,8 +25,13 @@ jobs:
   ai-review:
     uses: LearnCraft-Spanish/.github/.github/workflows/ai-review.yml@main
     with:
-      # Boundaries, tests and PR-standards reviewers come after the docs audit.
-      reviewers: '[]'
+      # Agent files: .claude/agents/. Advisory while on trial.
+      reviewers: >-
+        [
+        {"name": "boundaries", "agent-file": ".claude/agents/review-boundaries.md", "model": "sonnet", "advisory": true, "paths": ["src/hexagon/**"]},
+        {"name": "tests", "agent-file": ".claude/agents/review-tests.md", "model": "sonnet", "advisory": true, "paths": ["src/**", "eslint-rules/**"]},
+        {"name": "pr-standards", "agent-file": ".claude/agents/review-pr-standards.md", "model": "haiku", "advisory": true}
+        ]
       # PRs merged to staging before this repo called the pipeline have no AI Review
       # result; release PRs to main don't require one from them.
       release-since: '2026-12-16T19:00:00Z'
