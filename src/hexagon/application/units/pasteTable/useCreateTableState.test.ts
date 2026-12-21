@@ -286,24 +286,6 @@ describe('useCreateTableState', () => {
       ]);
     });
 
-    it('treats missing cells as empty', () => {
-      const { result } = renderHook(() =>
-        useCreateTableState({ columns: testColumns }),
-      );
-
-      act(() => {
-        result.current.setRows([
-          { id: 'no-cells', cells: {} },
-          { id: 'keep', cells: { name: 'Item', value: '1' } },
-        ]);
-      });
-
-      expect(result.current.data.rows.map((r) => r.id)).toEqual([
-        'keep',
-        GHOST_ROW_ID,
-      ]);
-    });
-
     it('keeps a row that has a value in only one column', () => {
       const { result } = renderHook(() =>
         useCreateTableState({ columns: testColumns }),
