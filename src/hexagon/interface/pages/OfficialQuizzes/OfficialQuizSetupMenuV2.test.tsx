@@ -1,4 +1,4 @@
-import type { OfficialQuizSetupMenuProps } from '@interface/pages/OfficialQuizzes/OfficialQuizSetupMenu';
+import type { OfficialQuizSetupMenuProps } from '@interface/pages/OfficialQuizzes/OfficialQuizSetupMenuV2';
 import type { QuizGroup } from '@learncraft-spanish/shared';
 import { OfficialQuizSetupMenuV2 } from '@interface/pages/OfficialQuizzes/OfficialQuizSetupMenuV2';
 import { fireEvent, render, screen } from '@testing-library/react';

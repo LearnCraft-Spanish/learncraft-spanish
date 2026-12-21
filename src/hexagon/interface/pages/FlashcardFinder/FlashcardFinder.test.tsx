@@ -4,11 +4,6 @@ import {
   overrideMockUseFlashcardFinder,
   resetMockUseFlashcardFinder,
 } from '@application/useCases/useFlashcardFinder/useFlashcardFinder.mock';
-import {
-  mockUseStudentUiVersion,
-  overrideMockUseStudentUiVersion,
-  resetMockUseStudentUiVersion,
-} from '@application/useCases/useStudentUiVersion.mock';
 import FlashcardFinder from '@interface/pages/FlashcardFinder';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -21,10 +16,6 @@ const mockCopyTableToClipboard = vi.fn();
 
 vi.mock('@application/useCases/useFlashcardFinder', () => ({
   default: mockUseFlashcardFinder,
-}));
-
-vi.mock('@application/useCases/useStudentUiVersion', () => ({
-  useStudentUiVersion: mockUseStudentUiVersion,
 }));
 
 vi.mock('react-router-dom', async () => {
@@ -191,88 +182,12 @@ function renderFinder(): void {
 describe('flashcard finder page', () => {
   afterEach(() => {
     resetMockUseFlashcardFinder();
-    resetMockUseStudentUiVersion();
     mockNavigate.mockReset();
     mockCopyTableToClipboard.mockReset();
     cleanup();
   });
 
-  it('renders the v1 heading and tree when the version is v1', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    renderFinder();
-
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Flashcard Finder' }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId('filter-panel')).toHaveAttribute(
-      'data-audio',
-      'false',
-    );
-    expect(screen.getByTestId('filter-panel')).toHaveAttribute(
-      'data-spanglish',
-      'false',
-    );
-    expect(screen.getByTestId('example-table')).toBeInTheDocument();
-    expect(screen.queryByText('Building for')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('filter-section')).not.toBeInTheDocument();
-  });
-
-  it('renders the v1 loading state', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    overrideMockUseFlashcardFinder({ initialLoading: true });
-
-    renderFinder();
-
-    expect(screen.getByText('Loading Flashcard Finder')).toBeInTheDocument();
-  });
-
-  it('passes first-page loading to the v1 table', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    overrideMockUseFlashcardFinder({
-      exampleQuery: {
-        ...mockUseFlashcardFinder().exampleQuery,
-        isLoading: true,
-        page: 1,
-      },
-    });
-
-    renderFinder();
-
-    expect(screen.getByTestId('example-table')).toBeInTheDocument();
-  });
-
-  it('passes later-page loading to the v1 table', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    overrideMockUseFlashcardFinder({
-      exampleQuery: {
-        ...mockUseFlashcardFinder().exampleQuery,
-        isLoading: true,
-        page: 2,
-      },
-    });
-
-    renderFinder();
-
-    expect(screen.getByTestId('example-table')).toBeInTheDocument();
-  });
-
-  it('renders the v1 error state', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    overrideMockUseFlashcardFinder({ error: new Error('failed') });
-
-    renderFinder();
-
-    expect(
-      screen.getByRole('heading', {
-        level: 2,
-        name: 'Error Loading Flashcard Finder',
-      }),
-    ).toBeInTheDocument();
-  });
-
   it('renders the heading and sections when the version is v2', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
-
     renderFinder();
 
     expect(
@@ -280,8 +195,8 @@ describe('flashcard finder page', () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId('filter-section')).toBeInTheDocument();
     expect(screen.getByTestId('results-section')).toBeInTheDocument();
-    // STUDENT_FLASHCARDS.md requires the results row to reflow below 768px
-    // rather than scroll sideways.
+    // The results row reflows below 768px rather than scrolling sideways
+    // (see studentFlashcards/README.md).
     expect(screen.getByTestId('results-section')).toHaveAttribute(
       'data-mobile-layout',
       'true',
@@ -298,8 +213,6 @@ describe('flashcard finder page', () => {
   });
 
   it('lets the results collect when the use case allows it', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
-
     renderFinder();
 
     expect(screen.getByTestId('results-section')).toHaveAttribute(
@@ -309,7 +222,6 @@ describe('flashcard finder page', () => {
   });
 
   it('renders read-only results when the use case does not allow collecting', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     overrideMockUseFlashcardFinder({ canCollect: false });
 
     renderFinder();
@@ -326,7 +238,6 @@ describe('flashcard finder page', () => {
   });
 
   it('keeps the v2 shell and uses skeleton loading, not a spinner page', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     overrideMockUseFlashcardFinder({ initialLoading: true });
 
     renderFinder();
@@ -345,7 +256,6 @@ describe('flashcard finder page', () => {
   });
 
   it('renders the v2 error state', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     overrideMockUseFlashcardFinder({ error: new Error('failed') });
 
     renderFinder();
@@ -359,7 +269,6 @@ describe('flashcard finder page', () => {
   });
 
   it('passes first-page loading through to v2 results', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     overrideMockUseFlashcardFinder({
       exampleQuery: {
         ...mockUseFlashcardFinder().exampleQuery,
@@ -382,7 +291,6 @@ describe('flashcard finder page', () => {
   });
 
   it('passes later-page loading through to v2 results', () => {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     overrideMockUseFlashcardFinder({
       exampleQuery: {
         ...mockUseFlashcardFinder().exampleQuery,
@@ -408,14 +316,12 @@ describe('flashcard finder page', () => {
 describe('flashcard finder v2 interactions', () => {
   afterEach(() => {
     resetMockUseFlashcardFinder();
-    resetMockUseStudentUiVersion();
     mockNavigate.mockReset();
     mockCopyTableToClipboard.mockReset();
     cleanup();
   });
 
   function renderV2(): void {
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     renderFinder();
   }
 

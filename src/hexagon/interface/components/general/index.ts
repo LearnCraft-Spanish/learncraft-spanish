@@ -26,5 +26,4 @@ export * from '@interface/components/general/Skeleton';
 export * from '@interface/components/general/TextInput';
 export * from '@interface/components/general/Toggle';
 export * from '@interface/components/general/ToggleSwitch';
-export * from '@interface/components/general/UiScope/UiScope';
 export * from '@interface/components/general/VocabTagFilter';

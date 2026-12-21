@@ -1,6 +1,6 @@
 # 0001: Secrets live in Doppler and sync to Netlify, build secrets included
 
-**Status:** Proposed (2026-11-04)
+**Status:** Accepted (2026-11-04)
 
 ## Context
 
@@ -24,7 +24,7 @@ This repo is a static Vite site on one Netlify site: `main` deploys to productio
 
 - **Copy the backend's `tst_build` split** (sync only public values; fetch build secrets with a Doppler token inside the Netlify build). Netlify installs before the build command, so this means disabling its install and running the Doppler CLI in the build, for no protection a static site needs.
 - **Two Netlify sites** so each config syncs to a whole site. Doppler's sync already targets a deploy context.
-- **Wrap tests in `doppler run --config tst`** like the backend. Tests read no real values, and the Cursor sandbox and Cloud Agent VMs have no Doppler CLI.
+- **Wrap tests in `doppler run --config tst`** like the backend. Tests read no real values, and cloud agent sessions have no Doppler CLI.
 - **A Doppler webhook calling a Netlify build hook on secret changes.** We tried it. Netlify snapshots env vars when it queues the build, which happens before Doppler's sync writes the new value, so the triggered build always ran one change behind, with no visible failure. Neither side offers a delay to fix the ordering. A relay that deliberately delays the forwarded request would fix it, but means standing up and maintaining infrastructure outside Doppler, Netlify and GitHub for a rare event (a secret change) that a manual redeploy already handles.
 
 ## Consequences
@@ -32,5 +32,5 @@ This repo is a static Vite site on one Netlify site: `main` deploys to productio
 - Every developer needs the Doppler CLI and workspace access. On the free plan anyone with access can read `prd`.
 - Turning on deploy previews or adding Netlify Functions reopens this decision: the repo is public, and a fork's preview build or a function would see the synced secrets.
 - The allowlist in `env-guard.js` must be edited to add a public key, and the build-secret list to add a secret. Forgetting the second only weakens the output scan; forgetting the first fails loudly.
-- Netlify still authenticates installs through the `${GH_PACKAGE_KEY}` line in the committed `.npmrc`, which pnpm 11 ignores. Upgrading Netlify's pnpm means moving that auth.
+- Netlify authenticates installs through the `PNPM_CONFIG__AUTH` environment variable, synced from Doppler, because pnpm 11 ignores `${...}` tokens in a project `.npmrc` (see `documentation/SECRETS.md`).
 - `GH_PACKAGE_KEY` is copied into `dev`, `tst`, `stg` and `prd`, since the free plan has no references.

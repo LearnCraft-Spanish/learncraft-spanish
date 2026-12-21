@@ -6,7 +6,7 @@ export function SelectedExamplesProvider({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}): React.JSX.Element {
   const [selectedExampleIds, setSelectedExampleIds] = useState<number[]>([]);
   const updateSelectedExamples = useCallback((exampleIds: number[]) => {
     setSelectedExampleIds(exampleIds);

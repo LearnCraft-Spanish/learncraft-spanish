@@ -1,152 +1,70 @@
-# 🧪 Testing Standards (v1.0)
+# Testing Standards
 
-_For LearnCraft Spanish Software Development_
+Policy for what a PR must test and what blocks it. For how to write a hexagon test, use the [`write-hexagon-test`](../.claude/skills/write-hexagon-test/SKILL.md) skill. Why the test setup looks the way it does: [`src/hexagon/testing/DECISIONS.md`](../src/hexagon/testing/DECISIONS.md).
 
----
+## What a PR must test
 
-## 🟢 Goals
+- New or changed logic (a hook, a domain function, an adapter) has a test that covers the change.
+- A bug fix has a regression test that fails without the fix.
+- Config, constants and comment-only changes need no test, unless they change behavior.
+- Code that is hard to test is a design signal: separate the logic from the I/O instead of skipping the test.
+- There is no coverage threshold. Coverage numbers are informational.
 
-- Ensure code changes are safe and testable.
-- Improve test coverage progressively without blocking velocity.
-- Reflect our architectural boundaries in our testing strategy.
-- Foster trust in the system through meaningful, maintainable tests.
+## Blocking rules
 
----
+The AI tests review blocks a PR on exactly these four. Everything else it raises is a suggestion.
 
-## ✅ Baseline Testing Rules (All Code)
+1. New or changed logic without a test that covers the change.
+2. A test that mocks its own subject, or cannot fail (for example, it asserts on a mock's return value).
+3. A new local `vi.mock` of app code, instead of the global mocks plus `override*()`.
+4. A new adapter, query or coordinator without its `.mock.ts`.
 
-1. **All changes must pass all existing tests.**  
-   No exceptions. If tests are failing, fix them before merging.
+## Mocking standard
 
-2. **When you modify or create a file, you must do one of the following:**
-   - **New features:** Add at least one meaningful unit or integration test that covers the new logic.
-   - **Bug fixes:** Add a regression test that would have caught the issue.
-   - **Refactoring:** Ensure no test coverage is lost (or ideally improved). Rerun affected tests.
-   - **Legacy files with no tests:** If you're adding/modifying logic, write at least two success tests, and one failure test covering the file. Write at least 1 test covering the touched functionality
+Hexagon tests run on the global mocks in [`setupTests.ts`](../src/hexagon/testing/setupTests.ts). Each mock comes from a `.mock.ts` file next to its hook, exports `{ mock, override, reset }`, and starts on happy-path defaults. A test changes only what it cares about with `override*()`; the global `afterEach` resets everything.
 
-3. **If it’s not testable, something’s wrong.**  
-   Revisit the original file, then discuss with your team. The hexagonal pattern should encourage testable separation between logic and IO.
+- **New tests use the global mocks and `override*()`.**
+- **`vi.mock` is fine for third-party libraries** (for example `react-router-dom`, `react-toastify`).
+- **Existing tests that `vi.mock` app modules locally stay as they are.** This is a ratchet: it applies to new code, and no backfill is required.
+- **Do not mock the domain.** Test domain logic directly.
+- **`.mock.ts` files are required** for adapters, queries and coordinators, because other layers' tests mock them. A unit or use case gets one only when a consumer's test needs it.
+- **Mock files are typed.** `no-untyped-mocks` lints `*.mock.ts` and `*.mock.tsx`. Test files are not covered.
 
----
+### What a test may import
 
-## 🧱 Testing in Hexagonal Architecture
+The rule is in [`testing/BOUNDARIES.md`](../src/hexagon/testing/BOUNDARIES.md#what-test-and-mock-files-may-import) and enforced by lint.
 
-| Layer              | What to Test                                                                                 | What to Mock                                                                                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Domain**         | Fully unit tested. Pure logic should be testable directly. No tests for definitions          | None                                                                                                                                                            |
-| **Application**    | Units are unit tested, useCases are unit and integration tested                              | Adapters, anything that is maniuplating external data (namely units, queries, and sometimes coordinator hooks)                                                  |
-| **Ports**          | Covered indirectly by application layer integration tests                                    | Mocked at the adapter level inside application layer                                                                                                            |
-| **Interface**      | Unit tests for units, Integration tests for compositional components (pages, 'parent' units) | None                                                                                                                                                            |
-| **Infrastructure** | None                                                                                         | None (Infrastructure should never be used in testing. All access should come through ports & adapters in application layer, and should be mocked at that level) |
-| **Composition**    | None                                                                                         | Some Providers require mocks                                                                                                                                    |
+### What each layer tests
 
----
+| Layer          | Tests                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Domain         | Unit tests on pure logic. Definitions need none.                                                                        |
+| Application    | Unit tests for units, queries and adapters. Use cases get unit and integration tests against mocked adapters and units. |
+| Ports          | None of their own; covered through adapter and query tests.                                                             |
+| Interface      | Units unit-tested; pages and parent components integration-tested against mocked use cases.                             |
+| Infrastructure | Its own tests only, with `fetch` or the HTTP client faked.                                                              |
+| Composition    | None; some providers need mocks.                                                                                        |
 
-## 🧪 Mocking Rules
+## What CI runs
 
-1. **All exported data-returning hooks must have a mock.**
-   - If a hook:
-     - Can be used in another file
-     - Returns data (from API or tanstack)
-   - Then it must:
-     - Have unit tests
-     - Provide a mock (e.g. `./useThing.mock.ts`)
+| Job            | Command                 | Config                                                                                                                                                                             |
+| -------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `test`         | `pnpm run test`         | [`vitest.config.ts`](../vitest.config.ts): legacy code, with coverage excluding `src/hexagon`.                                                                                     |
+| `test-hexagon` | `pnpm run test:hexagon` | [`vitest.config-hexagon.ts`](../vitest.config-hexagon.ts): `**/hexagon/**` tests, with coverage excluding infrastructure, composition, ports, types, testing, mocks and constants. |
 
-2. **Mocks must be predictable and reusable.**
-   - Define default ("happy path") values and allow overrides.
-   - Utalize createOverrideableMock defined in testing/utils/createOverrideableMock.ts
+Both jobs are in [`ci.yml`](../.github/workflows/ci.yml) and must pass before merge to `staging`.
 
-3. **Don't mock the domain.**
-   - Never mock core business logic — test it directly with unit tests.
+## Mutation testing
 
-4. **UI/component-level tests must use external dependency mocks**
-   - Components that use data-fetching hooks should use those hooks' mocks in tests.
+Stryker runs only in the scheduled CI jobs `mutate.yml` and `mutate-hexagon.yml`. Agents never run `pnpm mutate`, `pnpm mutate:hexagon` or `stryker`.
 
-5. **Integration tests may use real implementations up to the boundary.**
-   - Example: A service test may call real domain logic but mock the API adapter.
+## Test quality
 
----
+- Name tests for the behavior they verify.
+- Tests are deterministic: no timing dependence, no flaky tests.
+- No skipped tests without a written reason.
+- Colocate `x.test.ts` and `x.mock.ts` with `x.ts`.
 
-## Using Mocks
+## Exceptions
 
-1. All Mocks will be created using createOverrideableMock function, located at:
-   `@testing/utils/createOverrideableMock.ts`
-1. The Mock should return the defaultMockImplementation, overrideMock function, and resetMock functions.
-
-- **All Mocks used in a test file must be initialized using the below pattern**
-  - Mock the component using either the defaultMockImplementation imported from the mock's file, or one defined locally in the test file
-
-```
-vi.mock('@path/to/file' () => {
-   overrideMock(defaultMockImplementation)
-})
-```
-
-- **Modified Global Mocks must be cleaned up with the following pattern**
-  - Resets to the default mock implementation, imported from the mock file
-
-```
-  afterEach(() => {
-   resetComponentToBeMocked();
-  });
-```
-
-OR
-
-```
-beforeEach(() => {
-   resetComponentToBeMocked();
-});
-```
-
-- All Mocks set using vi.mock in a test file are automatically cleaned up by vitest
-
-## 🧹 Test Environment & Cleanup
-
-**Philosophy: "Leave the testing environment the way you found it"**
-
-We follow the principle of cleaning up after ourselves rather than assuming nothing about the test environment. This enables tests to be more efficient while maintaining isolation.
-
-1. **Mock Cleanup is automatic**
-   - everything mocked in a test file is cleaned up by Vitest automatically. All global mocks get reset by the setupTests.js file
-
-2. **Assume Default Mocks from Setup**
-   - If something is mocked in the `setupTests` file, assume it is using the **default mock values** (happy path).
-   - You can rely on these defaults without redeclaring them in every test.
-
-3. **Override and Restore**
-   - If you override a mock (e.g., to test an error state), you can trust Vitest to reset it after the test file is done.
-
-4. **Why This Matters**
-   - Prevents test pollution and unexpected failures.
-   - Allows tests to run in any order without side effects.
-   - Makes test files more readable by reducing redundant setup.
-
----
-
-## 📈 Progressive Improvement
-
-- **No required % coverage**, but **coverage should never decrease**.
-- **Each pull request should improve test coverage and/or reliability**, even slightly.
-- If modifying a file with no tests, **add at least 4 tests.** 2 success and 1 failure for the file, 1 covering the new changes
-
----
-
-## 🧰 Recommended Practices
-
-- Write fast, deterministic unit tests for core logic.
-- Use integration tests to verify module collaboration.
-- Keep tests isolated with mocks to reflect hexagonal boundaries.
-- Use clear naming and structure:
-  - colocated test files (e.g. `file.test.ts`)
-  - colocated mock files (e.g. `file.mock.ts`)
-- Prefer clarity over coverage — good tests are readable, relevant, and reliable. (NO FLAKEY TESTS)
-
----
-
-## 🧯 Exceptions
-
-- Pure config, constants, or comment-only changes don’t require new tests. (UNLESS THEY CHANGE EXPECTED BEHAVIORS)
-- Experimental code may be committed to the development branch without test coverage if:
-  - It is **clearly marked** (e.g., `EXPERIMENTAL_` or TODO)
-  - A test plan or coverage task is tracked separately before merge
+Experimental code may merge to `staging` without tests when it is clearly marked (`EXPERIMENTAL_` or a TODO) and a test task is tracked separately before it ships.

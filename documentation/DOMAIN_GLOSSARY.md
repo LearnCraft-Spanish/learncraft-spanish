@@ -43,6 +43,19 @@ The Coach responsible for a Coaching Student, their Membership, and their Weekly
 **Homework Corrector**:
 The Coach who graded an Assignment; not necessarily the student's Primary Coach.
 
+**Using as Student**:
+A Coach or Admin has chosen to use the app as a Student. Until they do, staff see their staff tools and cannot open student tools such as My Flashcards, apart from the read-only catalog tools. Only a Student whose role is `student` can be used this way, not a Limited Student.
+_Code_: `src/hexagon/application/coordinators/hooks/useUsingAsStudent.ts`, `canUseAsStudent` in `src/hexagon/domain/studentAccess.ts`
+
+**Active Student**:
+The Student whose records the app is showing: the signed-in person, unless a Coach or Admin has picked another Student. `isOwnUser` is true when the Active Student is the signed-in person.
+_Avoid_: selected student, current user
+_Code_: `src/hexagon/application/coordinators/hooks/useActiveStudent.ts`
+
+**Home View**:
+Which home screen `/` shows, worked out from the person's roles: `student`, `staffTools`, `limited` or `free`. Staff get `staffTools` until they are Using as Student, then `student`. Only the `student` view gets the student nav.
+_Code_: `resolveHomeView` in `src/hexagon/domain/studentAccess.ts`
+
 ## Curriculum
 
 **Course**:
@@ -70,6 +83,10 @@ _Note_: every Student is given a Cohort letter, but only a small fraction actual
 **Lesson Range**:
 A from-Lesson and to-Lesson a Student picks to narrow a quiz to recent material, such as their latest 20 Lessons.
 
+**Include Unpublished**:
+A filter setting that adds unpublished Courses and Lessons to the Course and Lesson pickers. Only Admins see the toggle, in the Flashcard Finder and Flashcard Manager filters. Without it the pickers list published Courses only.
+_Code_: `src/hexagon/application/queries/useCoursesWithLessons.ts`, `src/hexagon/interface/components/studentFlashcards/FilterSection/FilterSection.tsx`
+
 ## Examples & Vocabulary
 
 **Example**:
@@ -93,6 +110,10 @@ A short English gloss that tells apart Vocabulary items sharing the same word.
 
 **Spelling**:
 A written form in which a Vocabulary item appears in Examples. A student's **Known Spellings** are the Spellings they have met by a given Lesson.
+
+**Matched Spelling**:
+The Spelling through which an Example links a Vocabulary item: the form the Example's Spanish text contains. A link may have none, for items with no fixed string in the sentence.
+_Schema_: `example` (`vocabularyLinks`)
 
 **Subcategory**:
 A themed group of Vocabulary within one part of speech, such as "Time, general".
@@ -164,6 +185,31 @@ An Audio Quiz that plays the Spanish, gives the student time to understand it, t
 **Speaking Quiz**:
 An Audio Quiz that plays the English, gives the student time to say the Spanish aloud, then plays the Spanish.
 
+**Quiz Session**:
+One sitting of one quiz by a Student or Limited Student, recorded so the team can see how quizzes are used. A new session starts each time a quiz starts or restarts, and records the furthest card reached, the quiz length, and whether the student reached the end screen. Quizzes taken by Free Users, Coaches or Admins, or anyone using the app on a Student's behalf, are not recorded. The frontend keeps unsent sessions on the device and sends them to the API in the background, never in the student's way.
+_Schema_: `quizSession`
+_Note_: a quiz's skill tags are recorded as their keys (`skillTagKeys`), plus a Quiz Preset when one was used. An Official Quiz has no lesson range of its own.
+_Note_: a course with prerequisites (Post-Challenge, Post-Podcast) selects a virtual "from" lesson meaning "all the prerequisite lessons". That is recorded as the selected course with a null `fromLesson` (from the start of the prerequisites) and the real `toLesson`. When the range is only the prerequisite, the prerequisite course and its real range are recorded instead, such as course 3, lessons 1 to 20.
+_Note_: the API keeps the furthest copy of a session: a later send of the same session replaces an earlier one that is less far along, and a completed session is never changed. The frontend therefore also sends mid-quiz progress (page hidden, quiz left) and re-sends as the student goes on.
+
+**Quiz Source**:
+Where a quiz's Examples come from: `official` (an Official Quiz), `custom` (a Custom Quiz, which includes the Limited Student's lesson-range audio quiz), or `myFlashcards` (a My Flashcards Quiz).
+
+**Quiz Format**:
+How a quiz is presented: `text` (a Text Quiz) or `audio` (an Audio Quiz).
+
+**Audio Mode**:
+Whether an audio quiz is `listening` (a Listening Quiz) or `speaking` (a Speaking Quiz). Recorded only for audio quizzes.
+
+**Review Mode**:
+How a quiz is reviewed: `regular` (flip through the cards) or `srs` (an SRS Quiz, where each card is rated Easy or Hard). Only a My Flashcards text quiz can be `srs`.
+
+**Targeting**:
+Whether a quiz was narrowed to chosen skill tags: `targeted` when at least one skill tag was used, otherwise `untargeted`.
+
+**Quiz Preset**:
+A named set of skill tags the Custom Quiz and My Flashcards filters offer in one choice, such as one that targets a common problem area. A session records the preset only when one was chosen; "None" is not a preset.
+
 ## Coaching
 
 **SrCourse**:
@@ -224,6 +270,14 @@ _Schema_: `coach`
 A Coaching Student who had regular or premier coaching for at least nine months and has had no active Membership for at least nine months. The Admin Dashboard lists them with the coach they last had and their previous Memberships, and can search that list by name or email, filter it by coach or any combination of membership types, and sort it by coach, membership type, or most recent membership. Filters choose which students appear; each student still shows every previous Membership.
 _Schema_: `coach`
 
+**Black Friday Student**:
+A Coaching Student on the Black Friday promo list, which included six free months of Conversation Group access. The Admin Dashboard lists them with their current lesson, and an admin ticks by hand whether they have started Conversation Groups and sets the date they started. The date only applies while the box is ticked. The list is loaded once by the backend and is unrelated to Memberships.
+_Schema_: `coach`
+
+**Coach Capacity**:
+An Admin Dashboard report with one row per Coach, comparing the hours a Coach has committed with the hours they want. It is reported for two time frames, today and two weeks out. **Coaching Hours** are Private Call hours, Admin Time and weekly group sessions (each counts as one hour). **Committed Hours** are Coaching Hours plus the Coach's projects, internal time and team meeting hours. **Booked %** is Committed Hours as a share of Desired Hours, and is empty when Desired Hours is empty or 0. Admins edit the settings in the report's cells.
+_Code_: `src/hexagon/domain/functions/coachCapacity.ts`
+
 ## Tools
 
 **Flashcard Finder**:
@@ -262,3 +316,10 @@ Admin-only reports, such as Leads to Re-engage and Lapsed Long-Term Coaching Stu
 
 **Database Tables**:
 Admin-only screens for editing raw records such as Courses, Lessons, and Quiz Groups.
+
+**PMF survey**:
+A short feedback survey, offered as a popup to Students using their own account. It is not shown again within 60 days of the last contact, and otherwise appears on a one-in-30 chance each time it is checked.
+_Code_: `src/hexagon/domain/functions/canShowPMFSurvey.ts`
+
+**UI version**:
+A retired term. The student interface used to switch between a v1 and a v2 look by user. v2 is now the only UI and the switch is gone, so do not add a new one. New student styles are CSS Modules, as described in `src/hexagon/interface/styles/README.md`. No code uses the term any more.

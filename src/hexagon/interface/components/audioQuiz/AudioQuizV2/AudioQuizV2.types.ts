@@ -2,7 +2,10 @@ import type { AddPendingRemoveProps } from '@application/units/useTextQuiz';
 import type { VocabInfo } from '@application/units/useVocabInfo';
 import type { AudioQuizStep, AudioQuizType } from '@domain/audioQuizzing';
 import type { QuizCategory } from '@domain/functions/quizTitle';
-import type { Vocabulary } from '@learncraft-spanish/shared';
+import type {
+  ExampleVocabularyLink,
+  Vocabulary,
+} from '@learncraft-spanish/shared';
 
 /**
  * The v2 audio quiz screen — one card serves both speaking and listening;
@@ -40,6 +43,8 @@ export interface AudioQuizV2Props {
   getHelpIsOpen: boolean;
   setGetHelpIsOpen: (getHelpIsOpen: boolean) => void;
   vocabulary: Vocabulary[];
+  /** Which Spelling the Example uses for each item, for the word details */
+  vocabularyLinks: ExampleVocabularyLink[];
   vocabComplete: boolean;
   vocabInfoHook: (vocab: Vocabulary) => VocabInfo;
   /** Undefined for non-students, who cannot favourite a card. */

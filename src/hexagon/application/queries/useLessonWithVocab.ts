@@ -2,11 +2,23 @@ import { useCourseAdapter } from '@application/adapters/courseAdapter';
 import { transformToLessonRanges } from '@domain/coursePrerequisites';
 import { useQuery } from '@tanstack/react-query';
 
+export interface UseLessonVocabKnownResult {
+  lessonVocabKnown: number[] | undefined;
+  isLoading: boolean;
+  error: Error | null;
+}
+
+export interface UseLessonRangeVocabRequiredResult {
+  lessonRangeVocabRequired: number[] | undefined;
+  isLoading: boolean;
+  error: Error | null;
+}
+
 export const useLessonVocabKnown = (
   courseId: number | null,
   lessonNumber: number | null,
   enabled?: boolean,
-) => {
+): UseLessonVocabKnownResult => {
   const courseInfrastructure = useCourseAdapter();
   const {
     data: lessonVocabKnown,
@@ -37,7 +49,7 @@ export const useLessonRangeVocabRequired = (
   fromLessonNumber: number | null,
   toLessonNumber: number | null,
   enabled?: boolean,
-) => {
+): UseLessonRangeVocabRequiredResult => {
   const courseInfrastructure = useCourseAdapter();
 
   const {

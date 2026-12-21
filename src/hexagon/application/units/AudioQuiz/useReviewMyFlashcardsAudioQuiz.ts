@@ -1,4 +1,7 @@
-import type { AudioQuizProps } from '@application/units/AudioQuiz/useAudioQuiz';
+import type {
+  AudioQuizProps,
+  AudioQuizReturn,
+} from '@application/units/AudioQuiz/useAudioQuiz';
 import { useAudioQuiz } from '@application/units/AudioQuiz/useAudioQuiz';
 import { useStudentFlashcardUpdates } from '@application/units/studentFlashcardUpdates';
 import { useCallback, useEffect, useRef } from 'react';
@@ -6,7 +9,7 @@ export function useReviewMyFlashcardsAudioQuiz({
   audioQuizProps,
 }: {
   audioQuizProps: AudioQuizProps;
-}) {
+}): AudioQuizReturn {
   const { handleReviewExample, hasExampleBeenReviewed, flushBatch } =
     useStudentFlashcardUpdates();
   const audioQuizReturn = useAudioQuiz(audioQuizProps);

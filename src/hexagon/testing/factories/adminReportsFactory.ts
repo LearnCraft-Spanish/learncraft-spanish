@@ -2,6 +2,7 @@ import {
   activeMembershipsByCourseSchema,
   activeMembershipSummarySchema,
   assignmentsCompletedByWeekSchema,
+  blackFridayStudentSchema,
   coachCapacityReportRowSchema,
   coachCapacitySettingsSchema,
   coachSummaryDrilldownSchema,
@@ -93,4 +94,11 @@ export const createMockLapsedLongTermCoachingStudent = createZodFactory(
 );
 export const createMockLapsedLongTermCoachingStudentList = createZodListFactory(
   lapsedLongTermCoachingStudentSchema,
+);
+
+export const createMockBlackFridayStudent = createZodFactory(
+  blackFridayStudentSchema,
+);
+export const createMockBlackFridayStudentList = createZodListFactory(
+  blackFridayStudentSchema,
 );

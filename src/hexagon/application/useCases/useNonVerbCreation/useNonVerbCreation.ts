@@ -1,3 +1,6 @@
+// DEPRECATED(vocabulary-editor)
+// The vocabulary editor is unused and unrouted. This file is to be removed or rebuilt with it. See documentation/deprecated/vocabulary-editor.md.
+
 import type { VocabularyPaginationState } from '@application/useCases/types';
 import type { TableRow } from '@domain/PasteTable';
 import type { CreateTableUseCaseProps } from '@interface/components/CreateTable/types';
@@ -22,6 +25,7 @@ import { validateEntity } from '@domain/PasteTable/functions/entityValidation';
 import { CreateNonVerbVocabularySchema } from '@learncraft-spanish/shared';
 import { useCallback, useMemo, useState } from 'react';
 
+/** @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt. */
 export interface UseNonVerbCreationResult {
   // Subcategory selection
   nonVerbSubcategories: Subcategory[];
@@ -43,6 +47,8 @@ export interface UseNonVerbCreationResult {
 /**
  * Use case for non-verb vocabulary creation.
  * Implements the Façade pattern by composing multiple units into a unified API.
+ *
+ * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
  */
 export default function useNonVerbCreation(): UseNonVerbCreationResult {
   // State

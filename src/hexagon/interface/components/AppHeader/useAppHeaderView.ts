@@ -3,7 +3,6 @@ import type {
   UsingAsIdentity,
 } from '@application/useCases/AppHeader';
 import { useAppHeader } from '@application/useCases/AppHeader';
-import { useStudentUiVersion } from '@application/useCases/useStudentUiVersion';
 import { useMediaQuery } from '@interface/hooks/useMediaQuery';
 import { useMobileStackOverride } from '@interface/hooks/useMobileStackChrome';
 import {
@@ -57,11 +56,9 @@ export function useAppHeaderView(): UseAppHeaderViewResult {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const isMobile = useMediaQuery('(max-width: 768px)');
-  const { version } = useStudentUiVersion();
   const override = useMobileStackOverride();
 
-  const showStack =
-    isSignedIn && isMobile && version === 'v2' && isStudentStackPath(pathname);
+  const showStack = isSignedIn && isMobile && isStudentStackPath(pathname);
 
   const stack: AppHeaderStack | null = showStack
     ? {

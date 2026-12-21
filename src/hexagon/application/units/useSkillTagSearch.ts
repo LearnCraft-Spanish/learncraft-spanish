@@ -47,7 +47,9 @@ export function useSkillTagSearch({
     () => new Set(),
   );
 
-  const updateTagSearchTerm = (target?: EventTarget & HTMLInputElement) => {
+  const updateTagSearchTerm = (
+    target?: EventTarget & HTMLInputElement,
+  ): void => {
     if (target && target.value && target.value.length > 0) {
       setTagSearchTerm(target.value);
     } else {
@@ -55,11 +57,11 @@ export function useSkillTagSearch({
     }
   };
 
-  const removeTagFromSuggestions = (tagId: string) => {
+  const removeTagFromSuggestions = (tagId: string): void => {
     setRemovedTagIds((prev) => new Set([...prev, tagId]));
   };
 
-  const addTagBackToSuggestions = (tagId: string) => {
+  const addTagBackToSuggestions = (tagId: string): void => {
     setRemovedTagIds((prev) => {
       const newSet = new Set(prev);
       newSet.delete(tagId);

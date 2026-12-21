@@ -1,6 +1,6 @@
 import type { WordCount } from '@application/types/frequensay';
 
-export function copyUnknownWordsTable(unknownWordCount: WordCount[]) {
+export function copyUnknownWordsTable(unknownWordCount: WordCount[]): void {
   const headers = 'Word\tCount\n';
   const table = unknownWordCount
     .map((word) => `${word.word}\t${word.count}`)

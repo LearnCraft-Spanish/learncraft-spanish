@@ -23,7 +23,7 @@ export function useSkillTags(): UseSkillTagsReturnType {
       return skillTagsAdapter.getSkillTags();
     },
     enabled: isStudent || isAdmin || isCoach,
-    ...queryDefaults,
+    ...queryDefaults.liveReferenceData,
   });
 
   return {
