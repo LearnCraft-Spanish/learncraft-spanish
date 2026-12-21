@@ -22,6 +22,13 @@ interface UseTablePasteProps {
   onRowUpdated?: (rowId: string, domainId: number) => void;
 }
 
+export interface UseTablePasteResult {
+  activeCell: { rowId: string; columnId: string } | null;
+  setActiveCellInfo: (rowId: string, columnId: string) => void;
+  clearActiveCellInfo: () => void;
+  handlePaste: (e: ClipboardEvent<Element>) => void;
+}
+
 export function useTablePaste({
   columns,
   rows,
@@ -30,7 +37,7 @@ export function useTablePaste({
   mode = 'create', // Default to create mode for backward compatibility
   idColumnId = 'id', // Default to 'id' column for edit mode matching
   onRowUpdated,
-}: UseTablePasteProps) {
+}: UseTablePasteProps): UseTablePasteResult {
   // Track active cell to coordinate paste operations
   const [activeCell, setActiveCell] = useState<{
     rowId: string;

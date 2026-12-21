@@ -1,0 +1,8 @@
+# Architecture rules, their rationale and the test setup need the owner's review.
+# Agents may draft changes to these files; the owner approves them in the PR.
+**/BOUNDARIES.md @VirtualBlakeWillis
+**/DECISIONS.md @VirtualBlakeWillis
+/documentation/adr/** @VirtualBlakeWillis
+/src/hexagon/testing/setupTests.ts @VirtualBlakeWillis
+# The lint that enforces the import rules.
+/eslint-rules/boundaries.js @VirtualBlakeWillis

@@ -1,4 +1,4 @@
-import type { OfficialQuizSetupMenuProps } from '@interface/pages/OfficialQuizzes/OfficialQuizSetupMenu';
+import type { OfficialQuizRecord, QuizGroup } from '@learncraft-spanish/shared';
 import type { JSX } from 'react';
 import {
   officialQuizSelectOptions,
@@ -14,6 +14,17 @@ import { Select } from '@interface/components/general/Select/Select';
 import { useState } from 'react';
 import styles from './OfficialQuizSetupMenuV2.module.scss';
 
+export interface OfficialQuizSetupMenuProps {
+  selectedQuizGroup: QuizGroup | null;
+  setSelectedQuizGroup: (quizGroupId: number) => void;
+  quizNumber: number;
+  setUserSelectedQuizNumber: (quizNumber: number) => void;
+  quizOptions: OfficialQuizRecord[];
+  quizGroups: QuizGroup[];
+  startQuiz: () => void;
+  /** Leave back to home under the Begin CTA. */
+  onLeave?: () => void;
+}
 const GROUP_SELECT_ID = 'official-quiz-group';
 
 /**

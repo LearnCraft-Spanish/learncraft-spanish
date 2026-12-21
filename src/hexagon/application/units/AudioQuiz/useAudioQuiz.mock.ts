@@ -146,6 +146,7 @@ export function createMockAudioQuizReturn(
     setGetHelpIsOpen: vi.fn<() => void>(),
     vocabComplete: false,
     vocabulary: [],
+    vocabularyLinks: [],
     addPendingRemoveProps: undefined,
   };
 
@@ -191,6 +192,7 @@ export function createMockAudioQuizReturnWithExamples(
     previousExampleReady: safeIndex > 0,
     vocabComplete: currentExample?.vocabularyComplete ?? false,
     vocabulary: currentExample?.vocabulary ?? [],
+    vocabularyLinks: currentExample?.vocabularyLinks ?? [],
   });
 }
 

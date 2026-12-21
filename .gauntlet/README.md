@@ -9,17 +9,10 @@ not hold review artifacts between commits. An agent builds a specimen for a
 review, captures it, then tears that review down. None of those files go in
 a commit.
 
-**Hard rules**
-
-1. **Never Auth0** — preview omits `Auth0Provider`, aliases `@auth0/auth0-react`
-   to a throw-on-import stub, and injects a plain AuthPort stub.
-2. **Never real APIs** — fixture adapters + `networkGuard` + Playwright abort of
-   non-specimen origins. No prod, live-dev, or local backend (`localhost:3010`,
-   etc.).
-3. **Fidelity claims** still need PNGs under both
-   `.gauntlet/out/<specimen>/bar/` and `.../app/`. A preview-only run (no bar)
-   is a **preview check**, not a fidelity win. Do not call a no-bar capture a
-   fidelity comparison.
+The rules for agents (no Auth0, no real APIs, what counts as a fidelity
+claim, who runs capture and who critiques) are written once, in the
+[visual-gauntlet skill](../.claude/skills/visual-gauntlet/SKILL.md). This file
+covers the harness itself.
 
 ## What is committed vs local
 
@@ -47,7 +40,7 @@ only when that stub should stay for later reviews.
 # One-time: Playwright + Chromium (vendored under .gauntlet/browsers)
 pnpm gauntlet:install
 
-# Terminal A — requires Shell required_permissions: ["all"] (sass-embedded)
+# Terminal A — needs unsandboxed access (sass-embedded runs a native Dart worker)
 # Before starting: lsof -iTCP:5273 -sTCP:LISTEN — reuse if already up
 # (strictPort will fail a second start)
 pnpm gauntlet:preview
@@ -172,7 +165,7 @@ Preview mounts by filename. `preview/main.tsx` glob-imports
 
    ```bash
    # Check / reuse port 5273 first (see Lifecycle)
-   pnpm gauntlet:preview   # unsandboxed Shell
+   pnpm gauntlet:preview   # outside any sandbox
 
    # With a handoff:
    pnpm gauntlet:capture-bar -- --specimen <name> --bar ~/Downloads/handoff
@@ -192,7 +185,7 @@ Preview URL: `http://localhost:5273/?specimen=<name>`
 **Before starting preview:** run `lsof -iTCP:5273 -sTCP:LISTEN` and reuse the
 server if it is already up. `strictPort: true` will fail a second start.
 
-**Teardown** (main agent only — the capture specialist must not stop the server or delete these):
+**Teardown** (main agent only, as the skill describes):
 
 1. Stop the preview with `pnpm gauntlet:stop`. That signals the process
    **listening** on port 5273, which is the Vite child. Killing only the
@@ -227,9 +220,6 @@ block a commit if teardown is skipped.
 ## Sandbox note
 
 `pnpm gauntlet:preview` compiles real SCSS via `sass-embedded` (native Dart).
-Capture uses Chromium. Run preview/capture with Shell `required_permissions: ["all"]`.
-
-**Agent orchestration:** do not put preview/capture on the critic. Use a
-**capture specialist** subagent (elevated Shell) that returns PNG paths to
-main; main hands blind paths to a sandbox critic that only `Read`s images. See
-`.cursor/skills/visual-gauntlet/SKILL.md`.
+Capture uses Chromium. Run both outside any sandbox that blocks native
+workers. Who runs what in an agent loop is in the
+[visual-gauntlet skill](../.claude/skills/visual-gauntlet/SKILL.md).

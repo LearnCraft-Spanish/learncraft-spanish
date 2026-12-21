@@ -4,7 +4,7 @@ import { useStudentFlashcardUpdatesUtils } from '@application/units/studentFlash
 import { useStudentFlashcards } from '@application/units/useStudentFlashcards';
 import { useEffect, useRef } from 'react';
 
-export function useFlushFlashcardUpdatesOnLoad() {
+export function useFlushFlashcardUpdatesOnLoad(): void {
   const { flashcards, getFlashcardByExampleId } = useStudentFlashcards();
   const { appUser, isOwnUser } = useActiveStudent();
 

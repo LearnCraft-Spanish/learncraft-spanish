@@ -1,4 +1,5 @@
 import type { VocabInfo } from '@application/units/useVocabInfo';
+import type { TagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import type { Vocabulary } from '@learncraft-spanish/shared';
 import type { JSX } from 'react';
 import { Eyebrow } from '@interface/components/general/Eyebrow/Eyebrow';
@@ -12,6 +13,8 @@ interface WordPanelProps {
   /** Renders an X in the top-right corner. Desktop only — the mobile
    * `WordPanelModal` supplies its own close button. */
   onClose?: () => void;
+  /** The item's Matched Spelling in the current Example, when known */
+  matchedSpelling?: TagMatchedSpelling;
 }
 
 /**
@@ -24,6 +27,7 @@ export function WordPanel({
   vocabulary,
   vocabInfoHook,
   onClose,
+  matchedSpelling,
 }: WordPanelProps): JSX.Element {
   const info = vocabInfoHook(vocabulary);
   // `vocabInfoHook` (`useVocabInfo` in production) already scopes and sorts
@@ -51,6 +55,18 @@ export function WordPanel({
         {' · '}
         {info.subcategory.category}
       </p>
+      {matchedSpelling?.kind === 'matched' && (
+        <>
+          <p className={styles.spellingDetail}>
+            Spelling: {matchedSpelling.spelling.value}
+          </p>
+          {matchedSpelling.usageNote && (
+            <p className={styles.spellingDetail}>
+              Usage note: {matchedSpelling.usageNote}
+            </p>
+          )}
+        </>
+      )}
       {info.verb && (
         <p className={styles.verbDetail}>
           Verb Infinitive: {info.verb.infinitive}

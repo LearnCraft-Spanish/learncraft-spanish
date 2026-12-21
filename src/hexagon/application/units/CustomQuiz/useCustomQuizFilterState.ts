@@ -3,7 +3,11 @@ import { useCombinedFilters } from '@application/units/Filtering/useCombinedFilt
 import { useSkillTagSearch } from '@application/units/useSkillTagSearch';
 import { useCallback, useMemo } from 'react';
 
-export function useCustomQuizFilterState() {
+export interface UseCustomQuizFilterStateResult {
+  filterState: CustomQuizFilterState;
+}
+
+export function useCustomQuizFilterState(): UseCustomQuizFilterStateResult {
   const filterState = useCombinedFilters({});
 
   const { addTagBackToSuggestions } = useSkillTagSearch();

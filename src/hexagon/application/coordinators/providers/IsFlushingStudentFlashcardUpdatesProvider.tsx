@@ -6,7 +6,7 @@ export function IsFlushingStudentFlashcardUpdatesProvider({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}): React.JSX.Element {
   const [isFlushing, setIsFlushing] = useState(false);
 
   const value: IsFlushingStudentFlashcardUpdatesContextType = useMemo(

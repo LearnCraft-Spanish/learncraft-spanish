@@ -1,4 +1,5 @@
 import { MenuButton } from '@interface/components/general/Buttons';
+import './NoDueFlashcards.scss';
 
 export default function NoDueFlashcards() {
   return (

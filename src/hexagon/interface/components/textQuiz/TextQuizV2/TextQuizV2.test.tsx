@@ -14,6 +14,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,6 +49,7 @@ const QUIZ_EXAMPLE = {
     hasAudio: false,
     owned: false,
     vocabulary: VOCABULARY,
+    vocabularyLinks: [{ vocabularyId: 101, spellingId: null }],
     vocabComplete: true,
   },
   exampleIsCollected: false,
@@ -273,6 +275,67 @@ describe('text quiz v2 word details', () => {
       'come',
       'pescado',
     ]);
+  });
+});
+
+describe('text quiz v2 Matched Spelling', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  /** "lo" with two Spellings; only "la" has a usage note. */
+  function quizExampleLinkedThrough(
+    spellingId: number | null,
+  ): FlashcardForDisplay {
+    return {
+      ...QUIZ_EXAMPLE,
+      answer: {
+        ...QUIZ_EXAMPLE.answer,
+        vocabulary: [
+          {
+            ...VOCABULARY[0],
+            spellings: [
+              { id: 1, value: 'lo', usageNote: null },
+              { id: 2, value: 'la', usageNote: 'Feminine object' },
+            ],
+          },
+        ],
+        vocabularyLinks: [{ vocabularyId: 101, spellingId }],
+      },
+    } as unknown as FlashcardForDisplay;
+  }
+
+  it('shows the Spelling and its usage note in the desktop panel', async () => {
+    stubMobile(false);
+    renderQuizWithProps({ quizExample: quizExampleLinkedThrough(2) });
+
+    await userEvent.click(screen.getByRole('button', { name: 'lo' }));
+
+    expect(screen.getByText('Spelling: la')).toBeTruthy();
+    expect(screen.getByText('Usage note: Feminine object')).toBeTruthy();
+  });
+
+  it('leaves out the usage-note row in the mobile modal when there is none', async () => {
+    stubMobile(true);
+    renderQuizWithProps({ quizExample: quizExampleLinkedThrough(1) });
+
+    await userEvent.click(screen.getByRole('button', { name: 'lo' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Details for lo' });
+    expect(within(dialog).getByText('Spelling: lo')).toBeTruthy();
+    expect(within(dialog).queryByText(/Usage note/)).toBeNull();
+  });
+
+  it('shows no spelling rows when the link has no spelling', async () => {
+    stubMobile(false);
+    renderQuizWithProps({ quizExample: quizExampleLinkedThrough(null) });
+
+    await userEvent.click(screen.getByRole('button', { name: 'lo' }));
+
+    expect(screen.getByText(/LearnCraft Spanish lesson 12/)).toBeTruthy();
+    expect(screen.queryByText(/^Spelling:|No spelling selected/)).toBeNull();
+    expect(screen.queryByText(/Usage note/)).toBeNull();
   });
 });
 
