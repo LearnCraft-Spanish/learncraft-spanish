@@ -88,11 +88,10 @@ function renderApp() {
   );
 }
 
-/** A full student who is not in the beta: the rollout gives them v2 anyway. */
+/** A full student on their own account. */
 function asStudent(): void {
   overrideMockUseMyData({
-    myData: createMockAppUser({ studentRole: 'student', betaTester: false }),
-    isBetaTester: false,
+    myData: createMockAppUser({ studentRole: 'student' }),
   });
   overrideAuthAndAppUser(
     {
@@ -202,7 +201,7 @@ describe('app', () => {
     });
   });
 
-  describe('a student outside the beta', () => {
+  describe('a student', () => {
     it('gets the v2 header and student nav, with no legacy nav or sub header', async () => {
       asStudent();
       const { getByRole, queryByAltText, queryByText } = renderApp();
