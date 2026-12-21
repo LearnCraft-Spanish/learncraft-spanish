@@ -8,7 +8,7 @@ _The rules for every PR to this repo. Each rule is stated here once; other docs 
 2. Work in a git worktree (`.claude/worktrees/`) on a branch cut from `staging`.
 3. Run `pnpm validate:ai` before pushing. CI runs the tests.
 4. Open the PR against `staging`. Agents never target `main`, and never target `development` (the branch is kept, but it is not part of the flow).
-5. The **AI Review** check runs: definition of done first (see [below](#tickets-line-and-ai-review)), focused reviews as they are switched on.
+5. The **AI Review** check runs: definition of done first (see [below](#tickets-line-and-ai-review)), focused reviews (see [below](#focused-reviewers)).
 6. Review follows [`PR_REVIEW_GUIDE.md`](./PR_REVIEW_GUIDE.md). An agent may merge to `staging` once review passes and CI is green.
 7. Only the codebase owner merges `staging` into `main` ([`INTERNAL_PROD_CHECKLIST.md`](./INTERNAL_PROD_CHECKLIST.md)).
 
@@ -25,11 +25,23 @@ There is no title convention.
 
 ## Tickets line and AI review
 
-The AI review lives in the org's `LearnCraft-Spanish/.github` repo (`.github/workflows/ai-review.yml` and `prompts/`); this repo's caller is `.github/workflows/ai-review.yml`. The definition-of-done review reads the `Tickets:` line, checks the PR against each ticket's `## Acceptance criteria` / `## Done when` checklist and `## Decisions`, and publishes the **AI Review** check. Focused reviewers (boundaries, tests, PR standards) are not enabled yet.
+The AI review lives in the org's `LearnCraft-Spanish/.github` repo (`.github/workflows/ai-review.yml` and `prompts/`); this repo's caller is `.github/workflows/ai-review.yml`. The definition-of-done review reads the `Tickets:` line, checks the PR against each ticket's `## Acceptance criteria` / `## Done when` checklist and `## Decisions`, and publishes the **AI Review** check. Three focused reviewers also run (see [below](#focused-reviewers)).
 
 - **`Tickets:` rule.** List every ticket the PR closes or advances, comma-separated: `Tickets: #340, LearnCraft-Spanish/lcs-ops#2`. A bare `#n` is a ticket in this repo; a ticket in another repo is `LearnCraft-Spanish/<repo>#n`. Branch names are not used. With no ticket the review only posts a warning and judges the PR against its own description.
 - **`AI review skipped: <reason>` rule.** A line such as `AI review skipped: docs-only change to a long-lived branch` skips the review, and the check shows the reason as neutral. It only works on PRs whose base is **not** `main` or `staging`; on those two it is ignored and the review always runs. Draft PRs are not reviewed until marked ready for review.
 - Criteria that need a human or happen after merge (for example "verified in staging") are listed in the review comment but do not block (on a release PR from `staging` to `main`, an unmet staging-verification item does). Only criteria that can be checked from the diff, and code that contradicts a ticket decision, block.
+
+## Focused reviewers
+
+Three reviewers run after definition of done. Each is a Claude Code subagent file in `.claude/agents/`; the file names its authority docs and what blocks, and holds no rules of its own. Improving an authority doc changes the review without editing the reviewer. Run one locally before opening a PR by asking Claude Code to use it.
+
+| Reviewer     | File                     | Model  | Runs on                     | Authority                                                             |
+| ------------ | ------------------------ | ------ | --------------------------- | --------------------------------------------------------------------- |
+| boundaries   | `review-boundaries.md`   | Sonnet | `src/hexagon/**`            | the `BOUNDARIES.md` and `DECISIONS.md` files                          |
+| tests        | `review-tests.md`        | Sonnet | `src/**`, `eslint-rules/**` | [`TESTING_STANDARDS.md`](./TESTING_STANDARDS.md) and the testing docs |
+| PR standards | `review-pr-standards.md` | Haiku  | every PR                    | this file                                                             |
+
+**Advisory during the trial.** All three are `"advisory": true` in the `reviewers` list of `.github/workflows/ai-review.yml`: they comment, but never fail **AI Review**. To make one blocking, remove its `"advisory": true`. Report a blocking finding that is not a clear rule break as a false block, so the reviewer file or the doc can be fixed.
 
 ## Size
 
