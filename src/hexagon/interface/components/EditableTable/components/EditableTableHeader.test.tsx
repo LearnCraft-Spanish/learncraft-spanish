@@ -199,4 +199,52 @@ describe('editableTableHeader', () => {
       expect(arrowOf(descriptionHeader)).toBeNull();
     });
   });
+
+  it('shows every sortable header as unsorted when no sort is given', () => {
+    const sortable: Record<string, ColumnDisplayConfig> = {
+      ...displayConfig,
+      name: { ...displayConfig.name, sortable: true },
+      active: { ...displayConfig.active, sortable: true },
+    };
+    render(
+      <table>
+        <thead>
+          <EditableTableHeader
+            columns={columns}
+            getDisplay={(id) => sortable[id]}
+            sort={null}
+          />
+        </thead>
+      </table>,
+    );
+
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute(
+      'aria-sort',
+      'none',
+    );
+    expect(
+      screen.getByRole('columnheader', { name: 'Is Active' }),
+    ).toHaveAttribute('aria-sort', 'none');
+  });
+
+  it('ignores a click on a sortable header when no sort handler is given', () => {
+    render(
+      <table>
+        <thead>
+          <EditableTableHeader
+            columns={columns}
+            getDisplay={(id) =>
+              id === 'name'
+                ? { ...displayConfig.name, sortable: true }
+                : displayConfig[id]
+            }
+          />
+        </thead>
+      </table>,
+    );
+
+    expect(() =>
+      fireEvent.click(screen.getByRole('button', { name: 'Name' })),
+    ).not.toThrow();
+  });
 });
