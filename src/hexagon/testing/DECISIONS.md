@@ -63,6 +63,18 @@
 - **`.mock.ts` files** are required for hooks other layers' tests mock: adapters, queries and coordinators. Units and use cases add one when a consumer's test needs it. No backfill; review checks new hooks.
 - **No coverage threshold** (decided 2026-12-16). The docs drop the "coverage should never decrease" and "100%" claims.
 - **Stryker**: stays in the scheduled CI jobs (`mutate.yml`, `mutate-hexagon.yml`); agents never run it.
-- **Blocking in the tests review**: (1) new or changed logic without a covering test; (2) a test that mocks its own subject or cannot fail; (3) a new local `vi.mock` of app code; (4) a new adapter, query or coordinator without its `.mock.ts`. Everything else is a suggestion.
+- **Blocking in the tests review**: (1) new or changed logic without a covering test; (2) a test that mocks its own subject or cannot fail; (3) a new local `vi.mock` of app code; (4) a new adapter, query or coordinator without its `.mock.ts`. Everything else is a suggestion. (The mocking standard and rule 3 are narrowed on 2026-12-21, below.)
 
 **Consequences**: `documentation/TESTING_STANDARDS.md` holds this as policy and the `write-hexagon-test` skill holds the how-to. The existing local `vi.mock`s of app modules stay as they are; a new one blocks the PR.
+
+## Local Mocks of Use Cases and Other Non-Global Hooks (2026-12-21)
+
+**Context**: Read as written, the 2026-12-18 rule "a new local `vi.mock` of app code blocks the PR" also blocks a page or component test from mocking its own use case. That is how the 21 use-case `.mock.ts` files are consumed: none is registered in `setupTests.ts`, and all 20 interface tests that use one `vi.mock` the use case locally and return its `.mock.ts` mock. The AI tests review blocked a new test written this way. The alternative, registering each use case in `setupTests.ts`, mocks the hook in its own tests as well, so they must `vi.unmock` it (as `useActiveStudent.test.tsx` does), and every new page test would need an owner change to `setupTests.ts`.
+
+**Decision** (Blake, 2026-12-21):
+
+- **Global mocks** in `setupTests.ts` are for adapters, the app's boundary with the outside, and the few shared coordinators, queries and units already there. Tests never `vi.mock` those again. A new adapter's mock is registered there.
+- **Other app hooks** (use cases, units, queries, coordinators) may be mocked with a local `vi.mock` in the test file, when the factory returns that hook's typed `.mock.ts` mock. The test resets it itself.
+- **Blocking rule 3** becomes: a new local `vi.mock` of an adapter or of a module `setupTests.ts` already mocks, or a new local `vi.mock` of app code whose factory does not return that module's `.mock.ts` mock.
+
+**Consequences**: Interface tests keep mocking their use case in the file, as the existing tests do. Use-case and unit tests run against the real hook without `vi.unmock`. Requiring the `.mock.ts` keeps local mocks typed. `setupTests.ts` only grows when an adapter is added.
