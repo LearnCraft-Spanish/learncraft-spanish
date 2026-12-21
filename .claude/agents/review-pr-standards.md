@@ -15,7 +15,7 @@ You review a pull request's description, scope and size. You state no rules your
 
 - The PR description: whether it has what `PR_STANDARDS.md` asks for.
 - Scope: whether the PR is one concern, as the standards ask.
-- Size: the standards' size guidance.
+- Size: the standards' size rule. Count changed lines from `files.json`: the sum of `additions` and `deletions` over every file except those named `pnpm-lock.yaml`, `package-lock.json`, `yarn.lock` or `eslint-suppressions.json`, at any depth. Report size only when the count is over 1,100, and state the count in the finding.
 
 ## What you leave alone
 
@@ -23,8 +23,8 @@ The `Tickets:` line is checked by the definition-of-done review. Do not report o
 
 ## Severity
 
-- **Blocking:** the PR clearly breaks a rule `PR_STANDARDS.md` states about the description or scope. Name the section in the finding.
-- **Suggestion:** everything else, including size. The size limit is soft, so a size finding is never blocking.
-- **Question:** you cannot tell whether a rule applies. Ask; do not block.
+- **Blocking:** the PR clearly breaks a rule `PR_STANDARDS.md` states about the description or scope. Name the section in the finding. A PR over 1,100 changed lines whose body has no `## Why this is not split` heading with text under it is blocking (Size).
+- **Question:** a PR over 1,100 changed lines that has that section; make it the first finding, start it with "Needs a human merge:", give the count, and say whether the stated reason holds. Also a rule you cannot tell applies: ask, do not block.
+- **Suggestion:** everything else.
 
 If the standards are silent or ambiguous, it is never blocking.
