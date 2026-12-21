@@ -6,7 +6,6 @@ import { useQuery } from '@tanstack/react-query';
 
 export interface UseMyDataReturn {
   myData: AppUser | null;
-  isBetaTester: boolean;
   isLoading: boolean;
   error: Error | null;
 }
@@ -27,7 +26,6 @@ export function useMyData(): UseMyDataReturn {
 
   return {
     myData,
-    isBetaTester: myData?.betaTester ?? false,
     isLoading,
     error,
   };

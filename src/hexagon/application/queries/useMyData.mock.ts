@@ -3,8 +3,7 @@ import { createMockAppUser } from '@testing/factories/appUserFactories';
 import { createOverrideableMock } from '@testing/utils/createOverrideableMock';
 
 const defaultMockResult: UseMyDataReturn = {
-  myData: createMockAppUser({ betaTester: false }),
-  isBetaTester: false,
+  myData: createMockAppUser(),
   isLoading: false,
   error: null,
 };

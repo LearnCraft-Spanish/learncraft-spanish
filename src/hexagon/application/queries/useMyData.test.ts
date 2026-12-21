@@ -36,7 +36,7 @@ describe('useMyData', () => {
     });
   });
 
-  it('returns isBetaTester true when the logged-in user is a beta tester', async () => {
+  it("returns the logged-in user's data", async () => {
     overrideAuthAndAppUser({
       authUser: getAuthUserFromEmail('student-lcsp@fake.not')!,
       isAuthenticated: true,
@@ -45,41 +45,16 @@ describe('useMyData', () => {
       isAdmin: false,
       isLimited: false,
     });
-    mockGetMyData.mockResolvedValue(
-      createMockAppUser({
-        emailAddress: 'student-lcsp@fake.not',
-        betaTester: true,
-      }),
-    );
-
-    const { result } = renderUseMyData();
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.isBetaTester).toBe(true);
-    expect(result.current.myData?.betaTester).toBe(true);
-  });
-
-  it('returns isBetaTester false when the logged-in user is not a beta tester', async () => {
-    overrideAuthAndAppUser({
-      authUser: getAuthUserFromEmail('student-lcsp@fake.not')!,
-      isAuthenticated: true,
-      isStudent: true,
-      isCoach: false,
-      isAdmin: false,
-      isLimited: false,
+    const appUser = createMockAppUser({
+      emailAddress: 'student-lcsp@fake.not',
     });
-    mockGetMyData.mockResolvedValue(
-      createMockAppUser({
-        emailAddress: 'student-lcsp@fake.not',
-        betaTester: false,
-      }),
-    );
+    mockGetMyData.mockResolvedValue(appUser);
 
     const { result } = renderUseMyData();
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.isBetaTester).toBe(false);
-    expect(result.current.myData?.betaTester).toBe(false);
+    expect(result.current.myData).toEqual(appUser);
+    expect(result.current.error).toBe(null);
   });
 
   it('uses a myData query key that does not collide with useActiveStudent', async () => {
@@ -94,7 +69,6 @@ describe('useMyData', () => {
     mockGetMyData.mockResolvedValue(
       createMockAppUser({
         emailAddress: 'student-lcsp@fake.not',
-        betaTester: true,
       }),
     );
 
@@ -109,7 +83,7 @@ describe('useMyData', () => {
     expect(keys.some((key) => key[0] === 'appUser')).toBe(false);
   });
 
-  it('returns isBetaTester false when no user is logged in', () => {
+  it('returns null myData and does not fetch when no user is logged in', () => {
     overrideAuthAndAppUser({
       authUser: undefined,
       isAuthenticated: false,
@@ -118,7 +92,6 @@ describe('useMyData', () => {
     const { result } = renderUseMyData();
 
     expect(result.current.myData).toBe(null);
-    expect(result.current.isBetaTester).toBe(false);
     expect(mockGetMyData).not.toHaveBeenCalled();
   });
 
@@ -137,6 +110,5 @@ describe('useMyData', () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.myData).toBe(null);
-    expect(result.current.isBetaTester).toBe(false);
   });
 });
