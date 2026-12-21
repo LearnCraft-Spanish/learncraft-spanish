@@ -518,16 +518,21 @@ describe('useEditTableState', () => {
       });
     });
 
-    it('lets a derived value replace the cell with the same column id', () => {
+    it('replaces a stale derived value from the source with the recomputed one', () => {
+      const sourceRowsWithStaleLabel = sourceRows.map((row) => ({
+        ...row,
+        cells: { ...row.cells, label: 'stale' },
+      }));
+
       const { result } = renderHook(() =>
         useEditTableState({
           columns: testColumns,
-          sourceRows,
-          computeDerivedFields: () => ({ value: 'computed' }),
+          sourceRows: sourceRowsWithStaleLabel,
+          computeDerivedFields,
         }),
       );
 
-      expect(result.current.data.rows[0].cells.value).toBe('computed');
+      expect(result.current.data.rows[0].cells.label).toBe('label-Item 1');
     });
 
     it('does not leave derived fields behind after changes are discarded', () => {
