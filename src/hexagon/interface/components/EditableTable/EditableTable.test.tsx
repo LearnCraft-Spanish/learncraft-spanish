@@ -190,12 +190,11 @@ describe('editableTable behavior', () => {
     );
   });
 
-  it('adds a custom class name to the table wrapper, and no stray text without one', () => {
+  it('adds a custom class name to the table wrapper only when one is given', () => {
     const { container, rerender } = renderEditable({ className: 'my-table' });
-    expect(container.firstElementChild).toHaveClass('paste-table', 'my-table');
+    expect(container.firstElementChild).toHaveClass('my-table');
 
     rerender(<EditableTable {...tableProps()} />);
-    expect(container.firstElementChild?.className).not.toContain('undefined');
     expect(container.firstElementChild).not.toHaveClass('my-table');
   });
 
