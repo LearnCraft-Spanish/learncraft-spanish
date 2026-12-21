@@ -27,7 +27,7 @@ Apply all four checks to every test you add.
 1. **Already covered?** Search the existing test files for the same behavior. If it is already asserted, drop the new test.
 2. **Would it go red?** Picture breaking the line the test targets: flip a condition, change a return value, delete a call. If the test would still pass, strengthen it or drop it. You may make that break by hand to confirm the test fails, then revert it. `git diff origin/staging -- src ':!*.test.*' ':!*.mock.*'` must print nothing before you commit.
 3. **On purpose?** Could you explain the asserted behavior to a user as intended? If not, move it to the Unclear list.
-4. **Size.** Check `git diff --shortstat origin/staging...HEAD` against the PR size rule in `SKILL.md`. If the PR is heading toward 1,250 lines, report back to your slice orchestrator instead of pushing.
+4. **Size.** Check `git diff --shortstat origin/staging...HEAD` against the PR size rule in `SKILL.md`. If the PR is heading past 1,100 lines, report back to your slice orchestrator instead of pushing.
 
 ## Run
 
