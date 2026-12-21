@@ -16,6 +16,7 @@ Instructions for AI agents working in this repository, the frontend: the web app
 
 - Open PRs against `staging`. Agents may merge to `staging` after review, and never to `main`.
 - Work in a git worktree (`.claude/worktrees/`), not in the shared checkout.
+- After your PR merges, close its tickets and delete its branch and worktree. Never delete `main`, `staging` or `development`. The steps are in [PR_STANDARDS](./documentation/PR_STANDARDS.md#after-merge).
 - Tickets usually come from the `lcs-ops` hub, as sub-issues here. Read the ticket's acceptance criteria before you start.
 - In cloud sessions `gh issue` and `gh pr` fail, because the GitHub proxy blocks GraphQL. Use `gh api` (REST) with the full repo path; [issue-tracker.md](./documentation/agents/issue-tracker.md) has the commands.
 - `.claude/settings.json` makes agents ask before commands that print secrets (`doppler secrets`, `printenv`, `env`), so a secret never lands in a transcript unseen.
@@ -53,4 +54,5 @@ In `.claude/skills/`:
 - `write-hexagon-test`: how to write a hexagon test or `.mock.ts`: choosing the mock, `override*()`, factories, running one file.
 - `orchestrate-test-slices`: manual; runs a wave of test-slice tickets through writer and reviewer agents.
 - `migrate-legacy-table-to-hexagon`: manual; moves one legacy table hook into the hexagon.
+- `cleanup-merged-work`: manual; finds merged branches, leftover worktrees and tickets nobody closed, and cleans them up once you approve the list.
 - `explain-for-non-developers`: answers questions about the app in plain language, with no code.

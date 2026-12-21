@@ -11,6 +11,7 @@ _The rules for every PR to this repo. Each rule is stated here once; other docs 
 5. The **AI Review** check runs: definition of done first (see [below](#tickets-line-and-ai-review)), focused reviews (see [below](#focused-reviewers)).
 6. Review follows [`PR_REVIEW_GUIDE.md`](./PR_REVIEW_GUIDE.md). An agent may merge to `staging` once review passes and CI is green.
 7. Only the codebase owner merges `staging` into `main` ([`INTERNAL_PROD_CHECKLIST.md`](./INTERNAL_PROD_CHECKLIST.md)).
+8. Once the PR merges, close its tickets and delete its branch and worktree (see [below](#after-merge)).
 
 ## PR description
 
@@ -55,6 +56,23 @@ One soft limit: over about 500 changed lines, excluding lockfiles and `eslint-su
 - Architecture follows the `BOUNDARIES.md` files (`src/hexagon/**/BOUNDARIES.md`), which are the authority. Lint catches import direction only; see [`PR_REVIEW_GUIDE.md`](./PR_REVIEW_GUIDE.md#3-architecture) for what it misses.
 - No secrets in the diff ([`SECRETS.md`](./SECRETS.md)).
 - Docs touched by the change are updated.
+
+## After merge
+
+Nothing cleans up by itself. PRs merge into `staging`, and GitHub acts on `Closes #n` only for merges into `main`. The repo also does not delete head branches on merge. Whoever merges the PR cleans up straight away. If you find your PR already merged, clean up then.
+
+1. **Close the tickets.** Take each ticket in the `Tickets:` line that the PR finishes. Comment that it was done in the PR, by its number, then close it as completed. The commands are in [`issue-tracker.md`](./agents/issue-tracker.md).
+   - Leave a ticket open if the PR only advances it, or if it is a tracking or master ticket with sub-issues still open.
+   - Leave it open too if it has a criterion that is checked after merge, such as "verified on the staging deploy", and nobody has checked it yet. Say in the comment what is left.
+   - A ticket in another repo, such as `lcs-ops`, gets a comment only. Its owner closes it.
+2. **Remove the worktree**: `git worktree remove .claude/worktrees/<name>`. Do this before deleting the branch, because git refuses to delete a branch that a worktree has checked out. If git also refuses because the worktree has uncommitted changes, stop and ask. Do not pass `--force`.
+3. **Delete the branch** on `origin` and locally:
+   - `git push origin --delete <branch>`
+   - `git branch -D <branch>`, only after `git cherry origin/staging <branch>` prints no `+` lines. A `+` line is a commit that is not on `staging`.
+
+**Never delete `main`, `staging` or `development`**, locally or on `origin`. This holds even when one of them is the head of a merged PR, as `staging` is in a release PR into `main`. Never delete a branch that has commits missing from `origin/staging` either, unless the user names it.
+
+Work left behind gets swept by the `cleanup-merged-work` skill, which the owner runs. That includes sessions that ended before their PR merged, closed trial PRs and tickets nobody closed.
 
 ## Related
 
