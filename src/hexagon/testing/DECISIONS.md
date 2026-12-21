@@ -28,7 +28,7 @@
 
 **Context**: Vitest offers two mocking mechanisms. `vi.mock` is hoisted — it runs before imports, replacing the module for the entire file. `vi.doMock` is inline — it runs where it's placed, allowing per-test module replacement. `vi.doMock` sounds more flexible, but it requires dynamic `import()` after each mock call, makes test order significant, and can't mock modules that are statically imported by the code under test.
 
-**Decision**: Use `vi.mock` globally (in `setupTests.ts` and at the top of test files) to replace adapter/coordinator modules with factory mocks that return happy-path defaults. Per-test customization is handled by the `override()` function on the mock object — not by re-mocking the module.
+**Decision**: Use `vi.mock` globally (in `setupTests.ts` and at the top of test files) to replace adapter/coordinator modules with factory mocks that return happy-path defaults. Per-test customization is handled by the `override()` function on the mock object — not by re-mocking the module. (Which modules are mocked globally and which in the test file: see the 2026-12-21 entry below.)
 
 **Consequences**: Module replacement happens once, deterministically, before any code runs. Individual tests call `override()` to change return values without touching the module mock. `reset()` in `afterEach` restores defaults. This gives the flexibility of per-test behavior without the fragility of per-test module replacement.
 
@@ -69,7 +69,7 @@
 
 ## Local Mocks of Use Cases and Other Non-Global Hooks (2026-12-21)
 
-**Context**: Read as written, the 2026-12-18 rule "a new local `vi.mock` of app code blocks the PR" also blocks a page or component test from mocking its own use case. That is how the 21 use-case `.mock.ts` files are consumed: none is registered in `setupTests.ts`, and all 20 interface tests that use one `vi.mock` the use case locally and return its `.mock.ts` mock. The AI tests review blocked a new test written this way. The alternative, registering each use case in `setupTests.ts`, mocks the hook in its own tests as well, so they must `vi.unmock` it (as `useActiveStudent.test.tsx` does), and every new page test would need an owner change to `setupTests.ts`.
+**Context**: Read as written, the 2026-12-18 rule "a new local `vi.mock` of app code blocks the PR" also blocks a page or component test from mocking its own use case. That is how the 21 use-case `.mock.ts` files are consumed: none is registered in `setupTests.ts`, and the 20 interface tests that mock a use case all `vi.mock` it locally; 19 of them return its `.mock.ts` mock. The AI tests review blocked a new test written this way. The alternative, registering each use case in `setupTests.ts`, mocks the hook in its own tests as well, so they must `vi.unmock` it (as `useActiveStudent.test.tsx` does), and every new page test would need an owner change to `setupTests.ts`.
 
 **Decision** (Blake, 2026-12-21):
 
