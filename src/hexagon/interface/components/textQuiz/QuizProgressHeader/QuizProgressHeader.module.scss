@@ -39,9 +39,9 @@
   color: var(--lcs-color-error);
 
   svg {
-    color: var(--lcs-color-error) !important;
-    stroke: var(--lcs-color-error) !important;
-    fill: none !important;
+    color: var(--lcs-color-error);
+    stroke: var(--lcs-color-error);
+    fill: none;
     opacity: 1;
     stroke-width: 1.75;
   }
@@ -58,9 +58,9 @@
   color: var(--lcs-color-success);
 
   svg {
-    color: var(--lcs-color-success) !important;
-    stroke: var(--lcs-color-success) !important;
-    fill: none !important;
+    color: var(--lcs-color-success);
+    stroke: var(--lcs-color-success);
+    fill: none;
     opacity: 1;
     stroke-width: 1.75;
   }

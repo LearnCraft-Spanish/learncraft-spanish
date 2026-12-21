@@ -4,7 +4,6 @@ import {
   overrideMockUseHomeView,
   resetMockUseHomeView,
 } from '@application/useCases/useHomeView.mock';
-import { mockUseStudentUiVersion } from '@application/useCases/useStudentUiVersion.mock';
 import Home from '@interface/pages/Home/Home';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -13,10 +12,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@application/useCases/useHomeView', () => ({
   useHomeView: mockUseHomeView,
-}));
-
-vi.mock('@application/useCases/useStudentUiVersion', () => ({
-  useStudentUiVersion: mockUseStudentUiVersion,
 }));
 
 vi.mock('@interface/pages/Home/HomeV2', () => ({

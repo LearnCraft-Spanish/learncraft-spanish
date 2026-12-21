@@ -1,1 +1,1 @@
-export { default } from '@interface/pages/LimitedAudioQuiz/LimitedAudioQuiz';
+export { LimitedAudioQuizV2 as default } from '@interface/pages/LimitedAudioQuiz/LimitedAudioQuizV2';

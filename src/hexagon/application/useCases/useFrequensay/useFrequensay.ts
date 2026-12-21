@@ -42,14 +42,14 @@ export default function useFrequensay(): UseFrequensayResult {
     isFrequensayEnabled,
   });
 
-  function updateUserAddedVocabulary(newInput: string) {
+  function updateUserAddedVocabulary(newInput: string): WordCount[] {
     const [uniqueWordsWithCounts] = countVocabularyWords(newInput);
     setUserAddedVocabulary(newInput);
     setExtraAcceptableWords(uniqueWordsWithCounts);
     return uniqueWordsWithCounts;
   }
 
-  function updateUserInput(newInput: string) {
+  function updateUserInput(newInput: string): (WordCount[] | number)[] {
     const [uniqueWordsWithCounts, totalWordCount] =
       countVocabularyWords(newInput);
     setUserInput(newInput);

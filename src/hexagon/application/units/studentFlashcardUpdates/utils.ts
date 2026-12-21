@@ -3,7 +3,15 @@ import { LocalStorageAdapter } from '@application/adapters/localStorageAdapter';
 import { PENDING_UPDATES_KEY } from '@application/units/studentFlashcardUpdates/constants';
 import { useCallback, useRef } from 'react';
 
-export function useStudentFlashcardUpdatesUtils() {
+export interface UseStudentFlashcardUpdatesUtilsResult {
+  getPendingFlashcardUpdateObjectsFromLocalStorage: () =>
+    PendingFlashcardUpdateObject[] | undefined;
+  setPendingFlashcardUpdateObjectsInLocalStorage: (
+    pendingFlashcardUpdateObjects: PendingFlashcardUpdateObject[],
+  ) => void;
+}
+
+export function useStudentFlashcardUpdatesUtils(): UseStudentFlashcardUpdatesUtilsResult {
   // Initialize the localStorage adapter
   const localStorageAdapterRef = useRef(LocalStorageAdapter());
   const localStorageAdapter = localStorageAdapterRef.current;

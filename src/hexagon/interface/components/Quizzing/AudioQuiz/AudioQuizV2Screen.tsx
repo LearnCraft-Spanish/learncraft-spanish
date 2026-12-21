@@ -58,6 +58,7 @@ export function AudioQuizV2Screen({
     setGetHelpIsOpen,
     vocabComplete,
     vocabulary,
+    vocabularyLinks,
     addPendingRemoveProps,
   } = audioQuizReturn;
 
@@ -127,6 +128,7 @@ export function AudioQuizV2Screen({
       getHelpIsOpen={getHelpIsOpen}
       setGetHelpIsOpen={setGetHelpIsOpen}
       vocabulary={vocabulary}
+      vocabularyLinks={vocabularyLinks}
       vocabComplete={vocabComplete}
       vocabInfoHook={useVocabInfo}
       addPendingRemoveProps={addPendingRemoveProps}

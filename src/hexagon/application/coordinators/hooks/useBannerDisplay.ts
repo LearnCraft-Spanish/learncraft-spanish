@@ -1,7 +1,8 @@
+import type { BannerDisplayContextType } from '@application/coordinators/contexts/BannerDisplayContext';
 import BannerDisplayContext from '@application/coordinators/contexts/BannerDisplayContext';
 import { use } from 'react';
 
-export function useBannerDisplay() {
+export function useBannerDisplay(): BannerDisplayContextType {
   const context = use(BannerDisplayContext);
 
   if (!context) {

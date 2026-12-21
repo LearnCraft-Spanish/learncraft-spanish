@@ -2,6 +2,13 @@ import type { AuthPort } from '@application/ports/authPort';
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 import axios from 'axios';
 
+/**
+ * The HTTP client every infrastructure file receives. Build it once with
+ * `createHttpClient(apiUrl, auth)`. Each call takes `scopes` as its second
+ * argument: the Auth0 scopes the token must carry, or `null` for the defaults.
+ * Take request paths from the shared endpoint definitions, never as literals
+ * (see `infrastructure/vocabulary/vocabularyInfrastructure.ts`).
+ */
 export interface HttpClient {
   get: <T>(
     url: string,

@@ -123,6 +123,8 @@
   }
 }
 
-.noResults {
-  background-color: white !important;
+/* Beats `.body-container table tbody td` (grey cell background) by scoping under it
+ * (equal specificity to `td:first-child` above, so it also relies on coming later). */
+.body-container table tbody td.noResults {
+  background-color: white;
 }

@@ -5,11 +5,6 @@ import {
   overrideMockUseQuizMyFlashcards,
   resetMockUseQuizMyFlashcards,
 } from '@application/useCases/useQuizMyFlashcards/useQuizMyFlashcards.mock';
-import {
-  mockUseStudentUiVersion,
-  overrideMockUseStudentUiVersion,
-  resetMockUseStudentUiVersion,
-} from '@application/useCases/useStudentUiVersion.mock';
 import ReviewMyFlashcards from '@interface/pages/ReviewMyFlashcards';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -28,18 +23,10 @@ vi.mock('@application/useCases/useQuizMyFlashcards', async () => {
   };
 });
 
-vi.mock('@application/useCases/useStudentUiVersion', () => ({
-  useStudentUiVersion: mockUseStudentUiVersion,
-}));
-
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
   return { ...actual, useNavigate: () => mockNavigate };
 });
-
-vi.mock('@interface/pages/ReviewMyFlashcards/ReviewMyFlashcardsV1', () => ({
-  ReviewMyFlashcardsV1: () => <div data-testid="legacy-my-flashcards" />,
-}));
 
 vi.mock('@interface/components/Loading', () => ({
   Loading: ({ message }: { message: string }) => <div>{message}</div>,
@@ -66,26 +53,14 @@ function renderPage(): void {
 }
 
 function renderV2(): void {
-  overrideMockUseStudentUiVersion({ version: 'v2' });
   renderPage();
 }
 
 describe('review my flashcards page', () => {
   afterEach(() => {
     resetMockUseQuizMyFlashcards();
-    resetMockUseStudentUiVersion();
     mockNavigate.mockReset();
     cleanup();
-  });
-
-  it('falls back to the legacy setup menu on v1', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    renderPage();
-
-    expect(screen.getByTestId('legacy-my-flashcards')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'Set up your quiz' }),
-    ).toBeNull();
   });
 
   it('renders the redesigned setup on v2', () => {
@@ -94,7 +69,6 @@ describe('review my flashcards page', () => {
     expect(
       screen.getAllByRole('heading', { name: 'Set up your quiz' }).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByTestId('legacy-my-flashcards')).toBeNull();
   });
 
   it('shows a loading message while flashcard data loads', () => {

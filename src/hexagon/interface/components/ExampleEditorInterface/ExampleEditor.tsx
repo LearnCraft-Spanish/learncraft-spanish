@@ -2,7 +2,6 @@ import type {
   CellRenderProps,
   ColumnDisplayConfig,
 } from '@interface/components/EditableTable/types';
-import useVocabulary from '@application/units/useVocabulary/useVocabulary';
 import { useExampleEditor } from '@application/useCases/useExampleEditor';
 import {
   EditableTable,
@@ -10,7 +9,7 @@ import {
 } from '@interface/components/EditableTable';
 import { AudioPlaybackCell } from '@interface/components/ExampleEditorInterface/AudioPlaybackCell';
 import { RelatedVocabularyCell } from '@interface/components/ExampleEditorInterface/RelatedVocabularyCell';
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 
 /**
  * Display configuration for example editor columns
@@ -33,63 +32,8 @@ export function ExampleEditor({
 }: {
   setHasUnsavedEditedExamples: (hasUnsavedEditedExamples: boolean) => void;
 }) {
-  const { tableProps, saveError, audioErrorHandlers } = useExampleEditor();
-
-  const { vocabulary: vocabularyList } = useVocabulary();
-
-  // Business logic: handle vocabulary add/remove for relatedVocabulary column
-  // The cell value is stored as JSON string "[1,2,3]" which we parse/stringify
-  const handleVocabularyAdd = useCallback(
-    (rowId: string, vocabId: number) => {
-      const row = tableProps.rows.find((r) => r.id === rowId);
-      if (!row) return;
-
-      const currentIds: number[] = (() => {
-        const value = row.cells.relatedVocabulary || '';
-        if (!value) return [];
-        try {
-          return JSON.parse(value);
-        } catch {
-          return [];
-        }
-      })();
-
-      if (!currentIds.includes(vocabId)) {
-        const newIds = [...currentIds, vocabId];
-        tableProps.onCellChange(
-          rowId,
-          'relatedVocabulary',
-          JSON.stringify(newIds),
-        );
-      }
-    },
-    [tableProps],
-  );
-
-  const handleVocabularyRemove = useCallback(
-    (rowId: string, vocabId: number) => {
-      const row = tableProps.rows.find((r) => r.id === rowId);
-      if (!row) return;
-
-      const currentIds: number[] = (() => {
-        const value = row.cells.relatedVocabulary || '';
-        if (!value) return [];
-        try {
-          return JSON.parse(value);
-        } catch {
-          return [];
-        }
-      })();
-
-      const newIds = currentIds.filter((id) => id !== vocabId);
-      tableProps.onCellChange(
-        rowId,
-        'relatedVocabulary',
-        JSON.stringify(newIds),
-      );
-    },
-    [tableProps],
-  );
+  const { tableProps, saveError, audioErrorHandlers, vocabularyLinks } =
+    useExampleEditor();
 
   /**
    * Cell renderer function for example editor table
@@ -121,14 +65,20 @@ export function ExampleEditor({
     if (column.id === 'relatedVocabulary') {
       return (
         <RelatedVocabularyCell
-          value={props.value}
-          vocabularyList={vocabularyList}
+          rowLinks={vocabularyLinks.linksByRowId[props.row.id]}
+          vocabularyList={vocabularyLinks.vocabularyList}
           onVocabularyAdd={(vocabId) =>
-            handleVocabularyAdd(props.row.id, vocabId)
+            vocabularyLinks.addVocabulary(props.row.id, vocabId)
           }
           onVocabularyRemove={(vocabId) =>
-            handleVocabularyRemove(props.row.id, vocabId)
+            vocabularyLinks.removeVocabulary(props.row.id, vocabId)
           }
+          onSpellingChange={(vocabId, spellingId) =>
+            vocabularyLinks.setLinkSpelling(props.row.id, vocabId, spellingId)
+          }
+          onSpellingChoose={vocabularyLinks.chooseSpelling}
+          onSpellingChoiceCancel={vocabularyLinks.cancelSpellingChoice}
+          onNoticeDismiss={vocabularyLinks.dismissLinkNotice}
           rowId={props.row.id}
         />
       );

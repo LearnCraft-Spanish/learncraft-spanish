@@ -1,4 +1,9 @@
-import type { LessonRange, SkillTag } from '@learncraft-spanish/shared';
+import type { QueryPaginationState } from '@application/units/Pagination/useQueryPagination';
+import type {
+  ExampleWithVocabulary,
+  LessonRange,
+  SkillTag,
+} from '@learncraft-spanish/shared';
 import { useExampleAdapter } from '@application/adapters/exampleAdapter';
 import { useQueryPagination } from '@application/units/Pagination/useQueryPagination';
 import { useQuery } from '@tanstack/react-query';
@@ -17,13 +22,20 @@ export interface UseLocalFilterPanelResultsParams {
   includeUnpublished?: boolean;
 }
 
+export interface UseLocalFilterPanelResultsResult {
+  examples: ExampleWithVocabulary[];
+  isLoading: boolean;
+  error: Error | null;
+  paginationState: QueryPaginationState;
+}
+
 export function useLocalFilterPanelResults({
   skillTags,
   excludeSpanglish,
   audioOnly,
   lessonRanges,
   includeUnpublished,
-}: UseLocalFilterPanelResultsParams) {
+}: UseLocalFilterPanelResultsParams): UseLocalFilterPanelResultsResult {
   const [queryPage, setQueryPage] = useState(1);
 
   const changeQueryPage = useCallback((page: number) => {

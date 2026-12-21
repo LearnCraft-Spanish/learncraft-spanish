@@ -3,7 +3,35 @@ import prettierConfig from 'eslint-config-prettier';
 import boundaries from 'eslint-plugin-boundaries';
 
 // Import our custom rules
+import {
+  boundariesElementTypesRule,
+  boundaryElements,
+  hexagonTestFiles,
+  testBoundariesElementTypesRule,
+  testBoundaryElements,
+  testingImportPattern,
+  testSupportFiles,
+} from './eslint-rules/boundaries.js';
 import customRules from './eslint-rules/index.js';
+
+const restrictedImportPatterns = [
+  {
+    group: [
+      '../**/*',
+      './**/*',
+      // Exclude stylesheets
+      '!./**/*.css',
+      '!./**/*.scss',
+      // However, deep relative imports are still not allowed
+    ],
+    message: 'Use aliased imports (e.g., @domain/*) instead of relative paths.',
+  },
+  {
+    group: ['src/hexagon/**'],
+    message:
+      'Use aliased imports (@domain/*, @application/*, etc.) instead of src/hexagon/* paths.',
+  },
+];
 
 export default antfu(
   {
@@ -69,11 +97,10 @@ export default antfu(
       'react-hooks-extra/no-unnecessary-use-prefix': 'off',
     },
   },
-  // Add our custom hexagonal testing rules
+  // no-untyped-mocks: mock files only, not test files (eslint-rules/no-untyped-mocks.js)
   {
     files: [
-      'src/hexagon/**/*.test.ts',
-      'src/hexagon/**/*.mock.ts',
+      'src/hexagon/**/*.mock.{ts,tsx}',
       'src/hexagon/**/*mock.ts',
       'src/hexagon/**/adapters/*Adapter.mock.ts',
     ],
@@ -94,65 +121,12 @@ export default antfu(
       ],
     },
   },
-  // Boundaries plugin configuration
+  // Boundaries plugin configuration. Elements and rules live in
+  // eslint-rules/boundaries.js; see src/hexagon/BOUNDARIES.md.
   {
     files: ['src/hexagon/**/*.{ts,tsx}'],
     settings: {
-      'boundaries/elements': [
-        {
-          type: 'domain',
-          mode: 'folder',
-          pattern: 'src/hexagon/domain/**/*.{ts,tsx}',
-        },
-        {
-          type: 'ports',
-          mode: 'folder',
-          pattern: 'src/hexagon/application/ports/**/*.{ts,tsx}',
-        },
-        {
-          type: 'adapters',
-          mode: 'folder',
-          pattern: 'src/hexagon/application/adapters/**/*.{ts,tsx}',
-        },
-        {
-          type: 'coordinators',
-          mode: 'folder',
-          pattern: 'src/hexagon/application/coordinators/**/*.{ts,tsx}',
-        },
-        {
-          type: 'application',
-          mode: 'folder',
-          pattern: [
-            'src/hexagon/application/implementations/**/*.{ts,tsx}',
-            'src/hexagon/application/queries/**/*.{ts,tsx}',
-            'src/hexagon/application/types/**/*.{ts,tsx}',
-            'src/hexagon/application/units/**/*.{ts,tsx}',
-            'src/hexagon/application/useCases/**/*.{ts,tsx}',
-            'src/hexagon/application/utils/**/*.{ts,tsx}',
-            'src/hexagon/application/**/*.{ts,tsx}',
-          ],
-        },
-        {
-          type: 'infrastructure',
-          mode: 'folder',
-          pattern: 'src/hexagon/infrastructure/**/*.{ts,tsx}',
-        },
-        {
-          type: 'interface',
-          mode: 'folder',
-          pattern: 'src/hexagon/interface/**/*.{ts,tsx}',
-        },
-        {
-          type: 'composition',
-          mode: 'folder',
-          pattern: 'src/hexagon/composition/**/*.{ts,tsx}',
-        },
-        {
-          type: 'testing',
-          mode: 'folder',
-          pattern: 'src/hexagon/testing/**/*.{ts,tsx}',
-        },
-      ],
+      'boundaries/elements': boundaryElements,
       'import/resolver': {
         typescript: {
           alwaysTryTypes: true,
@@ -165,107 +139,46 @@ export default antfu(
       'no-restricted-imports': 'off',
       '@typescript-eslint/no-restricted-imports': [
         'error',
-        {
-          patterns: [
-            {
-              group: [
-                '../**/*',
-                './**/*',
-                // Exclude stylesheets
-                '!./**/*.css',
-                '!./**/*.scss',
-                // However, deep relative imports are still not allowed
-              ],
-              message:
-                'Use aliased imports (e.g., @domain/*) instead of relative paths.',
-            },
-            {
-              group: ['src/hexagon/**'],
-              message:
-                'Use aliased imports (@domain/*, @application/*, etc.) instead of src/hexagon/* paths.',
-            },
-          ],
-        },
+        { patterns: restrictedImportPatterns },
       ],
-      'boundaries/element-types': [
+      'boundaries/element-types': boundariesElementTypesRule,
+    },
+  },
+  // Test and mock files: own subject, any *.mock file and @testing only (#492).
+  {
+    files: hexagonTestFiles,
+    ignores: ['src/hexagon/testing/**'],
+    settings: { 'boundaries/elements': testBoundaryElements },
+    rules: { 'boundaries/element-types': testBoundariesElementTypesRule },
+  },
+  // Production code must not import the testing layer (tests and mocks may).
+  {
+    files: ['src/hexagon/**/*.{ts,tsx}'],
+    ignores: testSupportFiles,
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        { patterns: [...restrictedImportPatterns, testingImportPattern] },
+      ],
+    },
+  },
+
+  // Application hooks must declare their return type (the contract reads from the signature).
+  {
+    files: ['src/hexagon/application/**/*.{ts,tsx}'],
+    ignores: [
+      '**/*.test.{ts,tsx}',
+      '**/*.mock.{ts,tsx}',
+      '**/mocks/**',
+      '**/*.spec.{ts,tsx}',
+    ],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': [
         'error',
         {
-          default: 'allow',
-          rules: [
-            {
-              from: ['domain'],
-              disallow: [
-                'application',
-                'ports',
-                'adapters',
-                'coordinators',
-                'infrastructure',
-                'interface',
-                'composition',
-              ],
-              message: 'domain must not depend on any other layers.',
-            },
-            {
-              from: ['ports'],
-              disallow: [
-                'application',
-                'infrastructure',
-                'interface',
-                'composition',
-                'coordinators',
-                'adapters',
-              ],
-              message:
-                'ports must not depend on any other layers except for domain.',
-            },
-            {
-              from: ['adapters'],
-              disallow: [
-                'application',
-                'interface',
-                'composition',
-                'coordinators',
-              ],
-              message:
-                'adapters must not depend on any other layers except for domain, ports, and infrastructure.',
-            },
-            {
-              from: ['application'],
-              disallow: ['infrastructure', 'interface', 'composition'],
-              message:
-                'application must not depend on any other layers except for ports, adapters, coordinators, and domain.',
-            },
-            {
-              from: ['coordinators'],
-              disallow: [
-                'application',
-                'infrastructure',
-                'interface',
-                'ports',
-                'adapters',
-              ],
-              message:
-                'coordinators must not depend on application/infrastructure/interface/ports/adapters.',
-            },
-            {
-              from: ['infrastructure'],
-              disallow: [
-                'application',
-                'interface',
-                'composition',
-                'coordinators',
-                'adapters',
-              ],
-              message:
-                'infrastructure must not depend on application/interface/composition/coordinators/adapters.',
-            },
-            {
-              from: ['interface'],
-              disallow: ['infrastructure', 'composition'],
-              message:
-                'interface must not depend directly on infrastructure (should use one application hook only).',
-            },
-          ],
+          allowExpressions: true,
+          allowTypedFunctionExpressions: true,
+          allowHigherOrderFunctions: true,
         },
       ],
     },

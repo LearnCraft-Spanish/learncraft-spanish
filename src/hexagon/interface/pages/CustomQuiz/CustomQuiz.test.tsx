@@ -4,11 +4,6 @@ import {
   overrideMockUseCustomQuizV2,
   resetMockUseCustomQuizV2,
 } from '@application/useCases/useCustomQuizV2/useCustomQuizV2.mock';
-import {
-  mockUseStudentUiVersion,
-  overrideMockUseStudentUiVersion,
-  resetMockUseStudentUiVersion,
-} from '@application/useCases/useStudentUiVersion.mock';
 import CustomQuiz from '@interface/pages/CustomQuiz';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -28,18 +23,10 @@ vi.mock('@application/useCases/useCustomQuizV2', async () => {
   };
 });
 
-vi.mock('@application/useCases/useStudentUiVersion', () => ({
-  useStudentUiVersion: mockUseStudentUiVersion,
-}));
-
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
   return { ...actual, useNavigate: () => mockNavigate };
 });
-
-vi.mock('@interface/pages/CombinedCustomQuiz', () => ({
-  default: () => <div data-testid="legacy-custom-quiz" />,
-}));
 
 vi.mock('@interface/components/Loading', () => ({
   Loading: ({ message }: { message: string }) => <div>{message}</div>,
@@ -62,26 +49,14 @@ function renderPage(): void {
 }
 
 function renderV2(): void {
-  overrideMockUseStudentUiVersion({ version: 'v2' });
   renderPage();
 }
 
 describe('custom quiz page', () => {
   afterEach(() => {
     resetMockUseCustomQuizV2();
-    resetMockUseStudentUiVersion();
     mockNavigate.mockReset();
     cleanup();
-  });
-
-  it('falls back to the legacy setup menu on v1', () => {
-    overrideMockUseStudentUiVersion({ version: 'v1' });
-    renderPage();
-
-    expect(screen.getByTestId('legacy-custom-quiz')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'Set up your quiz' }),
-    ).toBeNull();
   });
 
   it('renders the redesigned setup on v2', () => {
@@ -90,7 +65,6 @@ describe('custom quiz page', () => {
     expect(
       screen.getAllByRole('heading', { name: 'Set up your quiz' }).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByTestId('legacy-custom-quiz')).toBeNull();
   });
 
   it('shows a loading message while the first load runs', () => {

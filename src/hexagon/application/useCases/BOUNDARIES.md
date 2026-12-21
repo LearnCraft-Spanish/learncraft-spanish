@@ -33,15 +33,8 @@ Composing multiple hooks for interface purposes:
 - **NO query logic** (use queries/ directory for data fetching)
 - **NO single-unit functionality** (that belongs in units/)
 
-## Dependency Rules
+## Dependency rules
 
-**Use cases can depend on:**
+See the [allowed-imports table](../BOUNDARIES.md#allowed-imports) in `application/BOUNDARIES.md`; the lint enforces it.
 
-- ✅ `application/units/` - Reusable logic hooks
-- ✅ `application/coordinators/` - Shared state
-- ✅ `application/queries/` - Data fetching hooks
-- ✅ `application/adapters/` - Infrastructure wrappers
-- ✅ `domain/` - Pure business logic
-- ❌ Cannot import from `application/useCases/` (avoid circular dependencies)
-- ❌ Cannot import from `interface/` or `composition/`
-- ❌ Cannot be imported by `domain/`
+In short: a use case composes units, coordinators, queries and adapters, and may import only files in its own use-case folder. It never imports another use case, and it never imports `interface/`. Shared prop and return types that interface also needs live in `useCases/types.ts`.

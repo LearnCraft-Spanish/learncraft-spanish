@@ -12,7 +12,7 @@
 
 **Context**: Since application-layer code is hook-based, infrastructure could also be implemented as hooks. This would eliminate the need for the adapter layer entirely.
 
-**Decision**: Infrastructure implementations are plain functions or factory functions — no React hooks, no `useState`, no `useEffect`. Adapters wrap them as hooks when needed.
+**Decision**: Infrastructure implementations are plain functions or factory functions: no `useState`, no `useEffect`. The exception is a hook that wraps a browser API or an SDK that needs React (`audioInfrastructure.ts`, `authInfrastructure.ts`). Adapters wrap infrastructure as hooks when needed.
 
 **Consequences**: Infrastructure is independently testable without `renderHook`. It can be reused in non-React contexts (CLIs, server-side, shared libraries). The adapter layer exists specifically to be the React/non-React boundary. This enforces Doctrine principle 6 (Portability = Ownership).
 

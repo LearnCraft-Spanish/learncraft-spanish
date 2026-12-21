@@ -2,7 +2,7 @@ import { ESLintUtils } from '@typescript-eslint/utils';
 
 const createRule = ESLintUtils.RuleCreator(
   () =>
-    'https://github.com/your-org/learncraft-spanish/blob/main/docs/rules/no-untyped-mocks.md',
+    'https://github.com/LearnCraft-Spanish/learncraft-spanish/blob/staging/eslint-rules/no-untyped-mocks.js',
 );
 
 /**
@@ -17,7 +17,7 @@ export default {
         type: 'suggestion',
         docs: {
           description:
-            'Enforce using typed mocks in hexagonal architecture testing',
+            'Enforce typed vi.fn<T>() in hexagon mock files (*.mock.ts, *.mock.tsx, *mock.ts). Covers mock files only, not test files.',
         },
         fixable: null,
         schema: [], // no options
@@ -31,7 +31,9 @@ export default {
       create(context) {
         // Check if we're in a hexagonal architecture file
         const isHexagonalFile = (filename) => {
-          return /\/hexagon\/[^\n\r/\u2028\u2029]*\/.*mock\.ts$/.test(filename);
+          return /\/hexagon\/[^\n\r/\u2028\u2029]*\/.*mock\.tsx?$/.test(
+            filename,
+          );
         };
 
         return {

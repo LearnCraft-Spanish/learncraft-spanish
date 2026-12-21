@@ -45,6 +45,32 @@ export const queryDefaults = {
   },
 
   /**
+   * Catalog data that staff edit in the database (vocabulary, subcategories,
+   * skill tags). Not `referenceData`: a tab left open across a database change
+   * (e.g. the vocabulary merge) must not keep showing it until a reload.
+   * Once older than `staleTime`, refocusing the window refetches it.
+   * `gcTime` stays infinite like `referenceData`.
+   */
+  liveReferenceData: {
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: Infinity,
+    refetchOnWindowFocus: true,
+  },
+
+  /**
+   * Records an admin is editing in a table (examples to edit). Stale sooner
+   * than `liveReferenceData`, because saving a stale row re-sends its related
+   * vocabulary ids. Refocusing the window refetches once it is stale. Unsaved
+   * cell edits are kept apart from the fetched rows, so a refetch does not
+   * discard them.
+   */
+  liveEditingData: {
+    staleTime: 60 * 1000, // 1 minute
+    gcTime: Infinity,
+    refetchOnWindowFocus: true,
+  },
+
+  /**
    * Configuration for standard entity data.
    * Uses reasonable defaults for typical entity data.
    */
