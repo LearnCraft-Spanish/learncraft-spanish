@@ -115,7 +115,7 @@ describe('component AppHeader', () => {
       ).toBeInTheDocument();
     });
 
-    it('gives the header the staff-action layout on the home menu only', () => {
+    it('gives the header the staff-action layout on the home menu', () => {
       overrideMockUseAppHeader({ ...staff, showUseAsStudent: true });
 
       renderHeader();
