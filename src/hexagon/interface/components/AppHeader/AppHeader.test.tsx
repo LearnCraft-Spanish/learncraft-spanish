@@ -15,6 +15,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import styles from './AppHeader.module.scss';
 
 vi.mock('@application/useCases/AppHeader', () => ({
   useAppHeader: () => mockUseAppHeader,
@@ -75,6 +76,43 @@ describe('component AppHeader', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('shows no header button and no student nav off the home menu, and keeps "Use as student" in the account menu', async () => {
+      overrideMockUseAppHeader({ ...staff, showUseAsStudent: true });
+
+      renderHeader(
+        <a href="/flashcardfinder">Flashcard Finder</a>,
+        '/admin-dashboard',
+      );
+
+      expect(
+        screen.queryByRole('button', { name: 'Use as student' }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('link', { name: 'Flashcard Finder' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole('banner')).not.toHaveClass(
+        styles.withStaffAction,
+      );
+
+      await userEvent.click(screen.getByRole('button', { name: 'Account' }));
+      await userEvent.click(
+        screen.getByRole('menuitem', { name: 'Use as student' }),
+      );
+
+      expect(
+        screen.getByRole('dialog', { name: 'Use as student' }),
+      ).toBeInTheDocument();
+    });
+
+    it('gives the header the staff-action layout on the home menu only', () => {
+      overrideMockUseAppHeader({ ...staff, showUseAsStudent: true });
+
+      renderHeader();
+
+      expect(screen.getByRole('banner')).toHaveClass(styles.withStaffAction);
+    });
+
     it('opens the student picker from "Use as student"', async () => {
       overrideMockUseAppHeader({ ...staff, showUseAsStudent: true });
 
@@ -120,6 +158,27 @@ describe('component AppHeader', () => {
       expect(screen.getByText('Coach Carla')).toBeInTheDocument();
       expect(screen.getByText('Ana Ruiz')).toBeInTheDocument();
       expect(screen.getByText('ana@fake.not')).toBeInTheDocument();
+    });
+
+    it('keeps the student nav and no header button off the home menu while using the app as a student', () => {
+      overrideMockUseAppHeader({
+        ...staff,
+        showStudentNav: true,
+        isStaffUsingAsStudent: true,
+        usingAs: { name: 'Ana Ruiz', email: 'ana@fake.not' },
+      });
+
+      renderHeader(
+        <a href="/flashcardfinder">Flashcard Finder</a>,
+        '/flashcardfinder',
+      );
+
+      expect(
+        screen.getByRole('link', { name: 'Flashcard Finder' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Use as student' }),
+      ).not.toBeInTheDocument();
     });
 
     it('opens the picker from the account menu\'s "Use as student"', async () => {
@@ -332,6 +391,27 @@ describe('component AppHeader', () => {
     expect(
       screen.getByRole('link', { name: 'Flashcard Finder' }),
     ).toBeInTheDocument();
+  });
+
+  it('renders the student nav for a student off the home menu, with no header button', () => {
+    overrideMockUseAppHeader({
+      isAuthenticated: true,
+      isLoading: false,
+      isSignedIn: true,
+      showStudentNav: true,
+    });
+
+    renderHeader(
+      <a href="/flashcardfinder">Flashcard Finder</a>,
+      '/flashcardfinder',
+    );
+
+    expect(
+      screen.getByRole('link', { name: 'Flashcard Finder' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Use as student' }),
+    ).not.toBeInTheDocument();
   });
 
   it('gives a limited or free user the account menu but no nav', () => {

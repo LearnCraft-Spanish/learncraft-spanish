@@ -44,6 +44,55 @@ describe('useAppHeaderView', () => {
     vi.unstubAllGlobals();
   });
 
+  describe('header "Use as student" button', () => {
+    const coachNotUsingAsStudent = {
+      isStaff: true,
+      staffRole: 'coach' as const,
+      showUseAsStudent: true,
+      isStaffUsingAsStudent: false,
+    };
+
+    it('is shown on the home menu', () => {
+      stubMobile(false);
+      overrideMockUseAppHeader(coachNotUsingAsStudent);
+
+      const { result } = renderHook(() => useAppHeaderView(), {
+        wrapper: wrapperFor('/'),
+      });
+
+      expect(result.current.showUseAsStudentButton).toBe(true);
+      expect(result.current.showUseAsStudent).toBe(true);
+    });
+
+    it('is hidden on a staff route, while the account-menu item stays', () => {
+      stubMobile(false);
+      overrideMockUseAppHeader(coachNotUsingAsStudent);
+
+      const { result } = renderHook(() => useAppHeaderView(), {
+        wrapper: wrapperFor('/admin-dashboard'),
+      });
+
+      expect(result.current.showUseAsStudentButton).toBe(false);
+      expect(result.current.showUseAsStudent).toBe(true);
+    });
+
+    it('is hidden on the home menu when the use case hides "Use as student"', () => {
+      stubMobile(false);
+      overrideMockUseAppHeader({
+        isStaff: true,
+        staffRole: 'coach',
+        showUseAsStudent: false,
+        isStaffUsingAsStudent: true,
+      });
+
+      const { result } = renderHook(() => useAppHeaderView(), {
+        wrapper: wrapperFor('/'),
+      });
+
+      expect(result.current.showUseAsStudentButton).toBe(false);
+    });
+  });
+
   it('does not expose stack chrome on desktop', () => {
     stubMobile(false);
 
