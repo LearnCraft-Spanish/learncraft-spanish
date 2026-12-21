@@ -1,16 +1,16 @@
-import { ContextualMenuProvider } from '@composition/providers/ContextualMenuProvider';
 import { ExampleCreatorHelpContextual } from '@interface/components/ExampleCreatorInterface/ExampleCreatorHelpContextual';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import MockAllProviders from 'mocks/Providers/MockAllProviders';
 import { describe, expect, it } from 'vitest';
 
 const helpHeading = 'Why your examples may not have saved';
 
 function renderHelp() {
   return render(
-    <ContextualMenuProvider>
+    <MockAllProviders>
       <ExampleCreatorHelpContextual />
-    </ContextualMenuProvider>,
+    </MockAllProviders>,
   );
 }
 
