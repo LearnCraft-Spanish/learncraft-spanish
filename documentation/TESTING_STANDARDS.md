@@ -16,16 +16,17 @@ The AI tests review blocks a PR on exactly these four. Everything else it raises
 
 1. New or changed logic without a test that covers the change.
 2. A test that mocks its own subject, or cannot fail (for example, it asserts on a mock's return value).
-3. A new local `vi.mock` of app code, instead of the global mocks plus `override*()`.
+3. A new local `vi.mock` of an adapter or of a module `setupTests.ts` already mocks (check the file), or a new local `vi.mock` of app code whose factory does not return that module's `.mock.ts` mock.
 4. A new adapter, query or coordinator without its `.mock.ts`.
 
 ## Mocking standard
 
-Hexagon tests run on the global mocks in [`setupTests.ts`](../src/hexagon/testing/setupTests.ts). Each mock comes from a `.mock.ts` file next to its hook, exports `{ mock, override, reset }`, and starts on happy-path defaults. A test changes only what it cares about with `override*()`; the global `afterEach` resets everything.
+Every mock comes from a `.mock.ts` file next to its hook, exports `{ mock, override, reset }`, and starts on happy-path defaults. A test changes only what it cares about with `override*()`.
 
-- **New tests use the global mocks and `override*()`.**
+- **Adapters and a few shared hooks are mocked globally.** [`setupTests.ts`](../src/hexagon/testing/setupTests.ts) mocks every adapter, the app's boundary with the outside, and a few coordinators, queries and units that many modules reach (read the file for the list). Tests change them with `override*()` and never `vi.mock` them again; the global `afterEach` resets them. A new adapter's mock is registered there.
+- **Other app hooks are mocked in the test file.** A test may `vi.mock` a use case, unit, query or coordinator its subject calls, as long as the factory returns that hook's `.mock.ts` mock, for example `vi.mock('@application/useCases/useX', () => ({ useX: () => mockUseX() }))`. Change it with `override*()` and call its `reset*()` in the file's own `beforeEach` or `afterEach`: the global reset does not know about it. This is how a page or component test runs against its mocked use case.
 - **`vi.mock` is fine for third-party libraries** (for example `react-router-dom`, `react-toastify`).
-- **Existing tests that `vi.mock` app modules locally stay as they are.** This is a ratchet: it applies to new code, and no backfill is required.
+- **Existing local `vi.mock`s that break these rules stay as they are**, for example an inline factory with no `.mock.ts`. This is a ratchet: it applies to new code, and no backfill is required.
 - **Do not mock the domain.** Test domain logic directly.
 - **`.mock.ts` files are required** for adapters, queries and coordinators, because other layers' tests mock them. A unit or use case gets one only when a consumer's test needs it.
 - **Mock files are typed.** `no-untyped-mocks` lints `*.mock.ts` and `*.mock.tsx`. Test files are not covered.

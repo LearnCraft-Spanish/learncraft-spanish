@@ -18,14 +18,22 @@ Policy (what must be tested, what blocks a PR) is in [TESTING_STANDARDS](../../.
 
 ## Choosing the mock
 
-| The test needs                                  | Use                                                                                                                           |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| An adapter, coordinator, query or unit hook     | That hook's `.mock.ts` (`mock`, `override*`, `reset*`)                                                                        |
-| A third-party library (`react-router-dom`, ...) | `vi.mock` in the test file                                                                                                    |
-| A hook not mocked globally                      | Register its `.mock.ts` in `setupTests.ts` (a `vi.mock` of the module returning the mock, plus its reset), then `override*()` |
-| An authenticated user                           | [`overrideAuthAndAppUser.ts`](../../../src/hexagon/testing/utils/overrideAuthAndAppUser.ts)                                   |
+| The test needs                                                                | Use                                                                                                                                                    |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| An adapter, or a hook `setupTests.ts` already mocks                           | Its global mock: `override*()` only. Never `vi.mock` it again.                                                                                         |
+| A use case, unit, query or coordinator the subject calls, not mocked globally | `vi.mock` the module in the test file, returning its `.mock.ts` mock; `override*()` per test; its `reset*()` in the file's `beforeEach` or `afterEach` |
+| A third-party library (`react-router-dom`, ...)                               | `vi.mock` in the test file                                                                                                                             |
+| An authenticated user                                                         | [`overrideAuthAndAppUser.ts`](../../../src/hexagon/testing/utils/overrideAuthAndAppUser.ts)                                                            |
 
-Existing test files that locally `vi.mock` app code stay as they are; see [TESTING_STANDARDS](../../../documentation/TESTING_STANDARDS.md#mocking-standard) for the rule.
+A local mock of a hook looks like this (example: [`ExampleAssigner.test.tsx`](../../../src/hexagon/interface/components/ExampleAssignerInterface/ExampleAssigner.test.tsx)):
+
+```ts
+vi.mock('@application/useCases/useExampleAssigner/useExampleAssigner', () => ({
+  useExampleAssigner: () => mockUseExampleAssigner(),
+}));
+```
+
+Existing local `vi.mock`s that do not follow this (for example an inline factory with no `.mock.ts`) stay as they are; see [TESTING_STANDARDS](../../../documentation/TESTING_STANDARDS.md#mocking-standard) for the rule.
 
 ## Writing a `.mock.ts`
 
@@ -36,7 +44,7 @@ Required for every new adapter, query and coordinator. Place it beside the hook 
 - Both return `{ mock, override, reset }`. Export them as `mock<Name>`, `overrideMock<Name>` and `resetMock<Name>`, and add a default export of the mock.
 - Type the defaults with the real port or result type, so a shape change fails at compile time. `no-untyped-mocks` lints this.
 - Import domain types and schemas from `@learncraft-spanish/shared`.
-- To make the mock global, add it to `setupTests.ts`: a `vi.mock` of the module returning the mock, and its `reset` in the global reset list.
+- A new adapter's mock is made global in `setupTests.ts`: a `vi.mock` of the module returning the mock, and its `reset` in the global reset list. Other hooks stay out of it: a global mock replaces the hook in its own tests too, which then need `vi.unmock` (see `useActiveStudent.test.tsx`). `setupTests.ts` changes go through the codebase owner.
 
 ## Use cases
 
