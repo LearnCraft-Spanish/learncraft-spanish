@@ -23,8 +23,8 @@ fi
 umask 077
 echo "//npm.pkg.github.com/:_authToken=${GH_PACKAGE_KEY}" > ~/.npmrc
 
-# Skip the install when lockfiles and package.json are unchanged.
-STAMP=$(cat lockfiles/ci/* package.json | sha256sum | cut -d' ' -f1)
+# Skip the install when the lockfile and package.json are unchanged.
+STAMP=$(cat pnpm-lock.yaml package.json | sha256sum | cut -d' ' -f1)
 if [ ! -d node_modules ] || [ "$(cat .cloud-install-stamp 2>/dev/null || true)" != "$STAMP" ]; then
   pnpm install:ci
   echo "$STAMP" > .cloud-install-stamp

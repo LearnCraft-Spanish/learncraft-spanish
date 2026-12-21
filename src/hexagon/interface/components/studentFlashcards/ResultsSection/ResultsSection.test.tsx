@@ -17,7 +17,10 @@ import {
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMockExampleWithVocabularyList } from '@testing/factories/exampleFactory';
-import { createMockVocabulary } from '@testing/factories/vocabularyFactories';
+import {
+  createMockSpelling,
+  createMockVocabulary,
+} from '@testing/factories/vocabularyFactories';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import rowStyles from './ExampleRow.module.scss';
 import resultsStyles from './ResultsSection.module.scss';
@@ -74,7 +77,7 @@ function makeExample(
 ): ExampleWithVocabulary {
   const vocab = createMockVocabulary({
     word: 'eso',
-    spellings: ['eso'],
+    spellings: [createMockSpelling({ value: 'eso' })],
   });
   return {
     ...createMockExampleWithVocabularyList(1, {
@@ -378,7 +381,7 @@ describe('results section', () => {
     const vocab = createMockVocabulary({
       id: 88,
       word: 'eso',
-      spellings: ['eso'],
+      spellings: [createMockSpelling({ value: 'eso' })],
     });
     renderSection({
       examples: [

@@ -2,6 +2,7 @@ import type { AudioQuizV2Props } from '@interface/components/audioQuiz/AudioQuiz
 import type { JSX } from 'react';
 import { AudioQuizStep, AudioQuizType } from '@domain/audioQuizzing';
 import { audioQuizCopy } from '@domain/functions/audioQuizCopy';
+import { tagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import { orderVocabularyByAppearance } from '@domain/functions/orderVocabularyByAppearance';
 import { audioQuizTitle } from '@domain/functions/quizTitle';
 import { AudioQuizCard } from '@interface/components/audioQuiz/AudioQuizCard';
@@ -79,6 +80,7 @@ export function AudioQuizV2({
   getHelpIsOpen,
   setGetHelpIsOpen,
   vocabulary,
+  vocabularyLinks,
   vocabComplete,
   vocabInfoHook,
   addPendingRemoveProps,
@@ -214,7 +216,7 @@ export function AudioQuizV2({
   // step's text is Spanish (speaking) this is exactly the right sentence;
   // when it's English (listening) there is no Spanish sentence to order
   // against from this component's props, so chips fall back to the hook's
-  // given order — see the README's open-questions section.
+  // given order. Closing the gap means passing the Spanish sentence as a prop.
   const orderedVocabulary = isSpanishText
     ? orderVocabularyByAppearance(displayText, vocabulary)
     : vocabulary;
@@ -223,6 +225,10 @@ export function AudioQuizV2({
     selectedWordId !== null
       ? (orderedVocabulary.find((vocab) => vocab.id === selectedWordId) ?? null)
       : null;
+
+  const selectedMatchedSpelling = selectedVocab
+    ? tagMatchedSpelling(selectedVocab, vocabularyLinks)
+    : undefined;
 
   const helpContent = getHelpIsOpen ? (
     <WordChips
@@ -235,6 +241,7 @@ export function AudioQuizV2({
             key={selectedVocab.id}
             vocabulary={selectedVocab}
             vocabInfoHook={vocabInfoHook}
+            matchedSpelling={selectedMatchedSpelling}
             onClose={() => setSelectedWordId(null)}
           />
         ) : undefined
@@ -288,6 +295,7 @@ export function AudioQuizV2({
           key={selectedVocab.id}
           vocabulary={selectedVocab}
           vocabInfoHook={vocabInfoHook}
+          matchedSpelling={selectedMatchedSpelling}
           onClose={() => setSelectedWordId(null)}
         />
       )}

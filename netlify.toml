@@ -16,3 +16,6 @@ status = 200
   for = "/"
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
+
+[build]
+  command = "pnpm build"

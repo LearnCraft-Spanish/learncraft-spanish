@@ -1,8 +1,20 @@
 import { useCallback, useState } from 'react';
 
+export interface UseBulkSelectResult {
+  bulkSelectMode: boolean;
+  bulkOperationInProgress: boolean;
+  bulkSelectIds: number[];
+  addToBulkSelect: (id: number) => void;
+  removeFromBulkSelect: (id: number) => void;
+  clearBulkSelect: () => void;
+  toggleBulkSelectMode: () => void;
+  triggerBulkOperation: () => Promise<void>;
+  addAllToBulkSelect: (ids: number[]) => void;
+}
+
 export default function useBulkSelect(
   bulkOperation: (ids: number[]) => Promise<void>,
-) {
+): UseBulkSelectResult {
   const [bulkSelectMode, setBulkSelectMode] = useState(false);
   const [bulkOperationInProgress, setBulkOperationInProgress] = useState(false);
 

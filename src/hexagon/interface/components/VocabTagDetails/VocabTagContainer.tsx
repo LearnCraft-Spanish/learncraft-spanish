@@ -1,4 +1,5 @@
 import type { LessonPopup } from '@application/units/useLessonPopup';
+import type { TagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import type { Vocabulary } from '@learncraft-spanish/shared';
 import { useSelectedCourseAndLessons } from '@application/coordinators/hooks/useSelectedCourseAndLessons';
 import { InlineLoading } from '@interface/components/Loading';
@@ -16,6 +17,8 @@ export default function VocabTagContainer({
   handleSelect,
   isSelected,
   removeButton,
+  matchedSpelling,
+  showNoSpelling = false,
 }: {
   exampleId: number;
   vocabulary: Vocabulary;
@@ -26,6 +29,10 @@ export default function VocabTagContainer({
   handleSelect: (id: number | null) => void;
   isSelected: boolean;
   removeButton?: React.ReactNode;
+  /** The item's Matched Spelling in this Example, when the links are known */
+  matchedSpelling?: TagMatchedSpelling;
+  /** Say "No spelling selected" for a link without one (the editor) */
+  showNoSpelling?: boolean;
 }) {
   const { course } = useSelectedCourseAndLessons();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -162,6 +169,19 @@ export default function VocabTagContainer({
             <h4>{vocabulary.word}</h4>
             <p>{vocabulary.descriptor}</p>
           </div>
+          {matchedSpelling?.kind === 'matched' && (
+            <div>
+              <p>Spelling: {matchedSpelling.spelling.value}</p>
+              {matchedSpelling.usageNote && (
+                <p>Usage note: {matchedSpelling.usageNote}</p>
+              )}
+            </div>
+          )}
+          {matchedSpelling?.kind === 'noSpelling' && showNoSpelling && (
+            <div>
+              <p>No spelling selected</p>
+            </div>
+          )}
           {vocabulary.type !== 'verb' ? (
             <div className="nonVerbInfo">
               <p>Part of Speech: {vocabulary.subcategory.partOfSpeech}</p>

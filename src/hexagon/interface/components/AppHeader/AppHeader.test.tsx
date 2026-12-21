@@ -9,11 +9,6 @@ import {
   overrideMockUseStudentSelector,
   resetMockUseStudentSelector,
 } from '@application/useCases/useStudentSelector/useStudentSelector.mock';
-import {
-  mockUseStudentUiVersion,
-  overrideMockUseStudentUiVersion,
-  resetMockUseStudentUiVersion,
-} from '@application/useCases/useStudentUiVersion.mock';
 import { AppHeader } from '@interface/components/AppHeader/AppHeader';
 import { setMobileStackOverride } from '@interface/hooks/useMobileStackChrome';
 import { render, screen } from '@testing-library/react';
@@ -23,10 +18,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@application/useCases/AppHeader', () => ({
   useAppHeader: () => mockUseAppHeader,
-}));
-
-vi.mock('@application/useCases/useStudentUiVersion', () => ({
-  useStudentUiVersion: mockUseStudentUiVersion,
 }));
 
 vi.mock('@application/useCases/useStudentSelector', () => ({
@@ -57,7 +48,6 @@ describe('component AppHeader', () => {
 
   afterEach(() => {
     setMobileStackOverride(null);
-    resetMockUseStudentUiVersion();
     resetMockUseStudentSelector();
     vi.unstubAllGlobals();
   });
@@ -389,7 +379,6 @@ describe('component AppHeader', () => {
 
   it('shows back and the page title on a mobile stack screen, without the account menu', async () => {
     stubMobile(true);
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     overrideMockUseAppHeader({
       isAuthenticated: true,
       isLoading: false,
@@ -411,7 +400,6 @@ describe('component AppHeader', () => {
 
   it('calls an in-page override when the stack back button is pressed', async () => {
     stubMobile(true);
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     overrideMockUseAppHeader({
       isAuthenticated: true,
       isLoading: false,
@@ -432,7 +420,6 @@ describe('component AppHeader', () => {
 
   it('navigates to the parent path when stack back is pressed', async () => {
     stubMobile(true);
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     overrideMockUseAppHeader({
       isAuthenticated: true,
       isLoading: false,

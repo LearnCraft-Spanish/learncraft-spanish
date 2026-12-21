@@ -213,4 +213,70 @@ describe('useLimitedAudioQuizV2', () => {
 
     expect(result.current.error?.message).toBe('boom');
   });
+  describe('quiz session recording', () => {
+    it('hands the quiz nothing to record until the quiz starts', () => {
+      const { result } = renderLimitedAudioQuiz();
+
+      expect(
+        result.current.audioQuizProps.quizSessionRecording,
+      ).toBeUndefined();
+    });
+
+    it('records the quiz as a custom, untargeted audio quiz with its lesson range', async () => {
+      serveExamples(createExamples(30));
+      const { result } = renderLimitedAudioQuiz();
+      await waitFor(() => expect(result.current.quizLength).toBe(20));
+
+      await act(async () => {
+        result.current.readyQuiz();
+      });
+
+      expect(result.current.audioQuizProps.quizSessionRecording).toEqual({
+        source: 'custom',
+        format: 'audio',
+        audioMode: 'speaking',
+        reviewMode: 'regular',
+        officialQuizId: null,
+        courseId: lcspCourse.id,
+        fromLesson: 2,
+        toLesson: 10,
+        skillTagKeys: [],
+        preset: null,
+      });
+    });
+
+    it('records the audio mode the student picked', async () => {
+      serveExamples(createExamples(30));
+      const { result } = renderLimitedAudioQuiz();
+      await act(async () => {
+        result.current.setAudioQuizType(AudioQuizType.Listening);
+      });
+      await waitFor(() => expect(result.current.quizLength).toBe(20));
+
+      await act(async () => {
+        result.current.readyQuiz();
+      });
+
+      expect(
+        result.current.audioQuizProps.quizSessionRecording?.audioMode,
+      ).toBe('listening');
+    });
+
+    it('stops recording once the quiz is left', async () => {
+      serveExamples(createExamples(30));
+      const { result } = renderLimitedAudioQuiz();
+      await waitFor(() => expect(result.current.quizLength).toBe(20));
+      await act(async () => {
+        result.current.readyQuiz();
+      });
+
+      await act(async () => {
+        result.current.audioQuizProps.cleanupFunction();
+      });
+
+      expect(
+        result.current.audioQuizProps.quizSessionRecording,
+      ).toBeUndefined();
+    });
+  });
 });

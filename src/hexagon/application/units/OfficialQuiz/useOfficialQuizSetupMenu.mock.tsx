@@ -4,12 +4,12 @@ import { vi } from 'vitest';
 
 const defaultMockState: UseOfficialQuizSetupMenuReturnType = {
   selectedQuizGroup: null,
-  setSelectedQuizGroup: vi.fn(),
+  setSelectedQuizGroup: vi.fn<(quizGroupId: number) => void>(),
   quizNumber: 0,
-  setUserSelectedQuizNumber: vi.fn(),
+  setUserSelectedQuizNumber: vi.fn<(quizNumber: number) => void>(),
   quizOptions: [],
   quizGroups: [],
-  startQuiz: vi.fn(),
+  startQuiz: vi.fn<() => void>(),
 };
 
 export const {

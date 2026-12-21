@@ -1,12 +1,19 @@
+import type { QuizGroup } from '@learncraft-spanish/shared';
 import { useAllQuizGroups } from '@application/queries/useAllQuizGroups';
 import { useMemo } from 'react';
 export interface UseSearchByQuizFilterParams {
   quizGroupId: number | undefined;
 }
 
+export interface UseSearchByQuizFilterResult {
+  quizOptions: QuizGroup['quizzes'];
+  isLoading: boolean;
+  error: Error | null;
+}
+
 export function useSearchByQuizFilter({
   quizGroupId,
-}: UseSearchByQuizFilterParams) {
+}: UseSearchByQuizFilterParams): UseSearchByQuizFilterResult {
   const {
     quizGroups,
     isLoading: isLoadingQuizGroups,

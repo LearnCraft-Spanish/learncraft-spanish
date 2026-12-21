@@ -14,7 +14,10 @@ import { PartOfSpeech } from '@learncraft-spanish/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMockExampleWithVocabularyList } from '@testing/factories/exampleFactory';
-import { createMockVocabulary } from '@testing/factories/vocabularyFactories';
+import {
+  createMockSpelling,
+  createMockVocabulary,
+} from '@testing/factories/vocabularyFactories';
 import { trackedRejection } from '@testing/utils/trackedRejection';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import rowStyles from './ExampleRow.module.scss';
@@ -52,7 +55,10 @@ function makeExample(
 ): ExampleWithVocabulary {
   const vocab = createMockVocabulary({
     word: 'eso',
-    spellings: ['eso', 'esa'],
+    spellings: [
+      createMockSpelling({ value: 'eso' }),
+      createMockSpelling({ value: 'esa' }),
+    ],
     type: 'nonverb',
     descriptor: 'that (demonstrative)',
     subcategory: {
@@ -232,7 +238,7 @@ describe('example expand panel', () => {
   it('shows verb infinitive and conjugation notes for a verb tag', () => {
     const verb = createMockVocabulary({
       word: 'ser',
-      spellings: ['ser'],
+      spellings: [createMockSpelling({ value: 'ser' })],
       type: 'verb',
       descriptor: 'to be (permanent)',
       conjugationTags: ['present'],

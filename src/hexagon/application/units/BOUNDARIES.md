@@ -32,14 +32,8 @@ Reusable, focused functionality:
 - **NO rendering logic** (no JSX, no components)
 - **NO classes or OOP** (functions/hooks only)
 
-## Dependency Rules
+## Dependency rules
 
-**Units can depend on:**
+See the [allowed-imports table](../BOUNDARIES.md#allowed-imports) in `application/BOUNDARIES.md`; the lint enforces it.
 
-- ✅ `domain/` - Pure business logic
-- ✅ Other `application/units/` - Compose smaller units
-- ✅ `application/queries/` - All data
-- ❌ Cannot import from `application/useCases/` (avoid circular dependencies)
-- ❌ Cannot import from `application/coordinators/` (units are independent)
-- ❌ Cannot import from `application/adapters/` directly (go through use-cases or queries)
-- ❌ Cannot be imported by `domain/`
+In short: a unit may import other units, queries, coordinators and the non-data adapters (auth, localStorage, cookie, audio, errorReporting). It goes through a query for anything from a data adapter, and never imports a use case.

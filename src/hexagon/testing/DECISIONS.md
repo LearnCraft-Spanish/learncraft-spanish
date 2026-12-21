@@ -50,3 +50,19 @@
 **Decision**: Use `createZodFactory(schema)` and `createZodListFactory(schema)` from `@anatine/zod-mock` to generate test data from domain Zod schemas. Factories accept `overrides` so tests can specify the fields they care about while getting valid defaults for everything else.
 
 **Consequences**: Schema changes immediately surface as factory compilation errors. Test data is realistic and complete by default. Tests only specify the fields relevant to their assertions, reducing noise. The legacy JSON fixtures in `tests/` remain for legacy tests but are not extended.
+
+## Mocking Standard, Test Imports and Blocking Rules (2026-12-18)
+
+**Context**: A docs audit (learncraft-spanish#446) found the testing docs disagreeing with the code: a wrong mock API, coverage claims nothing enforces, and two mocking styles in practice: global mocks with `override*()`, and about 99 test files that `vi.mock` app modules locally. The AI tests review (lcs-ops#26) needs a short list of what blocks a PR.
+
+**Decision** (Blake, 2026-12-18):
+
+- **Mocking standard**: the global mocks in `setupTests.ts` plus `override*()`, applied as a ratchet. New tests use it. `vi.mock` stays allowed for third-party libraries. The existing local `vi.mock`s of app modules stay; a new one blocks the PR.
+- **Test imports**: a test may import its subject, any layer's `*.mock` files, `@testing`, domain, `@config` and ports, and may use `import type` from any layer except infrastructure. It does not import other real modules across layers, and imports infrastructure only in infrastructure's own tests. The same applies to mock files.
+- **`no-untyped-mocks`** covers mock files (`*.mock.ts`, `*.mock.tsx`), not test files.
+- **`.mock.ts` files** are required for hooks other layers' tests mock: adapters, queries and coordinators. Units and use cases add one when a consumer's test needs it. No backfill; review checks new hooks.
+- **No coverage threshold** (decided 2026-12-16). The docs drop the "coverage should never decrease" and "100%" claims.
+- **Stryker**: stays in the scheduled CI jobs (`mutate.yml`, `mutate-hexagon.yml`); agents never run it.
+- **Blocking in the tests review**: (1) new or changed logic without a covering test; (2) a test that mocks its own subject or cannot fail; (3) a new local `vi.mock` of app code; (4) a new adapter, query or coordinator without its `.mock.ts`. Everything else is a suggestion.
+
+**Consequences**: `documentation/TESTING_STANDARDS.md` holds this as policy and the `write-hexagon-test` skill holds the how-to. The existing local `vi.mock`s of app modules stay as they are; a new one blocks the PR.

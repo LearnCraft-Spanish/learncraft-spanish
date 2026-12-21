@@ -1,0 +1,40 @@
+# AI review: calls the shared pipeline in LearnCraft-Spanish/.github.
+# It runs the definition-of-done gate, then the focused reviewers, and publishes the "AI Review" check.
+# The reviewers are advisory during the trial: they comment but never fail the check.
+# To make one blocking, remove its "advisory" flag (documentation/PR_STANDARDS.md#focused-reviewers).
+# Rules for the `Tickets:` and `AI review skipped:` lines: documentation/PR_STANDARDS.md
+name: AI Review
+
+on:
+  pull_request:
+    # `edited` because the Tickets: and skip lines live in the PR body.
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+
+# One run per PR; a new push cancels the old run. A title-only edit never
+# cancels a review that is already running.
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: ${{ !(github.event.action == 'edited' && !github.event.changes.body && !github.event.changes.base) }}
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+jobs:
+  ai-review:
+    uses: LearnCraft-Spanish/.github/.github/workflows/ai-review.yml@main
+    with:
+      # Agent files: .claude/agents/. Advisory while on trial.
+      reviewers: >-
+        [
+        {"name": "boundaries", "agent-file": ".claude/agents/review-boundaries.md", "model": "sonnet", "advisory": true, "paths": ["src/hexagon/**"]},
+        {"name": "tests", "agent-file": ".claude/agents/review-tests.md", "model": "sonnet", "advisory": true, "paths": ["src/**", "eslint-rules/**"]},
+        {"name": "pr-standards", "agent-file": ".claude/agents/review-pr-standards.md", "model": "haiku", "advisory": true}
+        ]
+      # PRs merged to staging before this repo called the pipeline have no AI Review
+      # result; release PRs to main don't require one from them.
+      release-since: '2026-12-16T19:00:00Z'
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}

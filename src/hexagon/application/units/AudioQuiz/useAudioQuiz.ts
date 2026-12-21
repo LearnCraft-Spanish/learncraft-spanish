@@ -8,12 +8,15 @@ import type {
   ListeningQuizExample,
   SpeakingQuizExample,
 } from '@domain/audioQuizzing';
+import type { QuizSessionDescriptor } from '@domain/quizSession/quizSession';
 import type {
+  ExampleVocabularyLink,
   ExampleWithVocabulary,
   Vocabulary,
 } from '@learncraft-spanish/shared';
 import { useAudioAdapter } from '@application/adapters/audioAdapter';
 import { useAuthAdapter } from '@application/adapters/authAdapter';
+import { useQuizSessionRecorder } from '@application/units/quizSession/useQuizSessionRecorder';
 import { useAudioQuizMapper } from '@application/units/useAudioQuizMapper';
 import { useStudentFlashcards } from '@application/units/useStudentFlashcards';
 import { AudioQuizStep, AudioQuizType } from '@domain/audioQuizzing';
@@ -29,6 +32,11 @@ export interface AudioQuizProps {
   cleanupFunction: () => void;
   /** False hides the add/remove flashcard controls. Defaults to true. */
   canCollect?: boolean;
+  /**
+   * What this quiz is, for its Quiz Session. Set by each quiz entry point when
+   * the quiz starts; a quiz without it is not recorded.
+   */
+  quizSessionRecording?: QuizSessionDescriptor;
 }
 
 export interface AudioQuizReturn {
@@ -65,6 +73,7 @@ export interface AudioQuizReturn {
   setGetHelpIsOpen: (getHelpIsOpen: boolean) => void;
   vocabComplete: boolean;
   vocabulary: Vocabulary[];
+  vocabularyLinks: ExampleVocabularyLink[];
   // Add/Pending/Remove Button
   addPendingRemoveProps: AddPendingRemoveProps | undefined;
 }
@@ -124,6 +133,7 @@ export function useAudioQuiz({
   ready, // Flag to prevent audio from playing in the background
   cleanupFunction, // Function to clean up the quiz
   canCollect = true,
+  quizSessionRecording,
 }: AudioQuizProps): AudioQuizReturn {
   const {
     play,
@@ -428,7 +438,18 @@ export function useAudioQuiz({
     cleanupBuffer,
   ]);
 
+  // One Quiz Session per sitting: recorded as the student moves through the
+  // quiz, sent when it completes, restarts or unmounts. The length is the
+  // examples left once the ones with bad audio are dropped.
+  const { restartSession } = useQuizSessionRecorder({
+    recording: quizSessionRecording,
+    length: safeExamples.length,
+    cardNumber: currentExampleNumber,
+    isComplete: isQuizComplete,
+  });
+
   const restartQuiz = useCallback(() => {
+    restartSession();
     cleanupBuffer();
     setSelectedExampleIndex(0);
     setCurrentStep(AudioQuizStep.Question);
@@ -443,7 +464,7 @@ export function useAudioQuiz({
     if (getHelpIsOpen) {
       setGetHelpIsOpen(false);
     }
-  }, [cleanupAudio, cleanupBuffer, getHelpIsOpen]);
+  }, [restartSession, cleanupAudio, cleanupBuffer, getHelpIsOpen]);
 
   const goToQuestion = useCallback(() => {
     setCurrentStep(AudioQuizStep.Question);
@@ -831,6 +852,11 @@ export function useAudioQuiz({
     return [];
   }, [currentExampleMemo]);
 
+  const vocabularyLinks = useMemo(
+    () => currentExampleMemo?.vocabularyLinks ?? [],
+    [currentExampleMemo],
+  );
+
   // Add/Pending/Remove props
   // This is the memo for add pending remove
 
@@ -916,6 +942,7 @@ export function useAudioQuiz({
     setGetHelpIsOpen,
     vocabComplete,
     vocabulary,
+    vocabularyLinks,
     addPendingRemoveProps,
   };
 }

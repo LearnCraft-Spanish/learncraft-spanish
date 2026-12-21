@@ -35,15 +35,8 @@ Data fetching, caching, and mutations:
 - **NO classes or OOP** (functions/hooks only)
 - **NO complete workflows** (that's use-cases)
 
-## Dependency Rules
+## Dependency rules
 
-**Queries can depend on:**
+See the [allowed-imports table](../BOUNDARIES.md#allowed-imports) in `application/BOUNDARIES.md`; the lint enforces it.
 
-- ✅ `application/adapters/` - Infrastructure wrappers
-- ✅ `application/coordinators/` - Shared state (for query parameters)
-- ✅ `domain/` - Pure transformations (sparingly)
-- ✅ TanStack Query
-- ❌ Cannot import from `application/useCases/` (avoid circular dependencies)
-- ❌ Cannot import from `application/units/` directly (use sparingly)
-- ❌ Cannot be imported by `domain/`
-- ✅ Can be imported by `application/useCases/`, `application/units/`
+In short: a query may import adapters and coordinators. It never imports units or use cases.

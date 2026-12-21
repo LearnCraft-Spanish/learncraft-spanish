@@ -51,7 +51,7 @@ export interface UseFlashcardManagerReturn {
    * Owned-spanglish bulk delete. The count and the mutation live here so the v2
    * options menu can own only the confirm modal and the empty-state toast,
    * instead of calling application hooks from a leaf. The count covers every
-   * owned flashcard rather than the current filter or page, matching v1.
+   * owned flashcard rather than the current filter or page, matching the previous behavior.
    * `deleteAllOwnedSpanglish` resolves to the number deleted and no-ops when
    * there is nothing to delete.
    */

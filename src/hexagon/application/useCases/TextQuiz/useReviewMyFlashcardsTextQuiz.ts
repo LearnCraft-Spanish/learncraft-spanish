@@ -1,9 +1,14 @@
-import type { UseTextQuizProps } from '@application/units/useTextQuiz';
+import type {
+  TextQuizReturn,
+  UseTextQuizProps,
+} from '@application/units/useTextQuiz';
 import { useStudentFlashcardUpdates } from '@application/units/studentFlashcardUpdates';
 import { useTextQuiz } from '@application/units/useTextQuiz/useTextQuiz';
 import { useCallback, useEffect, useRef } from 'react';
 
-export function useReviewMyFlashcardsTextQuiz(textQuizProps: UseTextQuizProps) {
+export function useReviewMyFlashcardsTextQuiz(
+  textQuizProps: UseTextQuizProps,
+): TextQuizReturn {
   const { handleReviewExample, hasExampleBeenReviewed, flushBatch } =
     useStudentFlashcardUpdates();
   const useTextQuizReturn = useTextQuiz(textQuizProps);

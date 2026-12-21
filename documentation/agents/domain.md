@@ -1,33 +1,25 @@
 # Domain Docs
 
-How the engineering skills should read and update this repo's domain documentation. This repo keeps domain docs in its own locations; wherever a skill says `GLOSSARY.md` or "ADR", use this mapping:
+How the engineering skills read and update this repo's domain documentation. Where a skill says `GLOSSARY.md` or "ADR", use this mapping:
 
-| Skill says          | In this repo                                                                                                                                                                     |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GLOSSARY.md`       | `documentation/DOMAIN_GLOSSARY.md`                                                                                                                                               |
-| `docs/adr/`, an ADR | The `DECISIONS.md` of the layer the decision touches: `src/hexagon/<layer>/DECISIONS.md` (or `application/<sublayer>/`), or `src/hexagon/DECISIONS.md` for cross-layer decisions |
+| Skill says          | In this repo                                                                                                                                                                                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GLOSSARY.md`       | `documentation/DOMAIN_GLOSSARY.md`                                                                                                                                                                                                                                          |
+| `docs/adr/`, an ADR | `documentation/adr/` for a cross-cutting decision (one that spans the app or its tooling, such as secrets handling). Layer rules go in the `DECISIONS.md` of the layer they touch (`src/hexagon/<layer>/DECISIONS.md`, or `src/hexagon/DECISIONS.md` for cross-layer rules) |
 
-## Before exploring, read these
+This repo has no root `GLOSSARY.md`, `GLOSSARY-MAP.md` or `docs/adr/`; ADRs are in `documentation/adr/`.
 
-- `documentation/DOMAIN_GLOSSARY.md`
-- `src/hexagon/DECISIONS.md`, plus the `DECISIONS.md` of every layer you're about to touch. Each sits beside a `BOUNDARIES.md`, which stays authoritative for the rules themselves.
+## Before exploring
+
+Read `documentation/DOMAIN_GLOSSARY.md`, the ADRs in `documentation/adr/`, `src/hexagon/DECISIONS.md` and the `DECISIONS.md` of every layer you are about to touch. Each sits beside a `BOUNDARIES.md`, which stays the authority on the rules.
 
 ## Writing
 
-Write all glossary and decision changes into the existing files above; this repo keeps no root `GLOSSARY.md`, `GLOSSARY-MAP.md`, or `docs/adr/`.
+- **Glossary**: add or edit entries in `DOMAIN_GLOSSARY.md` under the matching `##` section, in the existing format: `**Term**:`, a one-or-two-sentence definition, and an `_Avoid_:` line for rejected synonyms.
+- **Decisions and boundaries**: only the codebase owner edits `DECISIONS.md`, ADRs and `BOUNDARIES.md`. Propose a change in your report or PR instead.
 
-- **Glossary**: add or edit entries in `DOMAIN_GLOSSARY.md` under the matching `##` section, using the `/domain-modeling` glossary format: `**Term**:`, a one-or-two-sentence definition, and an `_Avoid_:` line for rejected synonyms. Where the entity has a schema in `@learncraft-spanish/shared`, add a `_Schema_:` line naming its `src/domain/` folder instead of listing fields.
-- **Decisions**: append a `## Why …` section to the relevant `DECISIONS.md` with **Context** / **Decision** / **Consequences** paragraphs, matching the existing entries. Write one only after the codebase owner approves it in the session.
-- **Boundaries**: `BOUNDARIES.md` files are owner-edited only; a decision entry never rewrites a boundary rule.
+## Use the glossary's terms
 
-## Use the glossary's vocabulary
+When your output names a domain concept (an issue title, a proposal, a test name), use the term as the glossary defines it. If the concept is not in the glossary, either you are inventing language the project does not use, or there is a gap to note for the owner.
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `DOMAIN_GLOSSARY.md`. Stick to the glossary's term rather than drifting to synonyms.
-
-If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
-
-## Flag decision conflicts
-
-If your output contradicts an existing decision, surface it explicitly rather than silently overriding:
-
-> _Contradicts `src/hexagon/infrastructure/DECISIONS.md` ("Why …"), but worth reopening because…_
+If your output contradicts an existing decision, say so explicitly rather than silently overriding it.

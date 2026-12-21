@@ -9,7 +9,7 @@ export function ActiveStudentProvider({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}): React.JSX.Element {
   const [studentSelectionState, setStudentSelectionState] =
     useState<ActiveStudentSelection>({
       email: null,

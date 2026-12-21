@@ -6,11 +6,6 @@ import {
   overrideMockUseExampleQuery,
   resetMockUseExampleQuery,
 } from '@application/queries/ExampleQueries/useExampleQuery.mock';
-import {
-  mockUseStudentUiVersion,
-  overrideMockUseStudentUiVersion,
-  resetMockUseStudentUiVersion,
-} from '@application/useCases/useStudentUiVersion.mock';
 import { CustomQuizV2 } from '@interface/pages/CustomQuiz/CustomQuizV2';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -29,10 +24,6 @@ vi.mock('@application/adapters/audioAdapter', () => ({
 
 vi.mock('@application/queries/ExampleQueries/useExampleQuery', () => ({
   useExampleQuery: mockUseExampleQuery,
-}));
-
-vi.mock('@application/useCases/useStudentUiVersion', () => ({
-  useStudentUiVersion: mockUseStudentUiVersion,
 }));
 
 const QUIZ_SIZE = 3;
@@ -117,7 +108,6 @@ async function runWholeQuiz(): Promise<void> {
 describe('custom quiz v2 without a selected student', () => {
   beforeEach(() => {
     stubMatchMedia();
-    overrideMockUseStudentUiVersion({ version: 'v2' });
     overrideMockUseExampleQuery({
       filteredExamples: createMockExampleWithVocabularyList(QUIZ_SIZE),
       totalCount: QUIZ_SIZE,
@@ -129,7 +119,6 @@ describe('custom quiz v2 without a selected student', () => {
 
   afterEach(() => {
     resetMockUseExampleQuery();
-    resetMockUseStudentUiVersion();
     vi.unstubAllGlobals();
     cleanup();
   });
