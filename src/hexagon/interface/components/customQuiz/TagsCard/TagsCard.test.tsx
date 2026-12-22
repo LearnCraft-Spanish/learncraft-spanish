@@ -23,7 +23,7 @@ const idiomTag: SkillTag = {
   key: 'Idiom-57',
   name: 'por eso',
   vocabularyId: 57,
-  subcategoryName: 'Cluster, Idiom',
+  subcategoryName: 'Adverbs',
   frequency: null,
 };
 

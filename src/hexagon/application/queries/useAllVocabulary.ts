@@ -15,8 +15,8 @@ export interface UseAllVocabularyResult {
 
 /**
  * Fetches the full Vocabulary catalog (`GET /api/vocabulary` -- includes
- * both verb and nonverb records; idioms are nonverb records under the
- * "Cluster, Idiom" subcategory). There is no backend endpoint to fetch a
+ * both verb and nonverb records; clusters and idioms are the records with
+ * `clusterIdiom` set). There is no backend endpoint to fetch a
  * single vocabulary record by id, so callers that need one record -- e.g.
  * vocab lookup resolving a skill-tag selection -- fetch the whole catalog
  * and select from it (see `domain/functions/findVocabularyById`).

@@ -6,7 +6,10 @@ import {
   tagLabel,
   TagSuggestionList,
 } from '@interface/components/tagFilter/TagSuggestionList/TagSuggestionList';
-import { SkillType } from '@learncraft-spanish/shared';
+import {
+  CLUSTER_IDIOM_SKILL_TAG_KEY,
+  SkillType,
+} from '@learncraft-spanish/shared';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -35,11 +38,39 @@ const poner: SkillTag = {
   verbTags: ['irregular', 'stem'],
 };
 
+const porFin: SkillTag = {
+  type: SkillType.Idiom,
+  key: 'Idiom-60',
+  name: 'por fin',
+  descriptor: 'finally',
+  vocabularyId: 60,
+  subcategoryName: 'Adverbs',
+  frequency: null,
+};
+
+const clusterIdiom: SkillTag = {
+  type: SkillType.ClusterIdiom,
+  key: CLUSTER_IDIOM_SKILL_TAG_KEY,
+  name: 'Cluster/Idiom',
+};
+
 describe('tag suggestion copy', () => {
   it('labels a vocabulary tag with its name, descriptor, and category', () => {
     expect(tagLabel(por)).toBe('por');
     expect(tagDescriptor(por)).toBe('for');
     expect(tagCategory(por)).toBe('vocabulary');
+  });
+
+  it('describes an idiom by its descriptor, not its subcategory', () => {
+    expect(tagDescriptor(porFin)).toBe('finally');
+    expect(tagDescriptor({ ...porFin, descriptor: undefined })).toBeNull();
+    expect(tagCategory(porFin)).toBe('idiom');
+  });
+
+  it('labels the cluster/idiom tag as a group with no descriptor', () => {
+    expect(tagLabel(clusterIdiom)).toBe('Cluster/Idiom');
+    expect(tagDescriptor(clusterIdiom)).toBeNull();
+    expect(tagCategory(clusterIdiom)).toBe('group');
   });
 
   it('joins verb tags for the descriptor line', () => {

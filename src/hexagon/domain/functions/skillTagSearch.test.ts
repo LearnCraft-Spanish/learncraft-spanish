@@ -1,4 +1,5 @@
 import type {
+  ClusterIdiomSkillTag,
   ConjugationSkillTag,
   IdiomSkillTag,
   SkillTag,
@@ -7,7 +8,11 @@ import type {
   VocabularySkillTag,
 } from '@learncraft-spanish/shared';
 import { searchSkillTags } from '@domain/functions/skillTagSearch';
-import { PartOfSpeech, SkillType } from '@learncraft-spanish/shared';
+import {
+  CLUSTER_IDIOM_SKILL_TAG_KEY,
+  PartOfSpeech,
+  SkillType,
+} from '@learncraft-spanish/shared';
 import { describe, expect, it } from 'vitest';
 
 function vocabularyTag({
@@ -35,18 +40,21 @@ function vocabularyTag({
 function idiomTag({
   id,
   name,
+  descriptor,
   frequency = null,
 }: {
   id: number;
   name: string;
+  descriptor?: string;
   frequency?: number | null;
 }): IdiomSkillTag {
   return {
     type: SkillType.Idiom,
     key: `Idiom-${id}`,
     name,
+    descriptor,
     vocabularyId: id,
-    subcategoryName: 'Cluster, Idiom',
+    subcategoryName: 'Adverbs',
     frequency,
   };
 }
@@ -95,6 +103,12 @@ function conjugationTag(name: string): ConjugationSkillTag {
     name,
   };
 }
+
+const clusterIdiomTag: ClusterIdiomSkillTag = {
+  type: SkillType.ClusterIdiom,
+  key: CLUSTER_IDIOM_SKILL_TAG_KEY,
+  name: 'Cluster/Idiom',
+};
 
 const keysOf = (tags: SkillTag[]) => tags.map((tag) => tag.key);
 
@@ -189,15 +203,34 @@ describe('searchSkillTags', () => {
       ]);
     });
 
-    it('searches idiom and conjugation tags by name only', () => {
+    it('matches an idiom on its descriptor, and never on its subcategory', () => {
       const tags = [
-        idiomTag({ id: 57, name: 'por favor' }),
-        conjugationTag('Subjunctive present'),
+        idiomTag({ id: 57, name: 'por favor', descriptor: 'please' }),
+        idiomTag({ id: 58, name: 'para que' }),
       ];
 
-      expect(keysOf(searchSkillTags(tags, 'por'))).toEqual(['Idiom-57']);
-      expect(searchSkillTags(tags, 'Cluster, Idiom')).toEqual([]);
+      expect(keysOf(searchSkillTags(tags, 'please'))).toEqual(['Idiom-57']);
+      expect(searchSkillTags(tags, 'Adverbs')).toEqual([]);
     });
+
+    it.each(['idiom', 'cluster', 'Cluster/Idiom'])(
+      'puts the cluster/idiom tag first when searching "%s"',
+      (searchTerm) => {
+        const tags = [
+          idiomTag({
+            id: 57,
+            name: 'por favor',
+            descriptor: 'please (idiom, cluster)',
+            frequency: 1,
+          }),
+          clusterIdiomTag,
+        ];
+
+        expect(keysOf(searchSkillTags(tags, searchTerm))[0]).toBe(
+          CLUSTER_IDIOM_SKILL_TAG_KEY,
+        );
+      },
+    );
   });
 
   describe('frequency ordering', () => {

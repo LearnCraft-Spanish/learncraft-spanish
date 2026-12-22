@@ -1,4 +1,8 @@
-import type { ReachableSkills, SkillTag } from '@learncraft-spanish/shared';
+import type {
+  ReachableSkills,
+  SkillTag,
+  VocabularySkillTag,
+} from '@learncraft-spanish/shared';
 import {
   mockUseExampleFilterCoordinator,
   overrideMockUseExampleFilterCoordinator,
@@ -40,7 +44,7 @@ vi.mock('@application/units/useSkillTagSearch', () => ({
   useSkillTagSearch: mockUseSkillTagSearch,
 }));
 
-const vocabularyTag = (vocabularyId: number): SkillTag => ({
+const vocabularyTag = (vocabularyId: number): VocabularySkillTag => ({
   type: SkillType.Vocabulary,
   key: `Vocabulary-${vocabularyId}`,
   name: `word ${vocabularyId}`,
@@ -58,6 +62,7 @@ const reachableVocabulary = (vocabularyIds: number[]): ReachableSkills => ({
   subcategoryIds: [],
   verbIds: [],
   conjugationTags: [],
+  clusterIdiom: false,
 });
 
 const setReachableSkills = (reachableSkills?: ReachableSkills): void => {

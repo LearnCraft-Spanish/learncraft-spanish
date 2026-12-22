@@ -25,6 +25,8 @@ export function tagCategory(tag: SkillTag): string {
       return 'verb';
     case SkillType.Conjugation:
       return 'conjugation';
+    case SkillType.ClusterIdiom:
+      return 'group';
   }
 }
 
@@ -36,8 +38,8 @@ export function tagDescriptor(tag: SkillTag): string | null {
       return descriptor.length > 0 ? descriptor : null;
     }
     case SkillType.Idiom: {
-      const subcategoryName = tag.subcategoryName.trim();
-      return subcategoryName.length > 0 ? subcategoryName : null;
+      const descriptor = tag.descriptor?.trim() ?? '';
+      return descriptor.length > 0 ? descriptor : null;
     }
     case SkillType.Verb: {
       const joined = tag.verbTags.join(' - ').trim();
@@ -45,6 +47,7 @@ export function tagDescriptor(tag: SkillTag): string | null {
     }
     case SkillType.Subcategory:
     case SkillType.Conjugation:
+    case SkillType.ClusterIdiom:
       return null;
   }
 }
@@ -71,6 +74,7 @@ function suggestionTypeClass(tag: SkillTag): string {
     case SkillType.Vocabulary:
       return styles.suggestionVocabulary;
     case SkillType.Idiom:
+    case SkillType.ClusterIdiom:
       return styles.suggestionIdiom;
     case SkillType.Subcategory:
       return styles.suggestionSubcategory;
