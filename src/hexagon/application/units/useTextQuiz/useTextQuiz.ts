@@ -10,6 +10,7 @@ import { useQuizSessionRecorder } from '@application/units/quizSession/useQuizSe
 import { useStudentFlashcards } from '@application/units/useStudentFlashcards';
 import { useVocabInfo } from '@application/units/useVocabInfo';
 import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
 
 export interface UseTextQuizProps {
   examples: ExampleWithVocabulary[] | null;
@@ -159,7 +160,15 @@ export function useTextQuiz({
     if (!isExampleCollected({ exampleId: currentExample.id })) {
       return;
     }
-    deleteFlashcards([currentExample.id]);
+    // Only a full delete count is success; a partial count or a rejection has
+    // already been toasted by useFlashcardsQuery, so those stay silent here.
+    deleteFlashcards([currentExample.id])
+      .then((deletedCount) => {
+        if (deletedCount === 1) {
+          toast.success('Flashcard removed from your collection.');
+        }
+      })
+      .catch(() => {});
   }, [currentExample, isExampleCollected, deleteFlashcards]);
 
   const exampleNumber = safeExampleIndex + 1;
