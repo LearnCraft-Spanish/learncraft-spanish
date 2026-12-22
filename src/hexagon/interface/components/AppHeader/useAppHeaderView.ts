@@ -25,7 +25,10 @@ export interface UseAppHeaderViewResult {
   studentEmail: string | undefined;
   isStaff: boolean;
   staffRole: 'admin' | 'coach' | null;
+  /** The account menu's "Use as student" item: every page. */
   showUseAsStudent: boolean;
+  /** The header's "Use as student" button: the home menu (`/`) only. */
+  showUseAsStudentButton: boolean;
   showStudentNav: boolean;
   isStaffUsingAsStudent: boolean;
   usingAs: UsingAsIdentity | null;
@@ -36,7 +39,8 @@ export interface UseAppHeaderViewResult {
 
 /**
  * Visual chrome for `AppHeader`: identity from `useAppHeader`, plus the
- * mobile stack back/title when the student v2 tree is active off Home.
+ * mobile stack back/title when the student v2 tree is active off Home, and
+ * the route rule that keeps the "Use as student" header button on Home.
  */
 export function useAppHeaderView(): UseAppHeaderViewResult {
   const {
@@ -57,6 +61,8 @@ export function useAppHeaderView(): UseAppHeaderViewResult {
   const navigate = useNavigate();
   const isMobile = useMediaQuery('(max-width: 768px)');
   const override = useMobileStackOverride();
+
+  const showUseAsStudentButton = showUseAsStudent && pathname === '/';
 
   const showStack = isSignedIn && isMobile && isStudentStackPath(pathname);
 
@@ -80,6 +86,7 @@ export function useAppHeaderView(): UseAppHeaderViewResult {
     isStaff,
     staffRole,
     showUseAsStudent,
+    showUseAsStudentButton,
     showStudentNav,
     isStaffUsingAsStudent,
     usingAs,
