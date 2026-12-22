@@ -32,9 +32,9 @@ const idiomTag: SkillTag = {
 
 const subcategoryTag: SkillTag = {
   type: SkillType.Subcategory,
-  key: 'Subcategory-49',
+  key: 'Subcategory-10',
   name: 'Idioms',
-  subcategoryId: 49,
+  subcategoryId: 10,
   partOfSpeech: PartOfSpeech.Noun,
   subcategory: 'Idioms',
 };
@@ -98,7 +98,7 @@ describe('isSkillTagReachable', () => {
 
   it('keeps a subcategory tag when the range teaches something beneath it', () => {
     expect(
-      isSkillTagReachable(subcategoryTag, reachable({ subcategoryIds: [49] })),
+      isSkillTagReachable(subcategoryTag, reachable({ subcategoryIds: [10] })),
     ).toBe(true);
   });
 
@@ -200,7 +200,7 @@ describe('filterSkillTagsByReachability', () => {
       allTags,
       reachable({
         vocabularyIds: [1, 57],
-        subcategoryIds: [49],
+        subcategoryIds: [10],
         verbIds: [1],
         conjugationTags: ['Subjunctive present'],
         clusterIdiom: true,

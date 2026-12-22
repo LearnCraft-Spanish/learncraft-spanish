@@ -129,11 +129,11 @@ describe('searchSkillTags', () => {
     it('ranks a partial name match above an exact description match', () => {
       const tags = [
         verbTag({ id: 7, name: 'lavarse', verbTags: ['reflexive'] }),
-        subcategoryTag({ id: 49, name: 'Pronoun, Reflexive' }),
+        subcategoryTag({ id: 10, name: 'Pronoun, Reflexive' }),
       ];
 
       expect(keysOf(searchSkillTags(tags, 'reflexive'))).toEqual([
-        'Subcategory-49',
+        'Subcategory-10',
         'Verb-7',
       ]);
     });
@@ -181,9 +181,9 @@ describe('searchSkillTags', () => {
     });
 
     it('matches a subcategory on its part of speech', () => {
-      const tags = [subcategoryTag({ id: 49, name: 'Time, general' })];
+      const tags = [subcategoryTag({ id: 10, name: 'Time, general' })];
 
-      expect(keysOf(searchSkillTags(tags, 'noun'))).toEqual(['Subcategory-49']);
+      expect(keysOf(searchSkillTags(tags, 'noun'))).toEqual(['Subcategory-10']);
     });
 
     it('drops tags that match neither name nor description', () => {
@@ -277,12 +277,12 @@ describe('searchSkillTags', () => {
       // separates them — a frequency of 1 does not promote the vocabulary tag.
       const tags = [
         vocabularyTag({ id: 1, name: 'porquería', frequency: 1 }),
-        subcategoryTag({ id: 49, name: 'Porque group' }),
+        subcategoryTag({ id: 10, name: 'Porque group' }),
         verbTag({ id: 7, name: 'porquear' }),
       ];
 
       expect(keysOf(searchSkillTags(tags, 'porque'))).toEqual([
-        'Subcategory-49',
+        'Subcategory-10',
         'Verb-7',
         'Vocabulary-1',
       ]);
@@ -290,13 +290,13 @@ describe('searchSkillTags', () => {
 
     it('does not let the structural rule outrank match quality', () => {
       const tags = [
-        subcategoryTag({ id: 49, name: 'Porque group' }),
+        subcategoryTag({ id: 10, name: 'Porque group' }),
         vocabularyTag({ id: 1, name: 'porque' }),
       ];
 
       expect(keysOf(searchSkillTags(tags, 'porque'))).toEqual([
         'Vocabulary-1',
-        'Subcategory-49',
+        'Subcategory-10',
       ]);
     });
 
