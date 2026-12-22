@@ -65,3 +65,7 @@ src/mocks/data/serverlike/actualServerData.json
 
 # Claude Code cloud install stamp
 .cloud-install-stamp
+
+# Agent worktrees: full checkouts of other branches. ESLint and Prettier read
+# this file too, so this also keeps them out of lint and format runs.
+.claude/worktrees/
