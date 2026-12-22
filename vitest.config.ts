@@ -17,6 +17,7 @@ export default defineConfig((configEnv: ConfigEnv) =>
         setupFiles: './tests/setupTests',
         include: ['**/*.{test,spec}.{js,ts,jsx,tsx}'],
         exclude: [
+          '.claude/worktrees/**',
           '**/node_modules/**',
           '**/mocks/**',
           '**/hexagon/**',
@@ -29,6 +30,7 @@ export default defineConfig((configEnv: ConfigEnv) =>
         testTimeout: 20000,
         coverage: {
           exclude: [
+            '.claude/worktrees/**',
             '**/*{.,-}{test,spec,bench,benchmark}?(-d).?(c|m)[jt]s?(x)',
             '**/[.]**',
             '**/.stryker-tmp/**',

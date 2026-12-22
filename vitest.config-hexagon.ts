@@ -16,7 +16,11 @@ export default defineConfig((configEnv: ConfigEnv) =>
         environment: 'jsdom',
         setupFiles: './src/hexagon/testing/setupTests.ts',
         include: ['**/hexagon/**/*.{test,spec}.{js,ts,jsx,tsx}'],
-        exclude: ['**/.stryker-tmp/**', '**/node_modules/**'],
+        exclude: [
+          '.claude/worktrees/**',
+          '**/.stryker-tmp/**',
+          '**/node_modules/**',
+        ],
         mockReset: true,
         clearMocks: true,
         restoreMocks: true,
@@ -24,6 +28,7 @@ export default defineConfig((configEnv: ConfigEnv) =>
         coverage: {
           include: ['**/hexagon/**'],
           exclude: [
+            '.claude/worktrees/**',
             '**/hexagon/testing/**',
             '**/hexagon/infrastructure/**',
             '**/hexagon/composition/**',
