@@ -29,12 +29,6 @@ const VOCABULARY: Vocabulary[] = [
     descriptor: '"lo": "it"',
     type: 'nonverb',
     spellings: ['lo'],
-    subcategory: {
-      id: 901,
-      name: 'Direct object',
-      category: 'Direct object',
-      partOfSpeech: 'Pronoun',
-    },
     frequency: null,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
@@ -62,9 +56,10 @@ function vocabInfoHook(vocab: Vocabulary): VocabInfo {
   return {
     word: vocab.word,
     descriptor: vocab.descriptor,
-    subcategory: vocab.subcategory,
+    partOfSpeech: 'Pronoun',
+    conjugation: [],
+    tags: ['Direct object pronoun'],
     verb: null,
-    conjugationTags: null,
     lessons: [{ id: 1, courseName: 'LearnCraft Spanish', lessonNumber: 12 }],
     lessonsLoading: false,
   } as unknown as VocabInfo;

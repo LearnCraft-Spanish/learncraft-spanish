@@ -10,7 +10,6 @@ import {
   spellingAppearsIn,
   tagMatchedSpelling,
 } from '@domain/functions/matchedSpelling';
-import { PartOfSpeech } from '@learncraft-spanish/shared';
 import {
   createMockSpelling,
   createMockVocabulary,
@@ -25,13 +24,15 @@ function item(
   id: number,
   word: string,
   spellings: Spelling[],
-  partOfSpeech: PartOfSpeech = PartOfSpeech.Noun,
+  kind: Partial<Pick<Vocabulary, 'partOfSpeech' | 'clusterIdiom'>> = {},
 ): Vocabulary {
   return createMockVocabulary({
     id,
     word,
     spellings,
-    subcategory: { id: 1, category: 'Any', name: 'Any', partOfSpeech },
+    partOfSpeech: 'Noun',
+    clusterIdiom: false,
+    ...kind,
   });
 }
 
@@ -94,14 +95,26 @@ describe('findMatchingSpellings', () => {
 });
 
 describe('isSpellingOptional', () => {
-  it('is true for Cluster and Other structure items only', () => {
-    expect(isSpellingOptional(item(2, 'x', [], PartOfSpeech.Cluster))).toBe(
-      true,
-    );
+  it('is true for clusters, idioms and sentence structures only', () => {
     expect(
-      isSpellingOptional(item(2, 'x', [], PartOfSpeech.OtherStructure)),
+      isSpellingOptional(
+        item(2, 'antes de', [], {
+          partOfSpeech: 'Preposition',
+          clusterIdiom: true,
+        }),
+      ),
     ).toBe(true);
-    expect(isSpellingOptional(item(2, 'x', [], PartOfSpeech.Verb))).toBe(false);
+    expect(
+      isSpellingOptional(
+        item(2, 'x', [], { partOfSpeech: 'Sentence structure' }),
+      ),
+    ).toBe(true);
+    expect(isSpellingOptional(item(2, 'x', [], { partOfSpeech: 'Verb' }))).toBe(
+      false,
+    );
+    expect(isSpellingOptional(item(2, 'x', [], { partOfSpeech: null }))).toBe(
+      false,
+    );
   });
 });
 
@@ -219,19 +232,13 @@ describe('linkSpellingWarning', () => {
     );
   });
 
-  it('stays silent for Cluster and Other structure items with no spelling', () => {
-    const cluster = item(
-      3,
-      'a ver',
-      [spelling(30, 'a ver')],
-      PartOfSpeech.Cluster,
-    );
-    const structure = item(
-      4,
-      'tener que',
-      [spelling(40, 'tener que')],
-      PartOfSpeech.OtherStructure,
-    );
+  it('stays silent for clusters, idioms and sentence structures with no spelling', () => {
+    const cluster = item(3, 'a ver', [spelling(30, 'a ver')], {
+      clusterIdiom: true,
+    });
+    const structure = item(4, 'tener que', [spelling(40, 'tener que')], {
+      partOfSpeech: 'Sentence structure',
+    });
     expect(
       linkSpellingWarning(
         'Hola.',

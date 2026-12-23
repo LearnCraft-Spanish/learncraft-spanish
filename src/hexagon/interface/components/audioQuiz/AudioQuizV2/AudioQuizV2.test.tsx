@@ -21,12 +21,6 @@ const VOCABULARY: Vocabulary[] = [
     descriptor: '"sabré": "I will know"',
     type: 'verb',
     spellings: ['sabré'],
-    subcategory: {
-      id: 901,
-      name: 'Irregular future',
-      category: 'Irregular future',
-      partOfSpeech: 'Verb',
-    },
     frequency: null,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
@@ -37,9 +31,10 @@ function vocabInfoHook(vocab: Vocabulary): VocabInfo {
   return {
     word: vocab.word,
     descriptor: vocab.descriptor,
-    subcategory: vocab.subcategory,
+    partOfSpeech: 'Verb',
+    conjugation: ['Indicative future'],
+    tags: [],
     verb: null,
-    conjugationTags: null,
     lessons: [{ id: 1, courseName: 'LearnCraft Spanish', lessonNumber: 88 }],
     lessonsLoading: false,
   } as unknown as VocabInfo;

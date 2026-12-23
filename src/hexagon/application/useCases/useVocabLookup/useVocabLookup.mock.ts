@@ -1,6 +1,7 @@
 import type { VocabInfo } from '@application/units/useVocabInfo';
 import type { UseVocabLookupResult } from '@application/useCases/useVocabLookup/useVocabLookup';
 import type { SkillTag, Vocabulary } from '@learncraft-spanish/shared';
+import { describeVocabulary } from '@domain/functions/describeVocabulary';
 import { createOverrideableMockHook } from '@testing/utils/createOverrideableMockHook';
 import { vi } from 'vitest';
 
@@ -8,9 +9,8 @@ const defaultVocabInfoHook = vi.fn<(vocab: Vocabulary) => VocabInfo>(
   (vocab) => ({
     word: vocab.word,
     descriptor: vocab.descriptor,
-    subcategory: vocab.subcategory,
+    ...describeVocabulary(vocab),
     verb: vocab.type === 'verb' ? vocab.verb : null,
-    conjugationTags: vocab.type === 'verb' ? vocab.conjugationTags : null,
     lessons: [],
     lessonsLoading: false,
     currentCourseName: null,

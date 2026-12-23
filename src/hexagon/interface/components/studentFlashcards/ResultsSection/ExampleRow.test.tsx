@@ -1,6 +1,10 @@
 import type { LessonPopup } from '@application/units/useLessonPopup';
 import type { UseStudentFlashcardsReturn } from '@application/units/useStudentFlashcards';
-import type { ExampleWithVocabulary } from '@learncraft-spanish/shared';
+import type {
+  ExampleWithVocabulary,
+  VocabularyTag,
+  VocabularyTagGroup,
+} from '@learncraft-spanish/shared';
 import { ContextualMenuProvider } from '@composition/providers/ContextualMenuProvider';
 import { DataTable } from '@interface/components/general/DataTable/DataTable';
 import iconButtonStyles from '@interface/components/general/IconButton/IconButton.module.scss';
@@ -10,7 +14,6 @@ import {
   exampleRowLabel,
   SpanishSentence,
 } from '@interface/components/studentFlashcards/ResultsSection/ExampleRow';
-import { PartOfSpeech } from '@learncraft-spanish/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMockExampleWithVocabularyList } from '@testing/factories/exampleFactory';
@@ -50,6 +53,17 @@ function makeFlashcards(
   };
 }
 
+function makeTag(name: string, tagGroup: VocabularyTagGroup): VocabularyTag {
+  return {
+    id: 1,
+    name,
+    description: name,
+    partOfSpeech: null,
+    tagGroup,
+    appliesWhen: 'any',
+  };
+}
+
 function makeExample(
   overrides: Partial<ExampleWithVocabulary> = {},
 ): ExampleWithVocabulary {
@@ -61,12 +75,8 @@ function makeExample(
     ],
     type: 'nonverb',
     descriptor: 'that (demonstrative)',
-    subcategory: {
-      id: 1,
-      name: 'Demonstratives',
-      category: 'Pronouns',
-      partOfSpeech: PartOfSpeech.Pronoun,
-    },
+    partOfSpeech: 'Pronoun',
+    tags: [makeTag('Demonstrative pronoun', 'type')],
   });
   return {
     ...createMockExampleWithVocabularyList(1, {
@@ -201,7 +211,8 @@ describe('example expand panel', () => {
 
     expect(screen.getByText('that (demonstrative)')).toBeInTheDocument();
     expect(screen.getByText('Part of Speech: Pronoun')).toBeInTheDocument();
-    expect(screen.getByText('Category: Pronouns')).toBeInTheDocument();
+    expect(screen.getByText('Tags: Demonstrative pronoun')).toBeInTheDocument();
+    expect(screen.queryByText(/Category:/)).not.toBeInTheDocument();
     expect(screen.getByText('Taught in')).toBeInTheDocument();
     expect(screen.getByText('Lesson 2')).toBeInTheDocument();
     expect(screen.getByText('Unit 1 · Demonstratives')).toBeInTheDocument();
@@ -235,20 +246,19 @@ describe('example expand panel', () => {
     expect(items[1]).not.toHaveClass(rowStyles.vocabLessonItemCurrent);
   });
 
-  it('shows verb infinitive and conjugation notes for a verb tag', () => {
+  it('shows the infinitive and conjugation of a verb form', () => {
     const verb = createMockVocabulary({
       word: 'ser',
       spellings: [createMockSpelling({ value: 'ser' })],
       type: 'verb',
       descriptor: 'to be (permanent)',
-      conjugationTags: ['present'],
       verb: { id: 1, infinitive: 'ser' },
-      subcategory: {
-        id: 2,
-        name: 'Ser and Estar',
-        category: 'Verbs',
-        partOfSpeech: PartOfSpeech.Verb,
-      },
+      partOfSpeech: 'Verb',
+      tags: [
+        makeTag('Indicative present', 'mood_tense'),
+        makeTag('1st person singular (yo)', 'person'),
+        makeTag('Irregular, no pattern', 'irregularity'),
+      ],
     });
     const example = makeExample({ vocabulary: [verb] });
     render(
@@ -266,8 +276,38 @@ describe('example expand panel', () => {
     expect(screen.getByText('to be (permanent)')).toBeInTheDocument();
     expect(screen.getByText('Part of Speech: Verb')).toBeInTheDocument();
     expect(screen.getByText('Verb Infinitive: ser')).toBeInTheDocument();
-    expect(screen.getByText('Conjugation Notes: present')).toBeInTheDocument();
-    expect(screen.queryByText(/Category:/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Conjugation: Indicative present, 1st person singular (yo)',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Tags:/)).not.toBeInTheDocument();
+  });
+
+  it('leaves out the grammar lines an item has nothing for', () => {
+    const unsorted = createMockVocabulary({
+      type: 'nonverb',
+      descriptor: 'not sorted yet',
+      partOfSpeech: null,
+      subcategory: null,
+      tags: [],
+    });
+    render(
+      <ContextualMenuProvider>
+        <ExampleExpandPanel
+          example={makeExample({ vocabulary: [unsorted] })}
+          openVocabId={unsorted.id}
+          lessonPopup={emptyLessonPopup}
+          studentFlashcards={makeFlashcards()}
+          onToggleVocab={vi.fn()}
+        />
+      </ContextualMenuProvider>,
+    );
+
+    expect(screen.getByText('not sorted yet')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/^(Part of Speech|Conjugation|Tags):/),
+    ).not.toBeInTheDocument();
   });
 
   it('dismisses the vocab popover on a click outside', async () => {

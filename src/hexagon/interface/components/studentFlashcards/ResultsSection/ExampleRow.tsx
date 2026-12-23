@@ -7,6 +7,7 @@ import type {
   Vocabulary,
 } from '@learncraft-spanish/shared';
 import type { JSX } from 'react';
+import { describeVocabulary } from '@domain/functions/describeVocabulary';
 import { formatFlashcardReviewDates } from '@domain/functions/formatFlashcardReviewDates';
 import { splitSpanishTextRuns } from '@domain/functions/splitSpanishTextRuns';
 import { Button } from '@interface/components/general/Buttons/Button/Button';
@@ -356,6 +357,7 @@ function VocabDetail({
   lessonPopup: LessonPopup;
 }): JSX.Element {
   const { openContextual, closeContextual } = useContextualMenu();
+  const { partOfSpeech, conjugation, tags } = describeVocabulary(vocabulary);
 
   useEffect(() => {
     openContextual(`vocabInfo-${exampleId}-${vocabulary.id}`);
@@ -369,17 +371,12 @@ function VocabDetail({
       <p className={styles.vocabWord}>{vocabulary.word}</p>
       <p className={styles.vocabDescriptor}>{vocabulary.descriptor}</p>
       <div className={styles.vocabMeta}>
-        <p>Part of Speech: {vocabulary.subcategory.partOfSpeech}</p>
-        {vocabulary.type === 'verb' ? (
-          <>
-            <p>Verb Infinitive: {vocabulary.verb.infinitive}</p>
-            {vocabulary.conjugationTags.length > 0 && (
-              <p>Conjugation Notes: {vocabulary.conjugationTags.join(', ')}</p>
-            )}
-          </>
-        ) : (
-          <p>Category: {vocabulary.subcategory.category}</p>
+        {partOfSpeech && <p>Part of Speech: {partOfSpeech}</p>}
+        {vocabulary.type === 'verb' && (
+          <p>Verb Infinitive: {vocabulary.verb.infinitive}</p>
         )}
+        {conjugation.length > 0 && <p>Conjugation: {conjugation.join(', ')}</p>}
+        {tags.length > 0 && <p>Tags: {tags.join(', ')}</p>}
       </div>
       <div className={styles.taughtIn}>
         <Eyebrow tone="onDark">Taught in</Eyebrow>

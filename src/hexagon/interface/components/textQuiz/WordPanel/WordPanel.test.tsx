@@ -11,12 +11,6 @@ const VOCABULARY = {
   descriptor: '"cuando": "when"',
   type: 'nonverb',
   spellings: ['cuando'],
-  subcategory: {
-    id: 1003,
-    name: 'Subordinating',
-    category: 'Subordinating',
-    partOfSpeech: 'Conjunction',
-  },
   frequency: null,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
@@ -26,9 +20,10 @@ function vocabInfoHook(vocab: Vocabulary): VocabInfo {
   return {
     word: vocab.word,
     descriptor: vocab.descriptor,
-    subcategory: vocab.subcategory,
+    partOfSpeech: 'Conjunction',
+    conjugation: [],
+    tags: ['Subordinating conjunction'],
     verb: null,
-    conjugationTags: null,
     lessons: [
       { id: 1, courseName: 'LearnCraft Spanish', lessonNumber: 28 },
       { id: 2, courseName: 'Subjunctives Challenge', lessonNumber: 1 },
@@ -43,29 +38,23 @@ const VERB_VOCABULARY = {
   descriptor: '"tengo": "I have"',
   type: 'verb',
   spellings: ['tengo'],
-  subcategory: {
-    id: 2004,
-    name: 'Present',
-    category: 'Present',
-    partOfSpeech: 'Verb',
-  },
   verb: { id: 5, infinitive: 'tener' },
-  conjugationTags: ['Irregular', 'irreg: added letter'],
   frequency: null,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
 } as unknown as Vocabulary;
 
 function verbVocabInfoHook(
-  conjugationTags: string[],
+  conjugation: string[],
 ): (vocab: Vocabulary) => VocabInfo {
   return (vocab: Vocabulary): VocabInfo =>
     ({
       word: vocab.word,
       descriptor: vocab.descriptor,
-      subcategory: vocab.subcategory,
+      partOfSpeech: 'Verb',
+      tags: [],
       verb: { id: 5, infinitive: 'tener' },
-      conjugationTags,
+      conjugation,
       lessons: [],
       lessonsLoading: false,
     }) as unknown as VocabInfo;
@@ -81,7 +70,8 @@ describe('word panel', () => {
 
     expect(screen.getByText('cuando')).toBeTruthy();
     expect(screen.getByText('"cuando": "when"')).toBeTruthy();
-    expect(screen.getByText(/Conjunction/)).toBeTruthy();
+    expect(screen.getByText('Conjunction')).toBeTruthy();
+    expect(screen.getByText('Tags: Subordinating conjunction')).toBeTruthy();
     expect(screen.getByText(/LearnCraft Spanish lesson 28/)).toBeTruthy();
     expect(screen.getByText(/Subjunctives Challenge lesson 1/)).toBeTruthy();
   });
@@ -90,24 +80,29 @@ describe('word panel', () => {
     render(<WordPanel vocabulary={VOCABULARY} vocabInfoHook={vocabInfoHook} />);
 
     expect(screen.queryByText(/Verb Infinitive/)).toBeNull();
-    expect(screen.queryByText(/Conjugation Notes/)).toBeNull();
+    expect(screen.queryByText(/Conjugation/)).toBeNull();
   });
 
-  it('renders the infinitive and conjugation notes for a verb', () => {
+  it('renders the infinitive and conjugation for a verb', () => {
     render(
       <WordPanel
         vocabulary={VERB_VOCABULARY}
-        vocabInfoHook={verbVocabInfoHook(['Irregular', 'irreg: added letter'])}
+        vocabInfoHook={verbVocabInfoHook([
+          'Indicative present',
+          '1st person singular (yo)',
+        ])}
       />,
     );
 
     expect(screen.getByText('Verb Infinitive: tener')).toBeTruthy();
     expect(
-      screen.getByText('Conjugation Notes: Irregular, irreg: added letter'),
+      screen.getByText(
+        'Conjugation: Indicative present, 1st person singular (yo)',
+      ),
     ).toBeTruthy();
   });
 
-  it('omits conjugation notes for a verb with no conjugation tags', () => {
+  it('omits conjugation for a verb with no conjugation tags', () => {
     render(
       <WordPanel
         vocabulary={VERB_VOCABULARY}
@@ -116,7 +111,24 @@ describe('word panel', () => {
     );
 
     expect(screen.getByText('Verb Infinitive: tener')).toBeTruthy();
-    expect(screen.queryByText(/Conjugation Notes/)).toBeNull();
+    expect(screen.queryByText(/Conjugation/)).toBeNull();
+  });
+
+  it('leaves out the part of speech and Tags an item has none of', () => {
+    render(
+      <WordPanel
+        vocabulary={VOCABULARY}
+        vocabInfoHook={(vocab) => ({
+          ...vocabInfoHook(vocab),
+          partOfSpeech: null,
+          tags: [],
+        })}
+      />,
+    );
+
+    expect(screen.getByText('cuando')).toBeTruthy();
+    expect(screen.queryByText('Conjunction')).toBeNull();
+    expect(screen.queryByText(/Tags:/)).toBeNull();
   });
 
   it('renders no close button without an onClose prop', () => {

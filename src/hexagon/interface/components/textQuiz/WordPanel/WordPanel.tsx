@@ -50,11 +50,11 @@ export function WordPanel({
       )}
       <p className={styles.word}>{info.word}</p>
       <p className={styles.gloss}>{info.descriptor}</p>
-      <p className={styles.meta}>
-        <strong>{info.subcategory.partOfSpeech}</strong>
-        {' · '}
-        {info.subcategory.category}
-      </p>
+      {info.partOfSpeech && (
+        <p className={styles.meta}>
+          <strong>{info.partOfSpeech}</strong>
+        </p>
+      )}
       {matchedSpelling?.kind === 'matched' && (
         <>
           <p className={styles.spellingDetail}>
@@ -72,10 +72,13 @@ export function WordPanel({
           Verb Infinitive: {info.verb.infinitive}
         </p>
       )}
-      {info.conjugationTags && info.conjugationTags.length > 0 && (
+      {info.conjugation.length > 0 && (
         <p className={styles.verbDetail}>
-          Conjugation Notes: {info.conjugationTags.join(', ')}
+          Conjugation: {info.conjugation.join(', ')}
         </p>
+      )}
+      {info.tags.length > 0 && (
+        <p className={styles.verbDetail}>Tags: {info.tags.join(', ')}</p>
       )}
 
       <div className={styles.divider} />
