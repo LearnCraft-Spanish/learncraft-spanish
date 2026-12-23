@@ -28,13 +28,8 @@ describe('useAllVocabulary', () => {
     mockGetVocabulary.mockReset();
     vi.mocked(useVocabularyAdapter).mockReturnValue({
       getVocabulary: mockGetVocabulary,
-      getVocabularyBySubcategory: vi.fn(),
       getVocabularyById: vi.fn(),
       getVocabularyCount: vi.fn(),
-      getVocabularyCountBySubcategory: vi.fn(),
-      createVocabulary: vi.fn(),
-      deleteVocabulary: vi.fn(),
-      getRelatedRecords: vi.fn(),
     });
   });
 

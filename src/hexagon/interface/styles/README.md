@@ -33,7 +33,7 @@ Do not put breakpoints in CSS variables — `@media (max-width: var(--x))` is in
 
 The LearnCraft Design System v2.1 values live in the same file under the `--lcs-` prefix: color, tints, lines, on-dark alphas, space, radius, elevation, motion, layout, typography, focus, and stacking. **New v2 primitives use `--lcs-*` exclusively.**
 
-The prefix is load-bearing, not decorative. `VocabularyCreator.scss` and `PaginatedVocabularyTable.scss` reference generic names that are _not defined_ (`--color-primary`, `--color-border`, `--color-danger`, `--color-text-muted`, `--color-gray-lighter`, `--color-secondary`, `--color-primary-dark`, `--color-danger-light`, `--color-gray-lightest`) and resolve to their inline `var(name, fallback)` values. Defining any of those names would silently restyle those components.
+The prefix is load-bearing, not decorative. It keeps new tokens from colliding with a generic name, such as `--color-primary`, that some stylesheet reads with an inline `var(name, fallback)`. Defining that name would silently restyle the component.
 
 Two rules follow:
 

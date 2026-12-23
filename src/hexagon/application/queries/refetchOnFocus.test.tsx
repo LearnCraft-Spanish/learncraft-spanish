@@ -1,11 +1,9 @@
 import { overrideMockExampleAdapter } from '@application/adapters/exampleAdapter.mock';
 import { overrideMockSkillTagsAdapter } from '@application/adapters/skillTagsAdapter.mock';
-import { overrideMockSubcategoryAdapter } from '@application/adapters/subcategoryAdapter.mock';
 import { overrideMockVocabularyAdapter } from '@application/adapters/vocabularyAdapter.mock';
 import { useExamplesToEditQuery } from '@application/queries/ExampleQueries/useExamplesToEditQuery';
 import { useAllVocabulary } from '@application/queries/useAllVocabulary';
 import { useSkillTags } from '@application/queries/useSkillTags';
-import { useSubcategories } from '@application/queries/useSubcategories';
 import useVocabulary from '@application/units/useVocabulary';
 import {
   focusManager,
@@ -74,17 +72,6 @@ const cases: Case[] = [
       return getVocabulary;
     },
     useQueryUnderTest: () => useVocabulary(),
-  },
-  // DEPRECATED(vocabulary-editor): useSubcategories is used only by the vocabulary editor.
-  {
-    name: 'subcategories',
-    queryKey: ['subcategories'],
-    mockFetch: () => {
-      const getSubcategories = vi.fn().mockResolvedValue([]);
-      overrideMockSubcategoryAdapter({ getSubcategories });
-      return getSubcategories;
-    },
-    useQueryUnderTest: () => useSubcategories(),
   },
   {
     name: 'skill tags',

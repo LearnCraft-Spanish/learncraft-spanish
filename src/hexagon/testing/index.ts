@@ -7,7 +7,6 @@
 
 export * from '@testing/factories/courseFactory';
 // Re-export factories
-export * from '@testing/factories/subcategoryFactories';
 export * from '@testing/factories/vocabularyFactories';
 
 export * from '@testing/providers/createQueryClientWrapper';

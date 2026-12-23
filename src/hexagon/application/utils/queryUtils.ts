@@ -45,8 +45,8 @@ export const queryDefaults = {
   },
 
   /**
-   * Catalog data that staff edit in the database (vocabulary, subcategories,
-   * skill tags). Not `referenceData`: a tab left open across a database change
+   * Catalog data that staff edit in the database (vocabulary, skill
+   * tags). Not `referenceData`: a tab left open across a database change
    * (e.g. the vocabulary merge) must not keep showing it until a reload.
    * Once older than `staleTime`, refocusing the window refetches it.
    * `gcTime` stays infinite like `referenceData`.

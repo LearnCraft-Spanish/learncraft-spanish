@@ -40,7 +40,6 @@ Shared state that is not server data lives in coordinators, such as `useActiveSt
 | write a test or a `.mock.ts`     | [`testing/README.md`](./testing/README.md) and the [`write-hexagon-test`](../../.claude/skills/write-hexagon-test/SKILL.md) skill                                                                                                                                                                          |
 | copy a pattern                   | [COMMON_PATTERNS](../../documentation/COMMON_PATTERNS.md)                                                                                                                                                                                                                                                  |
 | decide why a rule exists         | [`DECISIONS.md`](./DECISIONS.md), then [ENGINEERING_DOCTRINE](../../documentation/ENGINEERING_DOCTRINE.md)                                                                                                                                                                                                 |
-| touch the vocabulary editor      | [`documentation/deprecated/vocabulary-editor.md`](../../documentation/deprecated/vocabulary-editor.md): it is unrouted and its code is marked deprecated                                                                                                                                                   |
 
 ## Where new code goes
 
