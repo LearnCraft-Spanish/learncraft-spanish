@@ -7,10 +7,6 @@ import {
   resetMockPMFSurveyFrequencyAdapter,
 } from '@application/adapters/pmfSurveyFrequencyAdapter.mock';
 import {
-  mockSubcategoryAdapter,
-  resetMockSubcategoryAdapter,
-} from '@application/adapters/subcategoryAdapter.mock';
-import {
   mockVocabularyAdapter,
   resetMockVocabularyAdapter,
 } from '@application/adapters/vocabularyAdapter.mock';
@@ -50,10 +46,6 @@ vi.mock('@application/adapters/vocabularyAdapter', () => ({
   useVocabularyAdapter: vi.fn(() => mockVocabularyAdapter),
 }));
 
-vi.mock('@application/adapters/subcategoryAdapter', () => ({
-  useSubcategoryAdapter: vi.fn(() => mockSubcategoryAdapter),
-}));
-
 vi.mock('@application/coordinators/hooks/useActiveStudent', () => ({
   useActiveStudent: vi.fn(() => mockActiveStudent),
 }));
@@ -69,7 +61,6 @@ vi.mock('@application/adapters/pmfSurveyFrequencyAdapter', () => ({
 const resetAdapterMocks = () => {
   // Reset the adapter mocks to their default implementations
   resetMockVocabularyAdapter();
-  resetMockSubcategoryAdapter();
   resetMockActiveStudent();
   resetMockAuthAdapter();
   resetMockCourseAdapter();

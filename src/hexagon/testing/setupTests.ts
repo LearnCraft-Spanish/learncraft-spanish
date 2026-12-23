@@ -82,10 +82,6 @@ import {
   resetMockStudentsAdapter,
 } from '@application/adapters/studentsAdapter.mock';
 import {
-  mockSubcategoryAdapter,
-  resetMockSubcategoryAdapter,
-} from '@application/adapters/subcategoryAdapter.mock';
-import {
   mockVocabularyAdapter,
   resetMockVocabularyAdapter,
 } from '@application/adapters/vocabularyAdapter.mock';
@@ -154,10 +150,6 @@ vi.mock('@application/adapters/coachAdapter', () => ({
 
 vi.mock('@application/adapters/vocabularyAdapter', () => ({
   useVocabularyAdapter: vi.fn(() => mockVocabularyAdapter),
-}));
-
-vi.mock('@application/adapters/subcategoryAdapter', () => ({
-  useSubcategoryAdapter: vi.fn(() => mockSubcategoryAdapter),
 }));
 
 vi.mock('@application/adapters/exampleAdapter', () => ({
@@ -271,7 +263,6 @@ const resetGlobalMocks = () => {
   // adapter mocks
   resetMockCoachAdapter();
   resetMockVocabularyAdapter();
-  resetMockSubcategoryAdapter();
   resetMockExampleAdapter();
   resetMockActiveStudent();
   resetMockCourseAdapter();

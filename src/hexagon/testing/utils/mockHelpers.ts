@@ -53,9 +53,9 @@ export function setupHookMock(
  *     implementation: mockUseVocabulary
  *   },
  *   {
- *     module: '@application/units/useSubcategories',
- *     exportName: 'useSubcategories',
- *     implementation: mockUseSubcategories
+ *     module: '@application/units/useSkillTagSearch',
+ *     exportName: 'useSkillTagSearch',
+ *     implementation: mockUseSkillTagSearch
  *   }
  * ]);
  *

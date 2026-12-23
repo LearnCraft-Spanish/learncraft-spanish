@@ -74,11 +74,6 @@
       "count": 1
     }
   },
-  "src/hexagon/application/units/useVocabularyPage/useVocabularyPage.ts": {
-    "boundaries/element-types": {
-      "count": 1
-    }
-  },
   "src/hexagon/application/useCases/ExampleSearch/useExampleSearch.ts": {
     "boundaries/element-types": {
       "count": 10
@@ -130,11 +125,6 @@
     }
   },
   "src/hexagon/application/useCases/useFrequensay/useFrequensay.test.tsx": {
-    "boundaries/element-types": {
-      "count": 1
-    }
-  },
-  "src/hexagon/application/useCases/useNonVerbCreation/useNonVerbCreation.ts": {
     "boundaries/element-types": {
       "count": 1
     }

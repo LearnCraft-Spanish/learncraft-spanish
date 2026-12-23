@@ -34,12 +34,9 @@
     /* ----------------------------------------------------------------
      * LearnCraft Design System v2.1 — student v2 surfaces.
      *
-     * Namespaced `--lcs-` on purpose. Legacy stylesheets reference
-     * undefined generic names (--color-primary, --color-border,
-     * --color-danger, --color-text-muted, --color-gray-lighter, …) that
-     * currently resolve to their inline fallbacks. Unprefixed additions
-     * here would silently restyle those components. Add tokens; never
-     * change the values above.
+     * Namespaced `--lcs-` on purpose, so a new token can't collide with
+     * a generic name that a legacy stylesheet reads with an inline
+     * fallback. Add tokens; never change the values above.
      * ---------------------------------------------------------------- */
 
     /* Color */

@@ -1,26 +1,5 @@
 import type { ColumnDefinition, TableRow, TableSort } from '@domain/PasteTable';
-import type { Vocabulary } from '@learncraft-spanish/shared';
 import type { ClipboardEvent } from 'react';
-
-/**
- * Pagination state for the current vocabulary view.
- *
- * @deprecated DEPRECATED(vocabulary-editor): unused and unrouted vocabulary editor, to be removed or rebuilt.
- */
-export interface VocabularyPaginationState {
-  vocabularyItems: Vocabulary[];
-  isLoading: boolean;
-  isCountLoading: boolean;
-  isFetching: boolean;
-  error: Error | null;
-  totalCount: number | null;
-  totalPages: number | null;
-  hasMorePages: boolean;
-  currentPage: number;
-  pageSize: number;
-  goToNextPage: () => void;
-  goToPreviousPage: () => void;
-}
 
 /**
  * Contract for what a use case must provide to use CreateTable
