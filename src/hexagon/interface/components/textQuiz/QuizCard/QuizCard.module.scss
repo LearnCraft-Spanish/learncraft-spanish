@@ -277,3 +277,19 @@
     transition: none;
   }
 }
+
+/* Chromium ignores `backface-visibility` when printing but keeps the
+ * rotation, so the turned-away plate would print upside down over the showing
+ * one. Print flat, and hide that plate explicitly. */
+@media print {
+  .flipper,
+  .sideBack {
+    transform: none;
+    transform-style: flat;
+    transition: none;
+  }
+
+  .sideHidden {
+    visibility: hidden;
+  }
+}
