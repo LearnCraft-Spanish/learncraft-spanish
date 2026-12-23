@@ -1,5 +1,4 @@
 import type { SkillTag } from '@learncraft-spanish/shared';
-import { ContextualMenuProvider } from '@composition/providers/ContextualMenuProvider';
 import {
   SelectedTags,
   TagFilter,
@@ -8,6 +7,15 @@ import { SkillType } from '@learncraft-spanish/shared';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+
+// The suggestions show only while the menu is open
+vi.mock('@interface/hooks/useContextualMenu', () => ({
+  useContextualMenu: () => ({
+    contextual: 'tagSuggestionBox',
+    setContextualRef: vi.fn(),
+    openContextual: vi.fn(),
+  }),
+}));
 
 const adverb: SkillTag = {
   type: SkillType.PartOfSpeech,
@@ -38,10 +46,7 @@ describe('tagFilter', () => {
         addTag={addTag}
         removeTagFromSuggestions={removeTagFromSuggestions}
       />,
-      { wrapper: ContextualMenuProvider },
     );
-
-    await user.click(screen.getByPlaceholderText('Search tags'));
 
     expect(screen.getByText('Part of speech')).toBeInTheDocument();
     expect(screen.getByText('Verb type')).toBeInTheDocument();
