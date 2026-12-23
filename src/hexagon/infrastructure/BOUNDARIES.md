@@ -40,7 +40,3 @@ The import table is in [`application/BOUNDARIES.md`](../application/BOUNDARIES.m
 - ✅ Shared endpoint definitions
 - ❌ Anything else in `application/`, `interface/` and `composition/`. Two files break this today and are on the backlog.
 - Adapters in `application/adapters/` are the only application code that imports infrastructure.
-
-## Deprecated code
-
-The vocabulary port's subcategory page, subcategory count, create, delete and related-records functions, and all of `vocabulary/subcategoryInfrastructure.ts`, are used only by the unrouted vocabulary editor. The full list is in [`documentation/deprecated/vocabulary-editor.md`](../../../documentation/deprecated/vocabulary-editor.md).
