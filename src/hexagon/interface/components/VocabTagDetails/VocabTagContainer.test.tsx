@@ -1,5 +1,9 @@
 import type { TagMatchedSpelling } from '@domain/functions/matchedSpelling';
-import type { Vocabulary } from '@learncraft-spanish/shared';
+import type {
+  Vocabulary,
+  VocabularyTag,
+  VocabularyTagGroup,
+} from '@learncraft-spanish/shared';
 import { mockUseLessonPopup } from '@application/units/useLessonPopup.mock';
 import { tagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import VocabTagContainer from '@interface/components/VocabTagDetails/VocabTagContainer';
@@ -25,13 +29,14 @@ const ser: Vocabulary = createMockVocabulary({
 function renderOpenTag(
   matchedSpelling: TagMatchedSpelling | undefined,
   showNoSpelling?: boolean,
+  vocabulary: Vocabulary = ser,
 ) {
   return render(
     <VocabTagContainer
       exampleId={EXAMPLE_ID}
-      vocabulary={ser}
+      vocabulary={vocabulary}
       openContextual={vi.fn()}
-      contextual={`vocabInfo-${EXAMPLE_ID}-${ser.id}`}
+      contextual={`vocabInfo-${EXAMPLE_ID}-${vocabulary.id}`}
       closeContextual={vi.fn()}
       lessonPopup={mockUseLessonPopup().lessonPopup}
       handleSelect={vi.fn()}
@@ -103,6 +108,59 @@ describe('vocabTagContainer Matched Spelling', () => {
     expect(screen.getByRole('heading', { name: 'ser' })).toBeInTheDocument();
     expect(
       screen.queryByText(/^(Spelling:|No spelling selected)/),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('vocabTagContainer grammar', () => {
+  function tag(name: string, tagGroup: VocabularyTagGroup): VocabularyTag {
+    return {
+      id: 1,
+      name,
+      description: name,
+      partOfSpeech: null,
+      tagGroup,
+      appliesWhen: 'any',
+    };
+  }
+
+  it('shows a verb form its infinitive, conjugation and Tags', () => {
+    const verb = createMockVocabulary({
+      type: 'verb',
+      verb: { id: 1, infinitive: 'tener' },
+      partOfSpeech: 'Verb',
+      tags: [
+        tag('Indicative present', 'mood_tense'),
+        tag('-go yo form', 'irregularity'),
+        tag('Transitive', 'verb_type'),
+      ],
+    });
+    renderOpenTag(undefined, false, verb);
+
+    expect(screen.getByText('Part of Speech: Verb')).toBeInTheDocument();
+    expect(screen.getByText('Verb Infinitive: tener')).toBeInTheDocument();
+    expect(
+      screen.getByText('Conjugation: Indicative present'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Tags: Transitive')).toBeInTheDocument();
+  });
+
+  it('leaves out the lines an item has nothing for', () => {
+    renderOpenTag(
+      undefined,
+      false,
+      createMockVocabulary({
+        type: 'nonverb',
+        partOfSpeech: null,
+        subcategory: null,
+        tags: [],
+      }),
+    );
+
+    expect(
+      screen.queryByText(
+        /^(Part of Speech|Category|Verb Infinitive|Conjugation|Tags):/,
+      ),
     ).not.toBeInTheDocument();
   });
 });

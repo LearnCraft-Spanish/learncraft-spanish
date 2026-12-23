@@ -148,9 +148,11 @@ export default function VocabularySearch({
               <div className="vocabulary-search__item-descriptor">
                 {vocab.descriptor}
               </div>
-              <div className="vocabulary-search__item-subcategory">
-                {vocab.subcategory?.name}
-              </div>
+              {vocab.partOfSpeech && (
+                <div className="vocabulary-search__item-part-of-speech">
+                  {vocab.partOfSpeech}
+                </div>
+              )}
             </div>
           ))}
         </div>

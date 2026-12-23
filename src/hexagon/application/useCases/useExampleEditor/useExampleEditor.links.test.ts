@@ -11,7 +11,6 @@ import {
   resetMockUseVocabulary,
 } from '@application/units/useVocabulary/useVocabulary.mock';
 import { useExampleEditor } from '@application/useCases/useExampleEditor';
-import { PartOfSpeech } from '@learncraft-spanish/shared';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { createMockExampleTechnicalList } from '@testing/factories/exampleFactory';
 import {
@@ -77,13 +76,15 @@ function item(
   id: number,
   word: string,
   spellings: Spelling[],
-  partOfSpeech: PartOfSpeech = PartOfSpeech.Noun,
+  kind: Partial<Pick<Vocabulary, 'partOfSpeech' | 'clusterIdiom'>> = {},
 ): Vocabulary {
   return createMockVocabulary({
     id,
     word,
     spellings,
-    subcategory: { id: 1, category: 'Any', name: 'Any', partOfSpeech },
+    partOfSpeech: 'Noun',
+    clusterIdiom: false,
+    ...kind,
   });
 }
 
@@ -93,13 +94,12 @@ const amigo = item(1, 'amigo', [
   spelling(12, 'amiga'),
 ]);
 const casa = item(2, 'casa', [spelling(20, 'casa'), spelling(21, 'casas')]);
-const cluster = item(3, 'a ver', [spelling(30, 'a ver')], PartOfSpeech.Cluster);
-const structure = item(
-  4,
-  'tener que',
-  [spelling(40, 'tener que')],
-  PartOfSpeech.OtherStructure,
-);
+const cluster = item(3, 'a ver', [spelling(30, 'a ver')], {
+  clusterIdiom: true,
+});
+const structure = item(4, 'tener que', [spelling(40, 'tener que')], {
+  partOfSpeech: 'Sentence structure',
+});
 const perro = item(5, 'perro', [spelling(50, 'perro')]);
 
 function example(
@@ -235,7 +235,7 @@ describe('useExampleEditor: Matched Spellings', () => {
       );
     });
 
-    it('links Cluster and Other structure items with no spelling, silently', async () => {
+    it('links clusters, idioms and sentence structures with no spelling, silently', async () => {
       const { view, rowId } = renderEditor('Tengo un gato.');
 
       act(() => view.result.current.vocabularyLinks.addVocabulary(rowId, 3));

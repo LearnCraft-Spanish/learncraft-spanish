@@ -88,7 +88,7 @@
 
       .vocabulary-search__item-word,
       .vocabulary-search__item-descriptor,
-      .vocabulary-search__item-subcategory {
+      .vocabulary-search__item-part-of-speech {
         color: var(--light);
       }
 
@@ -110,7 +110,7 @@
     margin-bottom: 0.25rem;
   }
 
-  &__item-subcategory {
+  &__item-part-of-speech {
     color: #999;
     font-size: 0.8rem;
     font-style: italic;

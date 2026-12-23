@@ -13,12 +13,6 @@ const VOCABULARY = {
   descriptor: '"cuando": "when"',
   type: 'nonverb',
   spellings: ['cuando'],
-  subcategory: {
-    id: 1003,
-    name: 'Subordinating',
-    category: 'Subordinating',
-    partOfSpeech: 'Conjunction',
-  },
   frequency: null,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
@@ -48,9 +42,10 @@ function vocabInfoHook(vocab: Vocabulary): VocabInfo {
   return {
     word: vocab.word,
     descriptor: vocab.descriptor,
-    subcategory: vocab.subcategory,
+    partOfSpeech: 'Conjunction',
+    conjugation: [],
+    tags: ['Subordinating conjunction'],
     verb: null,
-    conjugationTags: null,
     lessons: [{ id: 1, courseName: 'LearnCraft Spanish', lessonNumber: 28 }],
     lessonsLoading: false,
   } as unknown as VocabInfo;

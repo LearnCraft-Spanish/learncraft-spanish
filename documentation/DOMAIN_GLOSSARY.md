@@ -101,7 +101,7 @@ An Example whose Vocabulary tags are all recorded and verified as correct by a C
 An Example whose Spanish side deliberately mixes in English words, used in early Lessons before the student knows enough vocabulary for full Spanish sentences. Students can exclude them from quizzes.
 
 **Vocabulary**:
-A single Spanish word in one sense, identified by its word and Descriptor, with one or more Spellings and a Subcategory. "Vocab" is accepted shorthand for one Vocabulary item.
+A single Spanish word in one sense, identified by its word and Descriptor, with one or more Spellings, a Part of speech and Tags. Older items also have a Subcategory. "Vocab" is accepted shorthand for one Vocabulary item.
 _Avoid_: word
 _Schema_: `vocabulary`
 
@@ -115,8 +115,15 @@ A written form in which a Vocabulary item appears in Examples. A student's **Kno
 The Spelling through which an Example links a Vocabulary item: the form the Example's Spanish text contains. A link may have none, for items with no fixed string in the sentence.
 _Schema_: `example` (`vocabularyLinks`)
 
+**Part of speech**:
+What kind of word a Vocabulary item is: one of the nine usual ones, or Sentence structure for an item that describes how a sentence is built. Empty until someone sorts the item.
+
+**Tag**:
+A grammar fact about a Vocabulary item, such as "Plural adds -es" or "Indicative preterite". The app shows an item's Tags except the ones about irregularity. Not the same as a Skill Tag, which filters Examples.
+_Schema_: `vocabulary_tags`
+
 **Subcategory**:
-A themed group of Vocabulary within one part of speech, such as "Time, general".
+A themed group of Vocabulary within one part of speech, such as "Time, general". Being retired: only filters still use it.
 
 **Cluster/Idiom**:
 A phrase taught as one Vocabulary item, such as _por fin_. People mark the item by hand; the mark says nothing about its part of speech or Subcategory.

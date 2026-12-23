@@ -1,23 +1,18 @@
-import type {
-  Lesson,
-  Subcategory,
-  Verb,
-  Vocabulary,
-} from '@learncraft-spanish/shared';
+import type { VocabularyDescription } from '@domain/functions/describeVocabulary';
+import type { Lesson, Verb, Vocabulary } from '@learncraft-spanish/shared';
 import { useSelectedCourseAndLessons } from '@application/coordinators/hooks/useSelectedCourseAndLessons';
 import { useCoursesWithLessons } from '@application/queries/useCoursesWithLessons';
 import { useLessonsByVocabulary } from '@application/queries/useLessonsByVocab';
+import { describeVocabulary } from '@domain/functions/describeVocabulary';
 import { filterLessonsByRelevantCourses } from '@domain/functions/filterLessonsByRelevantCourses';
 import { filterPublishedLessons } from '@domain/functions/filterPublishedLessons';
 import { sortLessonsByCurrentCourse } from '@domain/functions/sortLessonsByCurrentCourse';
 import { useMemo } from 'react';
 
-export interface VocabInfo {
+export interface VocabInfo extends VocabularyDescription {
   word: string;
   descriptor: string;
-  subcategory: Subcategory;
   verb: Verb | null;
-  conjugationTags: string[] | null;
   /**
    * Published lessons from the always-relevant courses (see
    * `ALWAYS_RELEVANT_COURSE_IDS`) plus the student's active course, ordered
@@ -43,9 +38,7 @@ export function useVocabInfo(vocab: Vocabulary): VocabInfo {
   const word = vocab.word;
   const type = vocab.type;
   const descriptor = vocab.descriptor;
-  const subcategory = vocab.subcategory;
   const verb = type === 'verb' ? vocab.verb : null;
-  const conjugationTags = type === 'verb' ? vocab.conjugationTags : null;
   const currentCourseName = activeCourse?.name ?? null;
 
   const lessons = useMemo((): Lesson[] => {
@@ -64,9 +57,8 @@ export function useVocabInfo(vocab: Vocabulary): VocabInfo {
   return {
     word,
     descriptor,
-    subcategory,
+    ...describeVocabulary(vocab),
     verb,
-    conjugationTags,
     lessons,
     lessonsLoading: lessonsLoading || coursesWithLessonsLoading,
     currentCourseName,

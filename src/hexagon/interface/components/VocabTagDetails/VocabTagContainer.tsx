@@ -2,6 +2,7 @@ import type { LessonPopup } from '@application/units/useLessonPopup';
 import type { TagMatchedSpelling } from '@domain/functions/matchedSpelling';
 import type { Vocabulary } from '@learncraft-spanish/shared';
 import { useSelectedCourseAndLessons } from '@application/coordinators/hooks/useSelectedCourseAndLessons';
+import { describeVocabulary } from '@domain/functions/describeVocabulary';
 import { InlineLoading } from '@interface/components/Loading';
 
 import { useEffect, useRef, useState } from 'react';
@@ -35,6 +36,8 @@ export default function VocabTagContainer({
   showNoSpelling?: boolean;
 }) {
   const { course } = useSelectedCourseAndLessons();
+  const { partOfSpeech, conjugation, tags } = describeVocabulary(vocabulary);
+  const isVerb = vocabulary.type === 'verb';
   const containerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [popupPosition, setPopupPosition] = useState<{
@@ -182,18 +185,14 @@ export default function VocabTagContainer({
               <p>No spelling selected</p>
             </div>
           )}
-          {vocabulary.type !== 'verb' ? (
-            <div className="nonVerbInfo">
-              <p>Part of Speech: {vocabulary.subcategory.partOfSpeech}</p>
-              <p>Category: {vocabulary.subcategory.category}</p>
-            </div>
-          ) : (
-            <div className="verbInfo">
-              <p>Part of Speech: {vocabulary.subcategory.partOfSpeech}</p>
-              <p>Verb Infinitive: {vocabulary.verb.infinitive}</p>
-              <p>Conjugation Notes: {vocabulary.conjugationTags.join(', ')}</p>
-            </div>
-          )}
+          <div className={isVerb ? 'verbInfo' : 'nonVerbInfo'}>
+            {partOfSpeech && <p>Part of Speech: {partOfSpeech}</p>}
+            {isVerb && <p>Verb Infinitive: {vocabulary.verb.infinitive}</p>}
+            {conjugation.length > 0 && (
+              <p>Conjugation: {conjugation.join(', ')}</p>
+            )}
+            {tags.length > 0 && <p>Tags: {tags.join(', ')}</p>}
+          </div>
           <div className="lessonsList">
             <h4>Taught in:</h4>
             {lessonPopup.lessonsLoading ? (
