@@ -13,6 +13,10 @@ export function tagLabel(tag: SkillTag): string {
   return tag.type === SkillType.Subcategory ? tag.subcategory : tag.name;
 }
 
+function isConjugationTag(tag: TagSkillTag): boolean {
+  return tag.tagGroup === 'mood_tense' || tag.tagGroup === 'person';
+}
+
 function tagGroupCategory(tag: TagSkillTag): string {
   switch (tag.tagGroup) {
     case 'mood_tense':
@@ -106,7 +110,7 @@ function suggestionTypeClass(tag: SkillTag): string {
     case SkillType.PartOfSpeech:
       return styles.suggestionGroup;
     case SkillType.Tag:
-      return tagCategory(tag) === 'conjugation'
+      return isConjugationTag(tag)
         ? styles.suggestionConjugation
         : styles.suggestionGroup;
     case SkillType.Verb:

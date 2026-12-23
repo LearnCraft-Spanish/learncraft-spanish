@@ -3,18 +3,18 @@ import {
   SelectedTags,
   TagFilter,
 } from '@interface/components/general/VocabTagFilter';
+import {
+  mockUseContextualMenu,
+  overrideMockUseContextualMenu,
+  resetMockUseContextualMenu,
+} from '@interface/hooks/useContextualMenu.mock';
 import { SkillType } from '@learncraft-spanish/shared';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The suggestions show only while the menu is open
 vi.mock('@interface/hooks/useContextualMenu', () => ({
-  useContextualMenu: () => ({
-    contextual: 'tagSuggestionBox',
-    setContextualRef: vi.fn(),
-    openContextual: vi.fn(),
-  }),
+  useContextualMenu: () => mockUseContextualMenu(),
 }));
 
 const adverb: SkillTag = {
@@ -34,6 +34,12 @@ const pronominal: SkillTag = {
 };
 
 describe('tagFilter', () => {
+  beforeEach(() => {
+    resetMockUseContextualMenu();
+    // The suggestions show only while the menu is open
+    overrideMockUseContextualMenu({ contextual: 'tagSuggestionBox' });
+  });
+
   it('suggests parts of speech and Tags, and adds the one picked', async () => {
     const user = userEvent.setup();
     const addTag = vi.fn();
