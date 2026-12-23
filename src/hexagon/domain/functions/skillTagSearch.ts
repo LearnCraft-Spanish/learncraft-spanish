@@ -26,13 +26,15 @@ interface RankedTag {
 
 /**
  * The secondary text a tag can be matched on, lowercased. Each variant of the
- * union keeps its descriptive detail under a different key, and Idiom and
- * Conjugation tags are searched by name only.
+ * union keeps its descriptive detail under a different key. Conjugation tags
+ * and the ClusterIdiom tag are searched by name only.
  */
 function searchableDescriptions(tag: SkillTag): string[] {
   switch (tag.type) {
     case SkillType.Vocabulary:
       return [tag.descriptor.toLowerCase()];
+    case SkillType.Idiom:
+      return tag.descriptor ? [tag.descriptor.toLowerCase()] : [];
     case SkillType.Subcategory:
       return [tag.partOfSpeech.toLowerCase()];
     case SkillType.Verb:
@@ -63,8 +65,8 @@ function matchTier(tag: SkillTag, searchTerm: string): MatchTierValue | null {
 
 /**
  * Only Vocabulary and Idiom tags describe a single term and so can carry a
- * usage frequency. Structural tags (Subcategory, Verb, Conjugation) span many
- * terms and have none.
+ * usage frequency. Structural tags (Subcategory, Verb, Conjugation,
+ * ClusterIdiom) span many terms and have none.
  */
 function frequencyOf(tag: SkillTag): number | null {
   switch (tag.type) {

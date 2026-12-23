@@ -70,16 +70,17 @@ const idiomTag: SkillTag = {
   type: SkillType.Idiom,
   key: 'Idiom-57',
   name: 'por eso',
+  descriptor: 'therefore',
   vocabularyId: 57,
-  subcategoryName: 'Cluster, Idiom',
+  subcategoryName: 'Adverbs',
   frequency: null,
 };
 
 const subcategoryTag: SkillTag = {
   type: SkillType.Subcategory,
-  key: 'Subcategory-49',
+  key: 'Subcategory-10',
   name: 'Idioms',
-  subcategoryId: 49,
+  subcategoryId: 10,
   partOfSpeech: PartOfSpeech.Noun,
   subcategory: 'Idioms cluster',
 };
@@ -736,7 +737,7 @@ describe('filter section', () => {
     expect(idiomOption).toHaveClass(suggestionStyles.suggestionIdiom);
     expect(
       idiomOption.querySelector(`.${suggestionStyles.suggestionDescriptor}`),
-    ).toHaveTextContent('Cluster, Idiom');
+    ).toHaveTextContent('therefore');
 
     const subcategoryOption = screen.getByRole('option', {
       name: 'Idioms cluster subcategory',
@@ -1092,8 +1093,9 @@ describe('filter section', () => {
       type: SkillType.Idiom,
       key: 'Idiom-empty',
       name: 'de nada',
+      descriptor: '  ',
       vocabularyId: 99,
-      subcategoryName: '  ',
+      subcategoryName: 'Interjections',
       frequency: null,
     };
 
@@ -1131,7 +1133,7 @@ describe('filter section', () => {
       .closest(`.${styles.appliedTag}`);
     expect(
       idiomChip?.querySelector(`.${styles.appliedTagHint}`),
-    ).toHaveTextContent('Cluster, Idiom');
+    ).toHaveTextContent('therefore');
 
     const subcategoryChip = screen
       .getByRole('button', { name: 'Remove Idioms cluster' })

@@ -308,7 +308,7 @@ describe('describeMyFlashcardsQuiz', () => {
       filtering: {
         lessonRange,
         targetFilters: {
-          skillTagKeys: ['Subcategory-49'],
+          skillTagKeys: ['ClusterIdiom'],
           filterPreset: 'Idioms',
         },
       },
@@ -318,7 +318,7 @@ describe('describeMyFlashcardsQuiz', () => {
       courseId: 2,
       fromLesson: 1,
       toLesson: 10,
-      skillTagKeys: ['Subcategory-49'],
+      skillTagKeys: ['ClusterIdiom'],
       preset: 'Idioms',
     });
   });

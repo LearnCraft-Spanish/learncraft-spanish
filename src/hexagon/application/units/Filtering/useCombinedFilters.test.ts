@@ -1,4 +1,8 @@
-import type { ReachableSkills, SkillTag } from '@learncraft-spanish/shared';
+import type {
+  ReachableSkills,
+  SkillTag,
+  VocabularySkillTag,
+} from '@learncraft-spanish/shared';
 import {
   mockUseExampleFilterCoordinator,
   overrideMockUseExampleFilterCoordinator,
@@ -8,7 +12,10 @@ import {
   overrideMockSelectedCourseAndLessons,
   resetMockSelectedCourseAndLessons,
 } from '@application/coordinators/hooks/useSelectedCourseAndLessons.mock';
-import { PreSetQuizPreset } from '@application/units/Filtering/FilterPresets/preSetQuizzes';
+import {
+  PreSetQuizPreset,
+  preSetQuizzes,
+} from '@application/units/Filtering/FilterPresets/preSetQuizzes';
 import { useCombinedFilters } from '@application/units/Filtering/useCombinedFilters';
 import { SkillType } from '@learncraft-spanish/shared';
 import { renderHook } from '@testing-library/react';
@@ -40,7 +47,7 @@ vi.mock('@application/units/useSkillTagSearch', () => ({
   useSkillTagSearch: mockUseSkillTagSearch,
 }));
 
-const vocabularyTag = (vocabularyId: number): SkillTag => ({
+const vocabularyTag = (vocabularyId: number): VocabularySkillTag => ({
   type: SkillType.Vocabulary,
   key: `Vocabulary-${vocabularyId}`,
   name: `word ${vocabularyId}`,
@@ -58,6 +65,7 @@ const reachableVocabulary = (vocabularyIds: number[]): ReachableSkills => ({
   subcategoryIds: [],
   verbIds: [],
   conjugationTags: [],
+  clusterIdiom: false,
 });
 
 const setReachableSkills = (reachableSkills?: ReachableSkills): void => {
@@ -189,6 +197,45 @@ describe('useCombinedFilters', () => {
       expect(
         mockUseExampleFilterCoordinator.bulkUpdateSkillTagKeys,
       ).toHaveBeenCalledWith(['Verb-1', 'Verb-5']);
+    });
+
+    it('selects only the Cluster/Idiom tag for the Idioms preset, and shows it as chosen', () => {
+      coord({ selectedSkillTags: [tagWithKey('ClusterIdiom')] });
+
+      const { result } = renderHook(() => useCombinedFilters({}));
+      result.current.setFilterPreset(PreSetQuizPreset.Idioms);
+
+      expect(
+        mockUseExampleFilterCoordinator.bulkUpdateSkillTagKeys,
+      ).toHaveBeenCalledWith(['ClusterIdiom']);
+      expect(result.current.filterPreset).toBe(PreSetQuizPreset.Idioms);
+    });
+
+    it.each([
+      ['para que', 58],
+      ['para entonces', 354],
+      ['por si', 428],
+    ])('includes %s in the Por/Para preset as an Idiom tag', (_word, id) => {
+      const { result } = renderHook(() => useCombinedFilters({}));
+
+      result.current.setFilterPreset(PreSetQuizPreset.PorPara);
+
+      const [keys] =
+        mockUseExampleFilterCoordinator.bulkUpdateSkillTagKeys.mock.lastCall ??
+        [];
+      expect(keys).toContain(`Idiom-${id}`);
+      expect(keys).not.toContain(`Vocabulary-${id}`);
+    });
+
+    it('shows Por/Para as chosen when all its tags are selected', () => {
+      const porPara = preSetQuizzes.find(
+        ({ preset }) => preset === PreSetQuizPreset.PorPara,
+      );
+      coord({ selectedSkillTags: porPara?.SkillTagKeys.map(tagWithKey) });
+
+      const { result } = renderHook(() => useCombinedFilters({}));
+
+      expect(result.current.filterPreset).toBe(PreSetQuizPreset.PorPara);
     });
   });
 

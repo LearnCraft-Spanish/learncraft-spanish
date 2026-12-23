@@ -31,7 +31,7 @@ function idiomTag(id: number): IdiomSkillTag {
     key: `Idiom-${id}`,
     name: `idiom-${id}`,
     vocabularyId: id,
-    subcategoryName: 'Cluster, Idiom',
+    subcategoryName: 'Adverbs',
     frequency: null,
   };
 }

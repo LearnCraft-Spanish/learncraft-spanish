@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useExampleFilterCoordinator } from '@application/coordinators/hooks/useExampleFilterCoordinator';
 import { ExampleFilterContextProvider } from '@application/coordinators/providers/ExampleFilterContextProvider';
 import { act, renderHook } from '@testing-library/react';
-import { createMockSkillTagList } from '@testing/factories/skillTagFactory';
+import { createMockVocabularySkillTagList } from '@testing/factories/skillTagFactory';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockUseSkillTags = vi.hoisted(() => vi.fn());
@@ -13,10 +13,12 @@ vi.mock('@application/queries/useSkillTags', () => ({
   useSkillTags: mockUseSkillTags,
 }));
 
-const catalog: SkillTag[] = createMockSkillTagList(3).map((tag, index) => ({
-  ...tag,
-  key: `Vocabulary-${index + 1}`,
-}));
+const catalog: SkillTag[] = createMockVocabularySkillTagList(3).map(
+  (tag, index) => ({
+    ...tag,
+    key: `Vocabulary-${index + 1}`,
+  }),
+);
 
 const setSkillTags = (
   overrides: Partial<UseSkillTagsReturnType> = {},

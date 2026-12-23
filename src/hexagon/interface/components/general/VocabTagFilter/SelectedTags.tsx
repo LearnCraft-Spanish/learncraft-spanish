@@ -34,10 +34,12 @@ export default function SelectedTags({
                   {item.type === SkillType.Vocabulary && (
                     <h5 className="vocabDescriptor">{item.descriptor}</h5>
                   )}
-                  {item.type === SkillType.Idiom && (
-                    <h5 className="vocabDescriptor">{item.subcategoryName}</h5>
+                  {item.type === SkillType.Idiom && item.descriptor && (
+                    <h5 className="vocabDescriptor">{item.descriptor}</h5>
                   )}
-                  <p className="vocabUse">{item.type}</p>
+                  <p className="vocabUse">
+                    {item.type === SkillType.ClusterIdiom ? 'Group' : item.type}
+                  </p>
                   {isOutOfRange && (
                     <p className="outOfRangeNotice">Outside lesson range</p>
                   )}

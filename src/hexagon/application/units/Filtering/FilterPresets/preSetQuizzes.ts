@@ -1,3 +1,5 @@
+import { CLUSTER_IDIOM_SKILL_TAG_KEY } from '@learncraft-spanish/shared';
+
 export enum PreSetQuizPreset {
   SerEstar = 'Ser/Estar',
   Subjunctives = 'Subjunctives',
@@ -29,7 +31,7 @@ export const preSetQuizzes: PreSetQuiz[] = [
   },
   {
     preset: PreSetQuizPreset.Idioms,
-    SkillTagKeys: ['Subcategory-49'],
+    SkillTagKeys: [CLUSTER_IDIOM_SKILL_TAG_KEY],
   },
   {
     preset: PreSetQuizPreset.PorPara,
@@ -42,21 +44,21 @@ export const preSetQuizzes: PreSetQuiz[] = [
       'Vocabulary-54',
       'Vocabulary-55',
       'Vocabulary-56',
-      'Vocabulary-58',
       'Vocabulary-302',
-      'Vocabulary-354',
-      'Vocabulary-428',
       'Vocabulary-1627',
       'Vocabulary-1928',
       'Vocabulary-2049',
       'Vocabulary-2591',
       'Vocabulary-3290',
       'Idiom-57',
+      'Idiom-58',
       'Idiom-59',
       'Idiom-165',
+      'Idiom-354',
       'Idiom-361',
       'Idiom-362',
       'Idiom-367',
+      'Idiom-428',
       'Idiom-1116',
       'Idiom-1185',
       'Idiom-1243',

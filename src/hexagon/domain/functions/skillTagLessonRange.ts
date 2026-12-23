@@ -10,6 +10,8 @@ export interface ReachableSkillSets {
   subcategoryIds: ReadonlySet<number>;
   verbIds: ReadonlySet<number>;
   conjugationTags: ReadonlySet<string>;
+  /** Whether the range teaches any cluster or idiom */
+  clusterIdiom: boolean;
 }
 
 export function toReachableSkillSets(
@@ -20,6 +22,7 @@ export function toReachableSkillSets(
     subcategoryIds: new Set(reachableSkills.subcategoryIds),
     verbIds: new Set(reachableSkills.verbIds),
     conjugationTags: new Set(reachableSkills.conjugationTags),
+    clusterIdiom: reachableSkills.clusterIdiom,
   };
 }
 
@@ -46,6 +49,8 @@ export function isSkillTagReachable(
       return reachableSkills.verbIds.has(tag.verbId);
     case SkillType.Conjugation:
       return reachableSkills.conjugationTags.has(tag.name);
+    case SkillType.ClusterIdiom:
+      return reachableSkills.clusterIdiom;
     default:
       return false;
   }

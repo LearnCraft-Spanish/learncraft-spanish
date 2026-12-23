@@ -9,7 +9,7 @@ import {
   resetMockUseSkillTagSearch,
 } from '@application/units/useSkillTagSearch.mock';
 import { act, renderHook } from '@testing-library/react';
-import { createMockSkillTagList } from '@testing/factories/skillTagFactory';
+import { createMockVocabularySkillTagList } from '@testing/factories/skillTagFactory';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const useCombinedFiltersSpy = vi.hoisted(() =>
@@ -35,11 +35,13 @@ describe('useCustomQuizFilterState', () => {
   });
 
   it('exposes the spanglish, audio, and tag fields the quiz setup reads', () => {
-    const [porTag, porqueTag] = createMockSkillTagList(2).map((tag, index) => ({
-      ...tag,
-      key: `Vocabulary-${index + 1}`,
-      name: index === 0 ? 'por' : 'porque',
-    }));
+    const [porTag, porqueTag] = createMockVocabularySkillTagList(2).map(
+      (tag, index) => ({
+        ...tag,
+        key: `Vocabulary-${index + 1}`,
+        name: index === 0 ? 'por' : 'porque',
+      }),
+    );
     const tagSearch = {
       ...mockUseCombinedFilters.skillTagSearch,
       tagSearchTerm: 'por',

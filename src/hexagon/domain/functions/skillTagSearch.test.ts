@@ -1,4 +1,5 @@
 import type {
+  ClusterIdiomSkillTag,
   ConjugationSkillTag,
   IdiomSkillTag,
   SkillTag,
@@ -7,7 +8,11 @@ import type {
   VocabularySkillTag,
 } from '@learncraft-spanish/shared';
 import { searchSkillTags } from '@domain/functions/skillTagSearch';
-import { PartOfSpeech, SkillType } from '@learncraft-spanish/shared';
+import {
+  CLUSTER_IDIOM_SKILL_TAG_KEY,
+  PartOfSpeech,
+  SkillType,
+} from '@learncraft-spanish/shared';
 import { describe, expect, it } from 'vitest';
 
 function vocabularyTag({
@@ -35,18 +40,21 @@ function vocabularyTag({
 function idiomTag({
   id,
   name,
+  descriptor,
   frequency = null,
 }: {
   id: number;
   name: string;
+  descriptor?: string;
   frequency?: number | null;
 }): IdiomSkillTag {
   return {
     type: SkillType.Idiom,
     key: `Idiom-${id}`,
     name,
+    descriptor,
     vocabularyId: id,
-    subcategoryName: 'Cluster, Idiom',
+    subcategoryName: 'Adverbs',
     frequency,
   };
 }
@@ -96,6 +104,12 @@ function conjugationTag(name: string): ConjugationSkillTag {
   };
 }
 
+const clusterIdiomTag: ClusterIdiomSkillTag = {
+  type: SkillType.ClusterIdiom,
+  key: CLUSTER_IDIOM_SKILL_TAG_KEY,
+  name: 'Cluster/Idiom',
+};
+
 const keysOf = (tags: SkillTag[]) => tags.map((tag) => tag.key);
 
 describe('searchSkillTags', () => {
@@ -115,11 +129,11 @@ describe('searchSkillTags', () => {
     it('ranks a partial name match above an exact description match', () => {
       const tags = [
         verbTag({ id: 7, name: 'lavarse', verbTags: ['reflexive'] }),
-        subcategoryTag({ id: 49, name: 'Pronoun, Reflexive' }),
+        subcategoryTag({ id: 10, name: 'Pronoun, Reflexive' }),
       ];
 
       expect(keysOf(searchSkillTags(tags, 'reflexive'))).toEqual([
-        'Subcategory-49',
+        'Subcategory-10',
         'Verb-7',
       ]);
     });
@@ -167,9 +181,9 @@ describe('searchSkillTags', () => {
     });
 
     it('matches a subcategory on its part of speech', () => {
-      const tags = [subcategoryTag({ id: 49, name: 'Time, general' })];
+      const tags = [subcategoryTag({ id: 10, name: 'Time, general' })];
 
-      expect(keysOf(searchSkillTags(tags, 'noun'))).toEqual(['Subcategory-49']);
+      expect(keysOf(searchSkillTags(tags, 'noun'))).toEqual(['Subcategory-10']);
     });
 
     it('drops tags that match neither name nor description', () => {
@@ -189,15 +203,34 @@ describe('searchSkillTags', () => {
       ]);
     });
 
-    it('searches idiom and conjugation tags by name only', () => {
+    it('matches an idiom on its descriptor, and never on its subcategory', () => {
       const tags = [
-        idiomTag({ id: 57, name: 'por favor' }),
-        conjugationTag('Subjunctive present'),
+        idiomTag({ id: 57, name: 'por favor', descriptor: 'please' }),
+        idiomTag({ id: 58, name: 'para que' }),
       ];
 
-      expect(keysOf(searchSkillTags(tags, 'por'))).toEqual(['Idiom-57']);
-      expect(searchSkillTags(tags, 'Cluster, Idiom')).toEqual([]);
+      expect(keysOf(searchSkillTags(tags, 'please'))).toEqual(['Idiom-57']);
+      expect(searchSkillTags(tags, 'Adverbs')).toEqual([]);
     });
+
+    it.each(['idiom', 'cluster', 'Cluster/Idiom'])(
+      'puts the cluster/idiom tag first when searching "%s"',
+      (searchTerm) => {
+        const tags = [
+          idiomTag({
+            id: 57,
+            name: 'por favor',
+            descriptor: 'please (idiom, cluster)',
+            frequency: 1,
+          }),
+          clusterIdiomTag,
+        ];
+
+        expect(keysOf(searchSkillTags(tags, searchTerm))[0]).toBe(
+          CLUSTER_IDIOM_SKILL_TAG_KEY,
+        );
+      },
+    );
   });
 
   describe('frequency ordering', () => {
@@ -244,12 +277,12 @@ describe('searchSkillTags', () => {
       // separates them — a frequency of 1 does not promote the vocabulary tag.
       const tags = [
         vocabularyTag({ id: 1, name: 'porquería', frequency: 1 }),
-        subcategoryTag({ id: 49, name: 'Porque group' }),
+        subcategoryTag({ id: 10, name: 'Porque group' }),
         verbTag({ id: 7, name: 'porquear' }),
       ];
 
       expect(keysOf(searchSkillTags(tags, 'porque'))).toEqual([
-        'Subcategory-49',
+        'Subcategory-10',
         'Verb-7',
         'Vocabulary-1',
       ]);
@@ -257,13 +290,13 @@ describe('searchSkillTags', () => {
 
     it('does not let the structural rule outrank match quality', () => {
       const tags = [
-        subcategoryTag({ id: 49, name: 'Porque group' }),
+        subcategoryTag({ id: 10, name: 'Porque group' }),
         vocabularyTag({ id: 1, name: 'porque' }),
       ];
 
       expect(keysOf(searchSkillTags(tags, 'porque'))).toEqual([
         'Vocabulary-1',
-        'Subcategory-49',
+        'Subcategory-10',
       ]);
     });
 

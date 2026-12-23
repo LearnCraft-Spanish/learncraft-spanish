@@ -118,8 +118,12 @@ _Schema_: `example` (`vocabularyLinks`)
 **Subcategory**:
 A themed group of Vocabulary within one part of speech, such as "Time, general".
 
+**Cluster/Idiom**:
+A phrase taught as one Vocabulary item, such as _por fin_. People mark the item by hand; the mark says nothing about its part of speech or Subcategory.
+_Schema_: `vocabulary` (`clusterIdiom`)
+
 **Skill Tag**:
-A label used to filter Examples, pointing at one Vocabulary item, Idiom, Subcategory, Verb, or Conjugation.
+A label used to filter Examples, pointing at one Vocabulary item, Idiom, Subcategory, Verb, or Conjugation, or at every Cluster/Idiom at once.
 _Schema_: `vocabulary`
 
 ## Flashcards & SRS

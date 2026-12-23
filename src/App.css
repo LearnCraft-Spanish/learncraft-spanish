@@ -603,6 +603,7 @@ button:hover,
 .VocabularyCard,
 .idiomCard,
 .IdiomCard,
+.ClusterIdiomCard,
 .conjugationCard,
 .ConjugationCard,
 .verbCard,
@@ -629,7 +630,8 @@ button:hover,
 }
 
 .idiomCard,
-.IdiomCard {
+.IdiomCard,
+.ClusterIdiomCard {
   padding: 5px 20px;
   color: var(--dark);
   background-color: var(--accent);

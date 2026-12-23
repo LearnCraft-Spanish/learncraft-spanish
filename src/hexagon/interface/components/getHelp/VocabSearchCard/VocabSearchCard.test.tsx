@@ -39,7 +39,7 @@ const SUGGESTIONS: SkillTag[] = [
     key: 'Idiom-50',
     name: 'de vez en cuando',
     vocabularyId: 50,
-    subcategoryName: 'Cluster, Idiom',
+    subcategoryName: 'Adverbs',
     frequency: 5,
   },
 ];

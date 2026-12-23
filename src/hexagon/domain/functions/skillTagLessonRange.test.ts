@@ -4,7 +4,11 @@ import {
   isSkillTagReachable,
   toReachableSkillSets,
 } from '@domain/functions/skillTagLessonRange';
-import { PartOfSpeech, SkillType } from '@learncraft-spanish/shared';
+import {
+  CLUSTER_IDIOM_SKILL_TAG_KEY,
+  PartOfSpeech,
+  SkillType,
+} from '@learncraft-spanish/shared';
 import { describe, expect, it } from 'vitest';
 
 const vocabularyTag: SkillTag = {
@@ -28,9 +32,9 @@ const idiomTag: SkillTag = {
 
 const subcategoryTag: SkillTag = {
   type: SkillType.Subcategory,
-  key: 'Subcategory-49',
+  key: 'Subcategory-10',
   name: 'Idioms',
-  subcategoryId: 49,
+  subcategoryId: 10,
   partOfSpeech: PartOfSpeech.Noun,
   subcategory: 'Idioms',
 };
@@ -49,11 +53,18 @@ const conjugationTag: SkillTag = {
   name: 'Subjunctive present',
 };
 
+const clusterIdiomTag: SkillTag = {
+  type: SkillType.ClusterIdiom,
+  key: CLUSTER_IDIOM_SKILL_TAG_KEY,
+  name: 'Cluster/Idiom',
+};
+
 const nothingReachable: ReachableSkills = {
   vocabularyIds: [],
   subcategoryIds: [],
   verbIds: [],
   conjugationTags: [],
+  clusterIdiom: false,
 };
 
 function reachable(overrides: Partial<ReachableSkills>) {
@@ -87,7 +98,7 @@ describe('isSkillTagReachable', () => {
 
   it('keeps a subcategory tag when the range teaches something beneath it', () => {
     expect(
-      isSkillTagReachable(subcategoryTag, reachable({ subcategoryIds: [49] })),
+      isSkillTagReachable(subcategoryTag, reachable({ subcategoryIds: [10] })),
     ).toBe(true);
   });
 
@@ -127,12 +138,25 @@ describe('isSkillTagReachable', () => {
     ).toBe(false);
   });
 
+  it('keeps the cluster/idiom tag when the range teaches any cluster or idiom', () => {
+    expect(
+      isSkillTagReachable(clusterIdiomTag, reachable({ clusterIdiom: true })),
+    ).toBe(true);
+  });
+
+  it('rejects the cluster/idiom tag when the range teaches none', () => {
+    expect(
+      isSkillTagReachable(clusterIdiomTag, reachable({ vocabularyIds: [57] })),
+    ).toBe(false);
+  });
+
   it.each([
     ['vocabulary', vocabularyTag],
     ['idiom', idiomTag],
     ['subcategory', subcategoryTag],
     ['verb', verbTag],
     ['conjugation', conjugationTag],
+    ['cluster/idiom', clusterIdiomTag],
   ])('rejects a %s tag when nothing is reachable', (_label, tag) => {
     expect(
       isSkillTagReachable(tag, toReachableSkillSets(nothingReachable)),
@@ -147,6 +171,7 @@ describe('filterSkillTagsByReachability', () => {
     subcategoryTag,
     verbTag,
     conjugationTag,
+    clusterIdiomTag,
   ];
 
   it('keeps only the tags the range can reach, across every tag type', () => {
@@ -170,14 +195,15 @@ describe('filterSkillTagsByReachability', () => {
     expect(result).toEqual([]);
   });
 
-  it('keeps every tag when the range reaches all four dimensions', () => {
+  it('keeps every tag when the range reaches every dimension', () => {
     const result = filterSkillTagsByReachability(
       allTags,
       reachable({
         vocabularyIds: [1, 57],
-        subcategoryIds: [49],
+        subcategoryIds: [10],
         verbIds: [1],
         conjugationTags: ['Subjunctive present'],
+        clusterIdiom: true,
       }),
     );
 
@@ -192,12 +218,13 @@ describe('filterSkillTagsByReachability', () => {
 });
 
 describe('toReachableSkillSets', () => {
-  it('turns each dimension into a lookup set', () => {
+  it('turns each list into a lookup set and carries the cluster/idiom flag', () => {
     const sets = toReachableSkillSets({
       vocabularyIds: [1, 2],
       subcategoryIds: [10],
       verbIds: [200],
       conjugationTags: ['Infinitive'],
+      clusterIdiom: true,
     });
 
     expect(sets.vocabularyIds.has(2)).toBe(true);
@@ -205,5 +232,6 @@ describe('toReachableSkillSets', () => {
     expect(sets.verbIds.has(200)).toBe(true);
     expect(sets.conjugationTags.has('Infinitive')).toBe(true);
     expect(sets.vocabularyIds.has(3)).toBe(false);
+    expect(sets.clusterIdiom).toBe(true);
   });
 });
