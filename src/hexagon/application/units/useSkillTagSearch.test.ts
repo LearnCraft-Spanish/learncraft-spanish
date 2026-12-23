@@ -42,6 +42,8 @@ const nothingReachable: ReachableSkills = {
   verbIds: [],
   conjugationTags: [],
   clusterIdiom: false,
+  partsOfSpeech: [],
+  tagIds: [],
 };
 
 function renderSearch(reachableSkills?: Partial<ReachableSkills>) {

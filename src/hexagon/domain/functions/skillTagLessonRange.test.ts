@@ -6,7 +6,6 @@ import {
 } from '@domain/functions/skillTagLessonRange';
 import {
   CLUSTER_IDIOM_SKILL_TAG_KEY,
-  PartOfSpeech,
   SkillType,
 } from '@learncraft-spanish/shared';
 import { describe, expect, it } from 'vitest';
@@ -30,13 +29,11 @@ const idiomTag: SkillTag = {
   frequency: null,
 };
 
-const subcategoryTag: SkillTag = {
-  type: SkillType.Subcategory,
-  key: 'Subcategory-10',
-  name: 'Idioms',
-  subcategoryId: 10,
-  partOfSpeech: PartOfSpeech.Noun,
-  subcategory: 'Idioms',
+const partOfSpeechTag: SkillTag = {
+  type: SkillType.PartOfSpeech,
+  key: 'PartOfSpeech-Adverb',
+  name: 'Adverb',
+  partOfSpeech: 'Adverb',
 };
 
 const verbTag: SkillTag = {
@@ -47,10 +44,13 @@ const verbTag: SkillTag = {
   verbTags: ['irregular'],
 };
 
-const conjugationTag: SkillTag = {
-  type: SkillType.Conjugation,
-  key: 'Conjugation-Subjunctive present',
+const grammarTag: SkillTag = {
+  type: SkillType.Tag,
+  key: 'Tag-Subjunctive present',
   name: 'Subjunctive present',
+  tagId: 269,
+  tagGroup: 'mood_tense',
+  description: 'The present subjunctive: hable, tengas, vivamos.',
 };
 
 const clusterIdiomTag: SkillTag = {
@@ -65,6 +65,8 @@ const nothingReachable: ReachableSkills = {
   verbIds: [],
   conjugationTags: [],
   clusterIdiom: false,
+  partsOfSpeech: [],
+  tagIds: [],
 };
 
 function reachable(overrides: Partial<ReachableSkills>) {
@@ -96,15 +98,21 @@ describe('isSkillTagReachable', () => {
     ).toBe(false);
   });
 
-  it('keeps a subcategory tag when the range teaches something beneath it', () => {
+  it('keeps a part of speech the range teaches', () => {
     expect(
-      isSkillTagReachable(subcategoryTag, reachable({ subcategoryIds: [10] })),
+      isSkillTagReachable(
+        partOfSpeechTag,
+        reachable({ partsOfSpeech: ['Adverb'] }),
+      ),
     ).toBe(true);
   });
 
-  it('rejects a subcategory tag the range teaches nothing beneath', () => {
+  it('rejects a part of speech the range does not teach', () => {
     expect(
-      isSkillTagReachable(subcategoryTag, reachable({ subcategoryIds: [50] })),
+      isSkillTagReachable(
+        partOfSpeechTag,
+        reachable({ partsOfSpeech: ['Noun'] }),
+      ),
     ).toBe(false);
   });
 
@@ -120,22 +128,16 @@ describe('isSkillTagReachable', () => {
     );
   });
 
-  it('matches a conjugation tag by name', () => {
-    expect(
-      isSkillTagReachable(
-        conjugationTag,
-        reachable({ conjugationTags: ['Subjunctive present'] }),
-      ),
-    ).toBe(true);
+  it('keeps a Tag that something in the range has', () => {
+    expect(isSkillTagReachable(grammarTag, reachable({ tagIds: [269] }))).toBe(
+      true,
+    );
   });
 
-  it('rejects a conjugation tag the range never conjugates', () => {
-    expect(
-      isSkillTagReachable(
-        conjugationTag,
-        reachable({ conjugationTags: ['Preterite'] }),
-      ),
-    ).toBe(false);
+  it('rejects a Tag that nothing in the range has', () => {
+    expect(isSkillTagReachable(grammarTag, reachable({ tagIds: [270] }))).toBe(
+      false,
+    );
   });
 
   it('keeps the cluster/idiom tag when the range teaches any cluster or idiom', () => {
@@ -153,9 +155,9 @@ describe('isSkillTagReachable', () => {
   it.each([
     ['vocabulary', vocabularyTag],
     ['idiom', idiomTag],
-    ['subcategory', subcategoryTag],
+    ['part of speech', partOfSpeechTag],
     ['verb', verbTag],
-    ['conjugation', conjugationTag],
+    ['Tag', grammarTag],
     ['cluster/idiom', clusterIdiomTag],
   ])('rejects a %s tag when nothing is reachable', (_label, tag) => {
     expect(
@@ -168,9 +170,9 @@ describe('filterSkillTagsByReachability', () => {
   const allTags: SkillTag[] = [
     vocabularyTag,
     idiomTag,
-    subcategoryTag,
+    partOfSpeechTag,
     verbTag,
-    conjugationTag,
+    grammarTag,
     clusterIdiomTag,
   ];
 
@@ -200,9 +202,9 @@ describe('filterSkillTagsByReachability', () => {
       allTags,
       reachable({
         vocabularyIds: [1, 57],
-        subcategoryIds: [10],
+        partsOfSpeech: ['Adverb'],
         verbIds: [1],
-        conjugationTags: ['Subjunctive present'],
+        tagIds: [269],
         clusterIdiom: true,
       }),
     );
@@ -225,12 +227,14 @@ describe('toReachableSkillSets', () => {
       verbIds: [200],
       conjugationTags: ['Infinitive'],
       clusterIdiom: true,
+      partsOfSpeech: ['Adverb'],
+      tagIds: [269],
     });
 
     expect(sets.vocabularyIds.has(2)).toBe(true);
-    expect(sets.subcategoryIds.has(10)).toBe(true);
+    expect(sets.partsOfSpeech.has('Adverb')).toBe(true);
     expect(sets.verbIds.has(200)).toBe(true);
-    expect(sets.conjugationTags.has('Infinitive')).toBe(true);
+    expect(sets.tagIds.has(269)).toBe(true);
     expect(sets.vocabularyIds.has(3)).toBe(false);
     expect(sets.clusterIdiom).toBe(true);
   });

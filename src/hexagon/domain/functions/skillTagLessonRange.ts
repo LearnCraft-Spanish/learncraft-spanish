@@ -1,4 +1,8 @@
-import type { ReachableSkills, SkillTag } from '@learncraft-spanish/shared';
+import type {
+  ReachableSkills,
+  SkillTag,
+  VocabularyPartOfSpeech,
+} from '@learncraft-spanish/shared';
 import { SkillType } from '@learncraft-spanish/shared';
 
 /**
@@ -7,9 +11,9 @@ import { SkillType } from '@learncraft-spanish/shared';
  */
 export interface ReachableSkillSets {
   vocabularyIds: ReadonlySet<number>;
-  subcategoryIds: ReadonlySet<number>;
   verbIds: ReadonlySet<number>;
-  conjugationTags: ReadonlySet<string>;
+  partsOfSpeech: ReadonlySet<VocabularyPartOfSpeech>;
+  tagIds: ReadonlySet<number>;
   /** Whether the range teaches any cluster or idiom */
   clusterIdiom: boolean;
 }
@@ -19,9 +23,9 @@ export function toReachableSkillSets(
 ): ReachableSkillSets {
   return {
     vocabularyIds: new Set(reachableSkills.vocabularyIds),
-    subcategoryIds: new Set(reachableSkills.subcategoryIds),
     verbIds: new Set(reachableSkills.verbIds),
-    conjugationTags: new Set(reachableSkills.conjugationTags),
+    partsOfSpeech: new Set(reachableSkills.partsOfSpeech),
+    tagIds: new Set(reachableSkills.tagIds),
     clusterIdiom: reachableSkills.clusterIdiom,
   };
 }
@@ -43,12 +47,12 @@ export function isSkillTagReachable(
     case SkillType.Vocabulary:
     case SkillType.Idiom:
       return reachableSkills.vocabularyIds.has(tag.vocabularyId);
-    case SkillType.Subcategory:
-      return reachableSkills.subcategoryIds.has(tag.subcategoryId);
     case SkillType.Verb:
       return reachableSkills.verbIds.has(tag.verbId);
-    case SkillType.Conjugation:
-      return reachableSkills.conjugationTags.has(tag.name);
+    case SkillType.PartOfSpeech:
+      return reachableSkills.partsOfSpeech.has(tag.partOfSpeech);
+    case SkillType.Tag:
+      return reachableSkills.tagIds.has(tag.tagId);
     case SkillType.ClusterIdiom:
       return reachableSkills.clusterIdiom;
     default:

@@ -1,11 +1,11 @@
 .suggestions {
   /*
    * Per-type accents echo the v1 TagFilter palette (App.css *Card rules:
-   * Vocabulary→brand, Idiom→accent, Subcategory→theme, Verb→dark+accent).
-   * Hues come from existing tokens; tints for subcategory/verb are local
+   * Vocabulary→brand, Idiom→accent, groups→theme, Verb→dark+accent).
+   * Hues come from existing tokens; tints for group/verb are local
    * because tokens.css has no muted/ink surface tints.
    */
-  --suggestion-subcategory-tint: rgba(111, 98, 89, 0.1);
+  --suggestion-group-tint: rgba(111, 98, 89, 0.1);
   --suggestion-verb-tint: rgba(60, 60, 60, 0.06);
   margin: 0;
   padding: 0;
@@ -97,16 +97,16 @@
   color: var(--lcs-color-on-label);
 }
 
-.suggestionSubcategory {
+.suggestionGroup {
   border-left-color: var(--lcs-color-muted);
-  background-color: var(--suggestion-subcategory-tint);
+  background-color: var(--suggestion-group-tint);
 }
 
-.suggestionSubcategory:hover {
+.suggestionGroup:hover {
   background-color: color-mix(in srgb, var(--lcs-color-muted) 16%, transparent);
 }
 
-.suggestionSubcategory .suggestionMeta {
+.suggestionGroup .suggestionMeta {
   color: var(--lcs-color-muted);
 }
 

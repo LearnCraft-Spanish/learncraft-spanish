@@ -10,6 +10,8 @@ const defaultMockAdapter: SkillTagsPort = {
     verbIds: [],
     conjugationTags: [],
     clusterIdiom: false,
+    partsOfSpeech: [],
+    tagIds: [],
   }),
 };
 

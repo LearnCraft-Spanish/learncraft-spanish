@@ -3,8 +3,8 @@ import { SkillType } from '@learncraft-spanish/shared';
 
 /**
  * Vocabulary and Idiom tags name a single term and carry a vocabularyId.
- * Structural tags (Subcategory, Verb, Conjugation) do not — they span many
- * terms and cannot open a vocabulary detail panel.
+ * Structural tags (such as a part of speech, a Tag or a verb) do not — they
+ * span many terms and cannot open a vocabulary detail panel.
  */
 export function vocabularyIdFromSkillTag(tag: SkillTag): number | null {
   switch (tag.type) {

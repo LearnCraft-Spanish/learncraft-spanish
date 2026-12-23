@@ -5,7 +5,7 @@ import cardStyles from '@interface/components/general/Card/Card.module.scss';
 import popoverStyles from '@interface/components/general/Popover/Popover.module.scss';
 import { FilterSection } from '@interface/components/studentFlashcards/FilterSection/FilterSection';
 import suggestionStyles from '@interface/components/tagFilter/TagSuggestionList/TagSuggestionList.module.scss';
-import { PartOfSpeech, SkillType } from '@learncraft-spanish/shared';
+import { SkillType } from '@learncraft-spanish/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -76,13 +76,11 @@ const idiomTag: SkillTag = {
   frequency: null,
 };
 
-const subcategoryTag: SkillTag = {
-  type: SkillType.Subcategory,
-  key: 'Subcategory-10',
-  name: 'Idioms',
-  subcategoryId: 10,
-  partOfSpeech: PartOfSpeech.Noun,
-  subcategory: 'Idioms cluster',
+const partOfSpeechTag: SkillTag = {
+  type: SkillType.PartOfSpeech,
+  key: 'PartOfSpeech-Adverb',
+  name: 'Adverb',
+  partOfSpeech: 'Adverb',
 };
 
 const verbTag: SkillTag = {
@@ -94,9 +92,12 @@ const verbTag: SkillTag = {
 };
 
 const conjugationTag: SkillTag = {
-  type: SkillType.Conjugation,
-  key: 'Conjugation-Subjunctive present',
+  type: SkillType.Tag,
+  key: 'Tag-Subjunctive present',
   name: 'Subjunctive present',
+  tagId: 269,
+  tagGroup: 'mood_tense',
+  description: 'The present subjunctive: hable, tengas, vivamos.',
 };
 
 function createFilter(
@@ -694,7 +695,7 @@ describe('filter section', () => {
             vocabularyTag,
             frequencyTag,
             idiomTag,
-            subcategoryTag,
+            partOfSpeechTag,
             multiVerbTag,
             emptyDescriptorTag,
           ],
@@ -739,14 +740,12 @@ describe('filter section', () => {
       idiomOption.querySelector(`.${suggestionStyles.suggestionDescriptor}`),
     ).toHaveTextContent('therefore');
 
-    const subcategoryOption = screen.getByRole('option', {
-      name: 'Idioms cluster subcategory',
+    const partOfSpeechOption = screen.getByRole('option', {
+      name: 'Adverb part of speech',
     });
-    expect(subcategoryOption).toHaveClass(
-      suggestionStyles.suggestionSubcategory,
-    );
+    expect(partOfSpeechOption).toHaveClass(suggestionStyles.suggestionGroup);
     expect(
-      subcategoryOption.querySelector(
+      partOfSpeechOption.querySelector(
         `.${suggestionStyles.suggestionDescriptor}`,
       ),
     ).toBeNull();
@@ -818,8 +817,8 @@ describe('filter section', () => {
 
   it('paints the tag sheet outside the unclipped card without stretching it', () => {
     const extras: SkillTag[] = Array.from({ length: 6 }, (_, index) => ({
-      type: SkillType.Conjugation,
-      key: `Conjugation-open-${index}`,
+      ...conjugationTag,
+      key: `Tag-open-${index}`,
       name: `Form ${index}`,
     }));
 
@@ -875,7 +874,7 @@ describe('filter section', () => {
           tagSearchTerm: 'a',
           tagSuggestions: [
             vocabularyTag,
-            subcategoryTag,
+            partOfSpeechTag,
             verbTag,
             conjugationTag,
             idiomTag,
@@ -893,8 +892,8 @@ describe('filter section', () => {
       name: 'por vocabulary',
     });
     const idiomOption = screen.getByRole('option', { name: 'por eso idiom' });
-    const subcategoryOption = screen.getByRole('option', {
-      name: 'Idioms cluster subcategory',
+    const partOfSpeechOption = screen.getByRole('option', {
+      name: 'Adverb part of speech',
     });
     const verbOption = screen.getByRole('option', { name: 'ser verb' });
     const conjugationOption = screen.getByRole('option', {
@@ -903,9 +902,7 @@ describe('filter section', () => {
 
     expect(vocabularyOption).toHaveClass(suggestionStyles.suggestionVocabulary);
     expect(idiomOption).toHaveClass(suggestionStyles.suggestionIdiom);
-    expect(subcategoryOption).toHaveClass(
-      suggestionStyles.suggestionSubcategory,
-    );
+    expect(partOfSpeechOption).toHaveClass(suggestionStyles.suggestionGroup);
     expect(verbOption).toHaveClass(suggestionStyles.suggestionVerb);
     expect(conjugationOption).toHaveClass(
       suggestionStyles.suggestionConjugation,
@@ -919,8 +916,8 @@ describe('filter section', () => {
       idiomOption.querySelector(`.${suggestionStyles.suggestionMeta}`),
     ).toHaveTextContent('idiom');
     expect(
-      subcategoryOption.querySelector(`.${suggestionStyles.suggestionMeta}`),
-    ).toHaveTextContent('subcategory');
+      partOfSpeechOption.querySelector(`.${suggestionStyles.suggestionMeta}`),
+    ).toHaveTextContent('part of speech');
     expect(
       verbOption.querySelector(`.${suggestionStyles.suggestionMeta}`),
     ).toHaveTextContent('verb');
@@ -929,7 +926,7 @@ describe('filter section', () => {
     ).toHaveTextContent('conjugation');
     expect(screen.getAllByText('vocabulary')).toHaveLength(1);
     expect(screen.getAllByText('idiom')).toHaveLength(1);
-    expect(screen.getAllByText('subcategory')).toHaveLength(1);
+    expect(screen.getAllByText('part of speech')).toHaveLength(1);
     expect(screen.getAllByText('verb')).toHaveLength(1);
     expect(screen.getAllByText('conjugation')).toHaveLength(1);
     expect(screen.queryByText('grammar')).not.toBeInTheDocument();
@@ -938,8 +935,8 @@ describe('filter section', () => {
 
   it('caps suggestions at six and hides tags that are already applied', () => {
     const extras: SkillTag[] = Array.from({ length: 8 }, (_, index) => ({
-      type: SkillType.Conjugation,
-      key: `Conjugation-${index}`,
+      ...conjugationTag,
+      key: `Tag-${index}`,
       name: `Form ${index}`,
     }));
     renderSection(
@@ -1105,7 +1102,7 @@ describe('filter section', () => {
           vocabularyTag,
           multiVerbTag,
           idiomTag,
-          subcategoryTag,
+          partOfSpeechTag,
           conjugationTag,
           emptyDescriptorTag,
           emptyIdiomTag,
@@ -1135,11 +1132,11 @@ describe('filter section', () => {
       idiomChip?.querySelector(`.${styles.appliedTagHint}`),
     ).toHaveTextContent('therefore');
 
-    const subcategoryChip = screen
-      .getByRole('button', { name: 'Remove Idioms cluster' })
+    const partOfSpeechChip = screen
+      .getByRole('button', { name: 'Remove Adverb' })
       .closest(`.${styles.appliedTag}`);
     expect(
-      subcategoryChip?.querySelector(`.${styles.appliedTagHint}`),
+      partOfSpeechChip?.querySelector(`.${styles.appliedTagHint}`),
     ).toBeNull();
 
     const conjugationChip = screen
@@ -1147,7 +1144,7 @@ describe('filter section', () => {
       .closest(`.${styles.appliedTag}`);
     expect(
       conjugationChip?.querySelector(`.${styles.appliedTagHint}`),
-    ).toBeNull();
+    ).toHaveTextContent('The present subjunctive: hable, tengas, vivamos.');
 
     const blankVocabChip = screen
       .getByRole('button', { name: 'Remove sin' })
@@ -1167,7 +1164,7 @@ describe('filter section', () => {
   it('clears a single applied tag and the full set', async () => {
     const user = userEvent.setup();
     const exampleFilter = createFilter({
-      selectedSkillTags: [vocabularyTag, subcategoryTag],
+      selectedSkillTags: [vocabularyTag, partOfSpeechTag],
     });
     renderSection(exampleFilter);
 
@@ -1187,7 +1184,7 @@ describe('filter section', () => {
     expect(exampleFilter.bulkUpdateSkillTagKeys).toHaveBeenCalledWith([]);
     expect(
       exampleFilter.skillTagSearch.addTagBackToSuggestions,
-    ).toHaveBeenCalledWith(subcategoryTag.key);
+    ).toHaveBeenCalledWith(partOfSpeechTag.key);
   });
 
   it('switches between search tags and presets tabs', async () => {

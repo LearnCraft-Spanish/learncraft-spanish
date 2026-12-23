@@ -66,6 +66,8 @@ const reachableVocabulary = (vocabularyIds: number[]): ReachableSkills => ({
   verbIds: [],
   conjugationTags: [],
   clusterIdiom: false,
+  partsOfSpeech: [],
+  tagIds: [],
 });
 
 const setReachableSkills = (reachableSkills?: ReachableSkills): void => {
@@ -209,6 +211,19 @@ describe('useCombinedFilters', () => {
         mockUseExampleFilterCoordinator.bulkUpdateSkillTagKeys,
       ).toHaveBeenCalledWith(['ClusterIdiom']);
       expect(result.current.filterPreset).toBe(PreSetQuizPreset.Idioms);
+    });
+
+    it('selects the two subjunctive Tags for the Subjunctives preset, and shows it as chosen', () => {
+      const keys = ['Tag-Subjunctive past', 'Tag-Subjunctive present'];
+      coord({ selectedSkillTags: keys.map(tagWithKey) });
+
+      const { result } = renderHook(() => useCombinedFilters({}));
+      result.current.setFilterPreset(PreSetQuizPreset.Subjunctives);
+
+      expect(
+        mockUseExampleFilterCoordinator.bulkUpdateSkillTagKeys,
+      ).toHaveBeenCalledWith(keys);
+      expect(result.current.filterPreset).toBe(PreSetQuizPreset.Subjunctives);
     });
 
     it.each([

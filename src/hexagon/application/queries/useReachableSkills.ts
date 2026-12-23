@@ -11,7 +11,7 @@ export interface UseReachableSkillsReturnType {
 }
 
 /**
- * The skills a student can encounter in the selected lesson range, in the four
+ * The skills a student can encounter in the selected lesson range, in the
  * dimensions skill tags are identified by. Callers intersect these with the
  * full tag catalog rather than refetching tag records per range.
  */

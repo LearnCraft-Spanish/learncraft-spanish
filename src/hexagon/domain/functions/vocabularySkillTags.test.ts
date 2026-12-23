@@ -1,8 +1,8 @@
 import type {
-  ConjugationSkillTag,
   IdiomSkillTag,
+  PartOfSpeechSkillTag,
   SkillTag,
-  SubcategorySkillTag,
+  TagSkillTag,
   VerbSkillTag,
   VocabularySkillTag,
 } from '@learncraft-spanish/shared';
@@ -10,7 +10,7 @@ import {
   filterToVocabularyTags,
   vocabularyIdFromSkillTag,
 } from '@domain/functions/vocabularySkillTags';
-import { PartOfSpeech, SkillType } from '@learncraft-spanish/shared';
+import { SkillType } from '@learncraft-spanish/shared';
 import { describe, expect, it } from 'vitest';
 
 function vocabularyTag(id: number): VocabularySkillTag {
@@ -36,14 +36,12 @@ function idiomTag(id: number): IdiomSkillTag {
   };
 }
 
-function subcategoryTag(id: number): SubcategorySkillTag {
+function partOfSpeechTag(): PartOfSpeechSkillTag {
   return {
-    type: SkillType.Subcategory,
-    key: `Subcategory-${id}`,
-    name: `subcat-${id}`,
-    subcategoryId: id,
-    partOfSpeech: PartOfSpeech.Noun,
-    subcategory: `subcat-${id}`,
+    type: SkillType.PartOfSpeech,
+    key: 'PartOfSpeech-Adverb',
+    name: 'Adverb',
+    partOfSpeech: 'Adverb',
   };
 }
 
@@ -57,11 +55,14 @@ function verbTag(id: number): VerbSkillTag {
   };
 }
 
-function conjugationTag(name: string): ConjugationSkillTag {
+function grammarTag(name: string): TagSkillTag {
   return {
-    type: SkillType.Conjugation,
-    key: `Conjugation-${name}`,
+    type: SkillType.Tag,
+    key: `Tag-${name}`,
     name,
+    tagId: 269,
+    tagGroup: 'mood_tense',
+    description: `explains ${name}`,
   };
 }
 
@@ -75,9 +76,9 @@ describe('vocabularyIdFromSkillTag', () => {
   });
 
   it('returns null for structural tags', () => {
-    expect(vocabularyIdFromSkillTag(subcategoryTag(1))).toBeNull();
+    expect(vocabularyIdFromSkillTag(partOfSpeechTag())).toBeNull();
     expect(vocabularyIdFromSkillTag(verbTag(2))).toBeNull();
-    expect(vocabularyIdFromSkillTag(conjugationTag('present'))).toBeNull();
+    expect(vocabularyIdFromSkillTag(grammarTag('present'))).toBeNull();
   });
 });
 
@@ -85,10 +86,10 @@ describe('filterToVocabularyTags', () => {
   it('keeps Vocabulary and Idiom tags and drops structural ones', () => {
     const tags: SkillTag[] = [
       vocabularyTag(1),
-      subcategoryTag(2),
+      partOfSpeechTag(),
       idiomTag(3),
       verbTag(4),
-      conjugationTag('past'),
+      grammarTag('past'),
     ];
 
     expect(filterToVocabularyTags(tags)).toEqual([
@@ -98,6 +99,6 @@ describe('filterToVocabularyTags', () => {
   });
 
   it('returns an empty array when nothing qualifies', () => {
-    expect(filterToVocabularyTags([subcategoryTag(1), verbTag(2)])).toEqual([]);
+    expect(filterToVocabularyTags([partOfSpeechTag(), verbTag(2)])).toEqual([]);
   });
 });

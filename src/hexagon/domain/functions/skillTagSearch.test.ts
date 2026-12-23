@@ -1,16 +1,16 @@
 import type {
   ClusterIdiomSkillTag,
-  ConjugationSkillTag,
   IdiomSkillTag,
+  PartOfSpeechSkillTag,
   SkillTag,
-  SubcategorySkillTag,
+  TagSkillTag,
   VerbSkillTag,
+  VocabularyPartOfSpeech,
   VocabularySkillTag,
 } from '@learncraft-spanish/shared';
 import { searchSkillTags } from '@domain/functions/skillTagSearch';
 import {
   CLUSTER_IDIOM_SKILL_TAG_KEY,
-  PartOfSpeech,
   SkillType,
 } from '@learncraft-spanish/shared';
 import { describe, expect, it } from 'vitest';
@@ -59,22 +59,33 @@ function idiomTag({
   };
 }
 
-function subcategoryTag({
+function partOfSpeechTag(
+  partOfSpeech: VocabularyPartOfSpeech,
+): PartOfSpeechSkillTag {
+  return {
+    type: SkillType.PartOfSpeech,
+    key: `PartOfSpeech-${partOfSpeech}`,
+    name: partOfSpeech,
+    partOfSpeech,
+  };
+}
+
+function grammarTag({
   id,
   name,
-  partOfSpeech = PartOfSpeech.Noun,
+  description = `explanation-${id}`,
 }: {
   id: number;
   name: string;
-  partOfSpeech?: PartOfSpeech;
-}): SubcategorySkillTag {
+  description?: string;
+}): TagSkillTag {
   return {
-    type: SkillType.Subcategory,
-    key: `Subcategory-${id}`,
+    type: SkillType.Tag,
+    key: `Tag-${name}`,
     name,
-    subcategoryId: id,
-    partOfSpeech,
-    subcategory: name,
+    tagId: id,
+    tagGroup: 'type',
+    description,
   };
 }
 
@@ -93,14 +104,6 @@ function verbTag({
     name,
     verbId: id,
     verbTags,
-  };
-}
-
-function conjugationTag(name: string): ConjugationSkillTag {
-  return {
-    type: SkillType.Conjugation,
-    key: `Conjugation-${name}`,
-    name,
   };
 }
 
@@ -129,11 +132,11 @@ describe('searchSkillTags', () => {
     it('ranks a partial name match above an exact description match', () => {
       const tags = [
         verbTag({ id: 7, name: 'lavarse', verbTags: ['reflexive'] }),
-        subcategoryTag({ id: 10, name: 'Pronoun, Reflexive' }),
+        grammarTag({ id: 32, name: 'Reflexive pronoun' }),
       ];
 
       expect(keysOf(searchSkillTags(tags, 'reflexive'))).toEqual([
-        'Subcategory-10',
+        'Tag-Reflexive pronoun',
         'Verb-7',
       ]);
     });
@@ -150,8 +153,9 @@ describe('searchSkillTags', () => {
       ]);
     });
 
-    it('orders all four tiers together', () => {
+    it('orders every tier together', () => {
       const tags = [
+        grammarTag({ id: 5, name: 'Pronominal', description: 'irse por ahí' }),
         verbTag({ id: 4, name: 'poder', verbTags: ['porous stem'] }),
         verbTag({ id: 3, name: 'lavarse', verbTags: ['por'] }),
         vocabularyTag({ id: 2, name: 'porque' }),
@@ -163,6 +167,7 @@ describe('searchSkillTags', () => {
         'Vocabulary-2',
         'Verb-3',
         'Verb-4',
+        'Tag-Pronominal',
       ]);
     });
 
@@ -180,16 +185,40 @@ describe('searchSkillTags', () => {
       ]);
     });
 
-    it('matches a subcategory on its part of speech', () => {
-      const tags = [subcategoryTag({ id: 10, name: 'Time, general' })];
+    it('leads with the part of speech, then the Tags named after it', () => {
+      const tags = [
+        partOfSpeechTag('Adverb'),
+        grammarTag({ id: 95, name: 'Time adverb, general' }),
+        grammarTag({ id: 97, name: 'Place adverb, general' }),
+      ];
 
-      expect(keysOf(searchSkillTags(tags, 'noun'))).toEqual(['Subcategory-10']);
+      expect(keysOf(searchSkillTags(tags, 'adverb'))).toEqual([
+        'PartOfSpeech-Adverb',
+        'Tag-Time adverb, general',
+        'Tag-Place adverb, general',
+      ]);
+    });
+
+    it('ranks a word above a Tag that only mentions the term in its explanation', () => {
+      const tags = [
+        grammarTag({
+          id: 275,
+          name: '1st person singular (yo)',
+          description: 'The form for yo, the speaker: hablo, tengo.',
+        }),
+        vocabularyTag({ id: 1, name: 'hablar', descriptor: 'to speak' }),
+      ];
+
+      expect(keysOf(searchSkillTags(tags, 'speak'))).toEqual([
+        'Vocabulary-1',
+        'Tag-1st person singular (yo)',
+      ]);
     });
 
     it('drops tags that match neither name nor description', () => {
       const tags = [
         vocabularyTag({ id: 1, name: 'casa', descriptor: 'house' }),
-        conjugationTag('Subjunctive present'),
+        grammarTag({ id: 269, name: 'Subjunctive present' }),
       ];
 
       expect(searchSkillTags(tags, 'zzz')).toEqual([]);
@@ -277,12 +306,12 @@ describe('searchSkillTags', () => {
       // separates them — a frequency of 1 does not promote the vocabulary tag.
       const tags = [
         vocabularyTag({ id: 1, name: 'porquería', frequency: 1 }),
-        subcategoryTag({ id: 10, name: 'Porque group' }),
+        grammarTag({ id: 10, name: 'Porque group' }),
         verbTag({ id: 7, name: 'porquear' }),
       ];
 
       expect(keysOf(searchSkillTags(tags, 'porque'))).toEqual([
-        'Subcategory-10',
+        'Tag-Porque group',
         'Verb-7',
         'Vocabulary-1',
       ]);
@@ -290,13 +319,13 @@ describe('searchSkillTags', () => {
 
     it('does not let the structural rule outrank match quality', () => {
       const tags = [
-        subcategoryTag({ id: 10, name: 'Porque group' }),
+        grammarTag({ id: 10, name: 'Porque group' }),
         vocabularyTag({ id: 1, name: 'porque' }),
       ];
 
       expect(keysOf(searchSkillTags(tags, 'porque'))).toEqual([
         'Vocabulary-1',
-        'Subcategory-10',
+        'Tag-Porque group',
       ]);
     });
 

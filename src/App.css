@@ -599,6 +599,8 @@ button:hover,
 }
 .subcategoryCard,
 .SubcategoryCard,
+.PartOfSpeechCard,
+.TagCard,
 .vocabularyCard,
 .VocabularyCard,
 .idiomCard,
@@ -616,7 +618,9 @@ button:hover,
 }
 
 .subcategoryCard,
-.SubcategoryCard {
+.SubcategoryCard,
+.PartOfSpeechCard,
+.TagCard {
   padding: 5px 20px;
   color: var(--light);
   background-color: var(--theme);
