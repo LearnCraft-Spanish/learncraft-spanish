@@ -123,14 +123,14 @@ A grammar fact about a Vocabulary item, such as "Plural adds -es" or "Indicative
 _Schema_: `vocabulary_tags`
 
 **Subcategory**:
-A themed group of Vocabulary within one part of speech, such as "Time, general". Being retired: only filters still use it.
+A themed group of Vocabulary within one part of speech, such as "Time, general". Being retired: nothing in the app shows it or filters by it.
 
 **Cluster/Idiom**:
 A phrase taught as one Vocabulary item, such as _por fin_. People mark the item by hand; the mark says nothing about its part of speech or Subcategory.
 _Schema_: `vocabulary` (`clusterIdiom`)
 
 **Skill Tag**:
-A label used to filter Examples, pointing at one Vocabulary item, Idiom, Subcategory, Verb, or Conjugation, or at every Cluster/Idiom at once.
+A label used to filter Examples, pointing at one Vocabulary item, Idiom or Verb, at one Part of speech or Tag, or at every Cluster/Idiom at once. Tags about irregularity or plural spelling can't be one.
 _Schema_: `vocabulary`
 
 ## Flashcards & SRS

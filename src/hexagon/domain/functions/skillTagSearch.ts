@@ -5,14 +5,16 @@ const DEFAULT_LIMIT = 20;
 
 /**
  * Match quality, best first. A name match always outranks a description match,
- * so searching "reflexive" surfaces the "Pronoun, Reflexive" subcategory ahead
- * of every verb merely tagged reflexive.
+ * so searching "pronominal" surfaces the "Pronominal" Tag ahead of every verb
+ * of that type. A Tag's explanation comes last: it is a full sentence, so it
+ * matches everyday words such as "speak" that a learner is looking up.
  */
 const MatchTier = {
   ExactName: 0,
   PartialName: 1,
   ExactDescription: 2,
   PartialDescription: 3,
+  Explanation: 4,
 } as const;
 
 type MatchTierValue = (typeof MatchTier)[keyof typeof MatchTier];
@@ -26,8 +28,8 @@ interface RankedTag {
 
 /**
  * The secondary text a tag can be matched on, lowercased. Each variant of the
- * union keeps its descriptive detail under a different key. Conjugation tags
- * and the ClusterIdiom tag are searched by name only.
+ * union keeps its descriptive detail under a different key. A Tag's is matched
+ * separately, as an explanation; the rest are searched by name only.
  */
 function searchableDescriptions(tag: SkillTag): string[] {
   switch (tag.type) {
@@ -35,8 +37,6 @@ function searchableDescriptions(tag: SkillTag): string[] {
       return [tag.descriptor.toLowerCase()];
     case SkillType.Idiom:
       return tag.descriptor ? [tag.descriptor.toLowerCase()] : [];
-    case SkillType.Subcategory:
-      return [tag.partOfSpeech.toLowerCase()];
     case SkillType.Verb:
       return tag.verbTags.map((verbTag) => verbTag.toLowerCase());
     default:
@@ -59,13 +59,19 @@ function matchTier(tag: SkillTag, searchTerm: string): MatchTierValue | null {
   if (descriptions.some((description) => description.includes(searchTerm))) {
     return MatchTier.PartialDescription;
   }
+  if (
+    tag.type === SkillType.Tag &&
+    tag.description.toLowerCase().includes(searchTerm)
+  ) {
+    return MatchTier.Explanation;
+  }
 
   return null;
 }
 
 /**
  * Only Vocabulary and Idiom tags describe a single term and so can carry a
- * usage frequency. Structural tags (Subcategory, Verb, Conjugation,
+ * usage frequency. Structural tags (parts of speech, Tags, verbs and
  * ClusterIdiom) span many terms and have none.
  */
 function frequencyOf(tag: SkillTag): number | null {

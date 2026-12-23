@@ -1,5 +1,5 @@
 import type { UseSkillTagSearchReturnType } from '@application/units/useSkillTagSearch';
-import type { SkillTag } from '@learncraft-spanish/shared';
+import type { SkillTag, TagSkillTag } from '@learncraft-spanish/shared';
 import type { JSX } from 'react';
 import { SkillType } from '@learncraft-spanish/shared';
 import styles from './TagSuggestionList.module.scss';
@@ -11,6 +11,19 @@ export interface TagSuggestionListProps {
 
 export function tagLabel(tag: SkillTag): string {
   return tag.type === SkillType.Subcategory ? tag.subcategory : tag.name;
+}
+
+function tagGroupCategory(tag: TagSkillTag): string {
+  switch (tag.tagGroup) {
+    case 'mood_tense':
+    case 'person':
+      return 'conjugation';
+    case 'verb_type':
+      return 'verb type';
+    case 'type':
+    case 'meaning':
+      return 'word group';
+  }
 }
 
 export function tagCategory(tag: SkillTag): string {
@@ -27,7 +40,17 @@ export function tagCategory(tag: SkillTag): string {
       return 'conjugation';
     case SkillType.ClusterIdiom:
       return 'group';
+    case SkillType.PartOfSpeech:
+      return 'part of speech';
+    case SkillType.Tag:
+      return tagGroupCategory(tag);
   }
+}
+
+/** The category as a heading: "Part of speech". */
+export function tagCategoryTitle(tag: SkillTag): string {
+  const category = tagCategory(tag);
+  return `${category[0].toUpperCase()}${category.slice(1)}`;
 }
 
 /** Secondary line under the name — same field mapping as v1 TagFilter. */
@@ -45,9 +68,12 @@ export function tagDescriptor(tag: SkillTag): string | null {
       const joined = tag.verbTags.join(' - ').trim();
       return joined.length > 0 ? joined : null;
     }
+    case SkillType.Tag:
+      return tag.description;
     case SkillType.Subcategory:
     case SkillType.Conjugation:
     case SkillType.ClusterIdiom:
+    case SkillType.PartOfSpeech:
       return null;
   }
 }
@@ -77,7 +103,12 @@ function suggestionTypeClass(tag: SkillTag): string {
     case SkillType.ClusterIdiom:
       return styles.suggestionIdiom;
     case SkillType.Subcategory:
-      return styles.suggestionSubcategory;
+    case SkillType.PartOfSpeech:
+      return styles.suggestionGroup;
+    case SkillType.Tag:
+      return tagCategory(tag) === 'conjugation'
+        ? styles.suggestionConjugation
+        : styles.suggestionGroup;
     case SkillType.Verb:
       return styles.suggestionVerb;
     case SkillType.Conjugation:

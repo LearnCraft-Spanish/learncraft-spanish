@@ -2,6 +2,7 @@ export type { TagSuggestionListProps } from '@interface/components/tagFilter/Tag
 export {
   setTagQuery,
   tagCategory,
+  tagCategoryTitle,
   tagDescriptor,
   tagLabel,
   TagSuggestionList,

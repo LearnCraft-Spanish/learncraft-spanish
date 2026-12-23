@@ -1,7 +1,8 @@
-import type { SkillTag } from '@learncraft-spanish/shared';
+import type { FilterableTagGroup, SkillTag } from '@learncraft-spanish/shared';
 import {
   setTagQuery,
   tagCategory,
+  tagCategoryTitle,
   tagDescriptor,
   tagLabel,
   TagSuggestionList,
@@ -54,6 +55,22 @@ const clusterIdiom: SkillTag = {
   name: 'Cluster/Idiom',
 };
 
+const adverb: SkillTag = {
+  type: SkillType.PartOfSpeech,
+  key: 'PartOfSpeech-Adverb',
+  name: 'Adverb',
+  partOfSpeech: 'Adverb',
+};
+
+const subjunctive: SkillTag = {
+  type: SkillType.Tag,
+  key: 'Tag-Subjunctive present',
+  name: 'Subjunctive present',
+  tagId: 269,
+  tagGroup: 'mood_tense',
+  description: 'The present subjunctive: hable, tengas, vivamos.',
+};
+
 describe('tag suggestion copy', () => {
   it('labels a vocabulary tag with its name, descriptor, and category', () => {
     expect(tagLabel(por)).toBe('por');
@@ -76,6 +93,30 @@ describe('tag suggestion copy', () => {
   it('joins verb tags for the descriptor line', () => {
     expect(tagDescriptor(poner)).toBe('irregular - stem');
     expect(tagCategory(poner)).toBe('verb');
+  });
+
+  it('labels a part of speech, with no descriptor', () => {
+    expect(tagLabel(adverb)).toBe('Adverb');
+    expect(tagDescriptor(adverb)).toBeNull();
+    expect(tagCategory(adverb)).toBe('part of speech');
+    expect(tagCategoryTitle(adverb)).toBe('Part of speech');
+  });
+
+  it('describes a Tag by its explanation', () => {
+    expect(tagLabel(subjunctive)).toBe('Subjunctive present');
+    expect(tagDescriptor(subjunctive)).toBe(
+      'The present subjunctive: hable, tengas, vivamos.',
+    );
+  });
+
+  it.each<[FilterableTagGroup, string]>([
+    ['mood_tense', 'conjugation'],
+    ['person', 'conjugation'],
+    ['verb_type', 'verb type'],
+    ['type', 'word group'],
+    ['meaning', 'word group'],
+  ])('labels a Tag in the group %s as a %s', (tagGroup, category) => {
+    expect(tagCategory({ ...subjunctive, tagGroup })).toBe(category);
   });
 
   it('drops a descriptor that is only whitespace', () => {

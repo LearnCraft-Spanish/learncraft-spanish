@@ -24,10 +24,7 @@ export const preSetQuizzes: PreSetQuiz[] = [
   },
   {
     preset: PreSetQuizPreset.Subjunctives,
-    SkillTagKeys: [
-      'Conjugation-Subjunctive past',
-      'Conjugation-Subjunctive present',
-    ],
+    SkillTagKeys: ['Tag-Subjunctive past', 'Tag-Subjunctive present'],
   },
   {
     preset: PreSetQuizPreset.Idioms,

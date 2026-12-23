@@ -13,7 +13,7 @@ import { TextInput } from '@interface/components/general/TextInput/TextInput';
 import { PresetList } from '@interface/components/quizPresets/PresetList';
 import {
   setTagQuery,
-  tagCategory,
+  tagCategoryTitle,
   tagLabel,
   TagSuggestionList,
 } from '@interface/components/tagFilter/TagSuggestionList';
@@ -27,8 +27,7 @@ type TagMode = 'search' | 'presets';
 
 /** Chips carry their category, so "Estar" is not mistaken for vocabulary. */
 function chipLabel(tag: SkillTag): string {
-  const category = tagCategory(tag);
-  return `${tagLabel(tag)} · ${category[0].toUpperCase()}${category.slice(1)}`;
+  return `${tagLabel(tag)} · ${tagCategoryTitle(tag)}`;
 }
 
 export interface TagsCardProps {

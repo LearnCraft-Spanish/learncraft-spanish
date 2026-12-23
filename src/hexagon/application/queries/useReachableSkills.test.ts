@@ -15,6 +15,8 @@ const mockReachableSkills: ReachableSkills = {
   verbIds: [4],
   conjugationTags: ['present'],
   clusterIdiom: true,
+  partsOfSpeech: [],
+  tagIds: [],
 };
 
 function renderReachableSkills(

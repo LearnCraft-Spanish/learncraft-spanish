@@ -1,6 +1,10 @@
 import type { SkillTag } from '@learncraft-spanish/shared';
+import {
+  tagCategoryTitle,
+  tagDescriptor,
+  tagLabel,
+} from '@interface/components/tagFilter/TagSuggestionList';
 import { useContextualMenu } from '@interface/hooks/useContextualMenu';
-import { SkillType } from '@learncraft-spanish/shared';
 import './VocabTagFilter.scss';
 
 export default function TagFilter({
@@ -51,38 +55,27 @@ export default function TagFilter({
                 : 'No matching tags.'}
             </p>
           )}
-          {searchResults.map((item) => (
-            <div
-              key={item.key}
-              className="tagCard"
-              onClick={() => {
-                addTag(item.key);
-                removeTagFromSuggestions(item.key);
-              }}
-            >
-              <div className={`${item.type}Card`}>
-                <h4 className="vocabName">
-                  {item.type === SkillType.Subcategory
-                    ? item.subcategory
-                    : item.name}
-                </h4>
-                {item.type === SkillType.Vocabulary && (
-                  <h5 className="vocabDescriptor">{item.descriptor}</h5>
-                )}
-                {item.type === SkillType.Idiom && item.descriptor && (
-                  <h5 className="vocabDescriptor">{item.descriptor}</h5>
-                )}
-                {item.type === SkillType.Verb && (
-                  <h5 className="vocabDescriptor">
-                    {item.verbTags.join(' - ')}
-                  </h5>
-                )}
-                <p className="vocabUse">
-                  {item.type === SkillType.ClusterIdiom ? 'Group' : item.type}
-                </p>
+          {searchResults.map((item) => {
+            const descriptor = tagDescriptor(item);
+            return (
+              <div
+                key={item.key}
+                className="tagCard"
+                onClick={() => {
+                  addTag(item.key);
+                  removeTagFromSuggestions(item.key);
+                }}
+              >
+                <div className={`${item.type}Card`}>
+                  <h4 className="vocabName">{tagLabel(item)}</h4>
+                  {descriptor !== null && (
+                    <h5 className="vocabDescriptor">{descriptor}</h5>
+                  )}
+                  <p className="vocabUse">{tagCategoryTitle(item)}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

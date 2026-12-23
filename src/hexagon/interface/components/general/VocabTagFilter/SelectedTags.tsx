@@ -1,4 +1,5 @@
 import type { SkillTag } from '@learncraft-spanish/shared';
+import { tagCategoryTitle } from '@interface/components/tagFilter/TagSuggestionList';
 import { SkillType } from '@learncraft-spanish/shared';
 import './VocabTagFilter.scss';
 
@@ -37,9 +38,7 @@ export default function SelectedTags({
                   {item.type === SkillType.Idiom && item.descriptor && (
                     <h5 className="vocabDescriptor">{item.descriptor}</h5>
                   )}
-                  <p className="vocabUse">
-                    {item.type === SkillType.ClusterIdiom ? 'Group' : item.type}
-                  </p>
+                  <p className="vocabUse">{tagCategoryTitle(item)}</p>
                   {isOutOfRange && (
                     <p className="outOfRangeNotice">Outside lesson range</p>
                   )}
