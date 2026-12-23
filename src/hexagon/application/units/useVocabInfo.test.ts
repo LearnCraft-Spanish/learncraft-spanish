@@ -58,6 +58,31 @@ describe('useVocabInfo', () => {
     overrideMockSelectedCourseAndLessons({ course: null, courseId: null });
   });
 
+  it('passes on the part of speech, conjugation and Tags', () => {
+    const tag = {
+      id: 1,
+      description: '',
+      partOfSpeech: null,
+      appliesWhen: 'any',
+    } as const;
+    const vocab = createMockVocabulary({
+      type: 'verb',
+      partOfSpeech: 'Verb',
+      tags: [
+        { ...tag, name: 'Indicative present', tagGroup: 'mood_tense' },
+        { ...tag, name: 'Transitive', tagGroup: 'verb_type' },
+      ],
+    });
+
+    const { result } = renderHook(() => useVocabInfo(vocab));
+
+    expect(result.current).toMatchObject({
+      partOfSpeech: 'Verb',
+      conjugation: ['Indicative present'],
+      tags: ['Transitive'],
+    });
+  });
+
   it('keeps published lessons from the always-relevant whitelisted courses, including course 11', () => {
     const learncraftSpanish = course(2, 'LearnCraft Spanish');
     const spanishInOneMonthChallenge =
